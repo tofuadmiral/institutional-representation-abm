@@ -36,6 +36,7 @@ done
 "$py" "$base/spatial.py" "$run/evidence"
 "$py" "$base/waves.py" "$run/evidence"
 "$py" "$base/dynamics.py" "$run/dispatch/validation.csv" "$run/evidence"
+"$py" "$base/transfer.py" "$run/evidence"
 "$py" "$base/model_pilot.py" --directory "$run/mock"
 for csv in "$base"/evidence/*.csv "$base"/evidence/*.csv.gz "$base"/evidence/*.json; do
   cmp "$csv" "$run/evidence/$(basename "$csv")"
