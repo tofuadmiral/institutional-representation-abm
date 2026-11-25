@@ -1,0 +1,289 @@
+"""Paired, 200-agent behavioral pilot. Dry-run is the default; no study auto-launches."""
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
+from decimal import Decimal
+import fcntl
+import json
+import os
+from pathlib import Path
+import sqlite3
+import threading
+import requests
+import numpy as np
+
+API = "https://openrouter.ai/api/v1"
+MODEL = "qwen/qwen-2.5-7b-instruct"
+INPUT_PRICE = Decimal(".20")  # USD per million input tokens
+OUTPUT_PRICE = Decimal(".50")
+MAX_OUTPUT = 12
+CAP = Decimal("2")  # Total reservation for the first live journal
+LETTERS = "ABCD"
+SYSTEM = (
+    "You represent one team choosing a depot. Maximize your team's points for this round. "
+    "A depot's score is your own bonus minus 10 times its squared load ratio after all moves. "
+    "Load ratio is teams present divided by capacity. You may stay or switch. "
+    "Respond with exactly one uppercase depot letter A, B, C, or D."
+)
+
+
+def request_body(information, model=MODEL):
+    return dict(
+        model=model,
+        messages=[
+            dict(role="system", content=SYSTEM),
+            dict(role="user", content=json.dumps(information, separators=(",", ":"))),
+        ],
+        temperature=0.6,
+        max_tokens=MAX_OUTPUT,
+        stream=False,
+        provider=dict(
+            allow_fallbacks=False,
+            require_parameters=True,
+            max_price=dict(
+                prompt=float(INPUT_PRICE), completion=float(OUTPUT_PRICE), request=0
+            ),
+        ),
+        usage=dict(include=True),
+    )
+
+
+def catalog_check(key):
+    headers = {"Authorization": "Bearer " + key}
+    for path in ("key", "models"):
+        response = requests.get(
+            API + "/" + path, headers=headers, timeout=30, allow_redirects=False
+        )
+        if response.status_code != 200:
+            raise RuntimeError(f"OpenRouter {path} HTTP {response.status_code}")
+        if path == "models":
+            model = next((m for m in response.json()["data"] if m["id"] == MODEL), None)
+            if not model:
+                raise RuntimeError(
+                    "Planned model absent. Requalify an available cheap model."
+                )
+            for item, limit in [("prompt", INPUT_PRICE), ("completion", OUTPUT_PRICE)]:
+                price = Decimal(model["pricing"][item]) * 1000000
+                if not 0 <= price <= limit:
+                    raise ValueError("Model price outside pilot cap")
+
+
+class Journal:
+    """Reserve before dispatch; ambiguous sends stay blocked across restarts."""
+
+    def __init__(self, path, key):
+        self.key = key
+        self.conn = sqlite3.connect(path, check_same_thread=False)
+        self.conn.execute(
+            "CREATE TABLE IF NOT EXISTS calls (id TEXT PRIMARY KEY, body TEXT, reserved TEXT, response TEXT)"
+        )
+        self.conn.commit()
+        self.lock = threading.Lock()
+        self.halt = threading.Event()
+        if self.conn.execute(
+            "SELECT COUNT(*) FROM calls WHERE response IS NULL"
+        ).fetchone()[0]:
+            self.conn.close()
+            raise RuntimeError(
+                "Unresolved dispatch in journal; reconcile before new calls"
+            )
+
+    def choose(self, logical, info):
+        if self.halt.is_set():
+            raise RuntimeError("Pilot paused")
+        try:
+            return self._choose(logical, info)
+        except Exception:
+            self.halt.set()
+            raise
+
+    def _choose(self, logical, info):
+        body = request_body(info)
+        wire = json.dumps(body, sort_keys=True, separators=(",", ":"))
+        reservation = (
+            INPUT_PRICE * (len(wire.encode()) + 1024) + OUTPUT_PRICE * MAX_OUTPUT
+        ) / 1000000
+        with self.lock, self.conn:
+            row = self.conn.execute(
+                "SELECT body,response FROM calls WHERE id=?", (logical,)
+            ).fetchone()
+            if row:
+                if row[0] != wire:
+                    raise RuntimeError("Saved request mismatch: " + logical)
+                if not row[1]:
+                    raise RuntimeError("Unresolved prior dispatch: " + logical)
+                return self.decode(json.loads(row[1]), reservation)
+            reserved = sum(
+                (
+                    Decimal(r[0])
+                    for r in self.conn.execute("SELECT reserved FROM calls")
+                ),
+                Decimal(0),
+            )
+            if reserved + reservation > CAP:
+                raise RuntimeError("Cumulative pilot reservation cap reached")
+            self.conn.execute(
+                "INSERT INTO calls VALUES (?,?,?,NULL)",
+                (logical, wire, str(reservation)),
+            )
+        resp = requests.post(
+            API + "/chat/completions",
+            headers={"Authorization": "Bearer " + self.key},
+            json=body,
+            timeout=90,
+            allow_redirects=False,
+        )
+        if resp.status_code != 200:
+            raise RuntimeError(
+                f"OpenRouter returned HTTP {resp.status_code} at {logical}"
+            )
+        payload = resp.json()
+        with self.lock, self.conn:
+            self.conn.execute(
+                "UPDATE calls SET response=? WHERE id=?", (json.dumps(payload), logical)
+            )
+        return self.decode(payload, reservation)
+
+    @staticmethod
+    def decode(payload, reservation):
+        if payload["model"] != MODEL:
+            raise ValueError("Unexpected model identity")
+        cost = Decimal(str(payload["usage"]["cost"]))
+        if not 0 <= cost <= reservation:
+            raise ValueError("Missing or out-of-bound provider cost")
+        (choice,) = payload["choices"]
+        text = choice["message"]["content"].strip()
+        if choice["finish_reason"] != "stop" or text not in list(LETTERS):
+            raise ValueError("Incomplete or invalid action")
+        return LETTERS.index(text)
+
+
+def qualification(choose):
+    correct = 0
+    for i in range(24):
+        expected = i % 4
+        sampled = [5] * 4
+        bonus = [0] * 4
+        if i < 12:
+            bonus[expected] = 100
+        else:
+            sampled = [6, 6, 6, 6]
+            sampled[expected] = 2
+        info = dict(
+            total_teams=200,
+            number_allowed_to_move=1,
+            current_depot=LETTERS[(i + 1) % 4],
+            notes="Qualification. A census gives prior occupancy exactly. Only your team may move.",
+            capacity=[50] * 4,
+            prior_occupancy=[k * 10 for k in sampled],
+            your_bonus=bonus,
+            columns=list(LETTERS),
+        )
+        correct += choose("qualification-" + str(i), info) == expected
+    if correct < 22:
+        raise RuntimeError(f"Qualification {correct}/24; no swarm dispatch")
+    return correct
+
+
+def mock(logical, info):
+    """Deterministic fixture for exercise of the instrument, never behavioral evidence."""
+    bonus = np.array(info["your_bonus"])
+    if "prior_occupancy" in info:
+        seen = info["prior_occupancy"]
+    else:
+        seen = np.array(info["observed_sample_counts"]) * 200 / info["sample_size"]
+    return int(np.argmax(bonus - 10 * (np.array(seen) / info["capacity"]) ** 2))
+
+
+def swarm(choose, seed, workers):
+    rng = np.random.default_rng(seed)
+    tastes = np.round(rng.normal(0, 3, (200, 4)), 1)
+    initial = rng.integers(4, size=200)
+    positions = {
+        (layout, s): initial.copy()
+        for layout in ["nested", "crossed"]
+        for s in [20, 100]
+    }
+    rows = []
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for t in range(8):
+            if t % 4 == 0:
+                shifts = rng.permutation(4)
+            eligible = np.arange(50) + 50 * shifts[t % 4]
+            sample = rng.integers(200, size=(4, 100))
+            capacity = np.array([25, 75, 50, 50]) if t >= 4 else np.full(4, 50)
+            order = list(positions)
+            for j in rng.permutation(len(order)):
+                layout, s = order[j]
+                pos = positions[layout, s]
+                reports = np.stack(
+                    [np.bincount(pos[indices[:s]], minlength=4) for indices in sample]
+                )
+
+                def ask(i):
+                    # 50 readers per bulletin; the active shift has 13/13/12/12 in crossed.
+                    board = shifts[t % 4] if layout == "nested" else i % 4
+                    info = dict(
+                        columns=list(LETTERS),
+                        total_teams=200,
+                        number_allowed_to_move=50,
+                        rules="Four separate bulletins each sample team locations with replacement before the simultaneous moves. The other 150 teams stay put.",
+                        sample_size=s,
+                        observed_sample_counts=reports[board].tolist(),
+                        capacity=capacity.tolist(),
+                        current_depot=LETTERS[pos[i]],
+                        your_bonus=tastes[i].tolist(),
+                    )
+                    return choose(f"{seed}-{t}-{layout}-{s}-{i}", info)
+
+                dest = list(pool.map(ask, eligible))
+                pos[eligible] = dest
+                counts = np.bincount(pos, minlength=4)
+                rows.append(
+                    dict(
+                        seed=seed,
+                        round=t,
+                        layout=layout,
+                        draws=s,
+                        eligible=eligible.tolist(),
+                        choices=dest,
+                        counts=counts.tolist(),
+                        excess=float(np.maximum(0, counts - capacity).sum() / 200),
+                    )
+                )
+    return rows
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--live", action="store_true")
+    ap.add_argument("--directory", type=Path, required=True)
+    args = ap.parse_args()
+    args.directory.mkdir(parents=True, exist_ok=True)
+    mode = "openrouter" if args.live else "instrument-check"
+    with ExitStack() as stack:
+        lock = stack.enter_context((args.directory / (mode + ".lock")).open("a"))
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        result = args.directory / (mode + ".json")
+        if result.exists():
+            raise SystemExit("Already completed; see " + str(result))
+        if args.live:
+            key = os.environ.get("OPENROUTER_API_KEY")
+            if not key:
+                raise SystemExit("OPENROUTER_API_KEY is not bound")
+            catalog_check(key)
+            journal = Journal(args.directory / "openrouter.sqlite", key)
+            stack.callback(journal.conn.close)
+            choose = journal.choose
+        else:
+            choose = mock
+        score = qualification(choose)
+        rows = swarm(choose, 24001, 4)
+        assert len(rows) == 32 and all(sum(r["counts"]) == 200 for r in rows)
+        pending = result.with_suffix(".tmp")
+        pending.write_text(
+            json.dumps(dict(mode=mode, qualification=score, rows=rows)) + "\n"
+        )
+        pending.replace(result)
+        print(mode, score, len(rows), "arm-rounds")

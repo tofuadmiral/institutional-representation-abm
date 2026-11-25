@@ -1,0 +1,95 @@
+"""Offline checks for the live-call boundary; no network or credentials required."""
+
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from model_pilot import Journal, MODEL, qualification, swarm, mock
+
+
+class FakeReply:
+    status_code = 200
+
+    def __init__(self, text="B"):
+        self.text = text
+
+    def json(self):
+        return {
+            "model": MODEL,
+            "choices": [{"message": {"content": self.text}, "finish_reason": "stop"}],
+            "usage": {"cost": 0.00001},
+        }
+
+
+class PilotTests(unittest.TestCase):
+    def journal(self, path):
+        journal = Journal(path, "fixture")
+        self.addCleanup(journal.conn.close)
+        return journal
+
+    def test_completed_response_is_replayed_without_resending(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "journal.sqlite"
+            j = self.journal(path)
+            with patch("model_pilot.requests.post", return_value=FakeReply()) as send:
+                self.assertEqual(j.choose("action", {"sample": [1, 2, 3, 4]}), 1)
+                self.assertEqual(
+                    self.journal(path).choose("action", {"sample": [1, 2, 3, 4]}),
+                    1,
+                )
+                self.assertEqual(send.call_count, 1)
+                with self.assertRaisesRegex(RuntimeError, "mismatch"):
+                    j.choose("action", {"sample": [4, 3, 2, 1]})
+                self.assertEqual(send.call_count, 1)
+
+    def test_ambiguous_send_blocks_resumption(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "journal.sqlite"
+            j = self.journal(path)
+            with patch("model_pilot.requests.post", side_effect=TimeoutError):
+                with self.assertRaises(TimeoutError):
+                    j.choose("action", {})
+            with self.assertRaisesRegex(RuntimeError, "Unresolved dispatch"):
+                Journal(path, "fixture")
+
+    def test_invalid_action_never_becomes_a_choice(self):
+        with TemporaryDirectory() as tmp:
+            j = self.journal(Path(tmp) / "journal.sqlite")
+            with patch(
+                "model_pilot.requests.post", return_value=FakeReply("B or C")
+            ) as send:
+                with self.assertRaisesRegex(ValueError, "invalid action"):
+                    j.choose("action", {})
+                with self.assertRaisesRegex(RuntimeError, "paused"):
+                    j.choose("another", {})
+                self.assertEqual(send.call_count, 1)
+
+    def test_reservation_exhaustion_blocks_dispatch(self):
+        with TemporaryDirectory() as tmp:
+            j = self.journal(Path(tmp) / "journal.sqlite")
+            with (
+                patch("model_pilot.CAP", 0),
+                patch("model_pilot.requests.post") as send,
+            ):
+                with self.assertRaisesRegex(RuntimeError, "reservation cap"):
+                    j.choose("action", {})
+                send.assert_not_called()
+
+    def test_short_frame_uses_all_200_agents_in_every_arm(self):
+        rows = swarm(mock, 24001, 1)
+        for layout in ["nested", "crossed"]:
+            for size in [20, 100]:
+                arm = [r for r in rows if r["layout"] == layout and r["draws"] == size]
+                self.assertEqual(len(arm), 8)
+                for cycle in [arm[:4], arm[4:]]:
+                    self.assertEqual(
+                        sorted(i for row in cycle for i in row["eligible"]),
+                        list(range(200)),
+                    )
+        with self.assertRaisesRegex(RuntimeError, "Qualification"):
+            qualification(lambda key, info: 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
