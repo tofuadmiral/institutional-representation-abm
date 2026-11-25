@@ -8,7 +8,15 @@ import numpy as np
 DOSES = [(50, 0, 0, 0), (35, 5, 5, 5), (23, 9, 9, 9), (13, 13, 12, 12)]
 
 
-def run(seed, survey=20, lag=0, crowded=False, draw_budget=None, doses=DOSES):
+def run(
+    seed,
+    survey=20,
+    lag=0,
+    crowded=False,
+    draw_budget=None,
+    doses=DOSES,
+    on_outcome=None,
+):
     rng = np.random.default_rng(seed)
     tastes = rng.normal(0, 0.3, (200, 4))
     initial = rng.integers(4, size=200)
@@ -47,6 +55,8 @@ def run(seed, survey=20, lag=0, crowded=False, draw_budget=None, doses=DOSES):
             history.append(pos)
             counts = np.bincount(pos, minlength=4)
             utilities = tastes[np.arange(200), pos] - (counts[pos] / cap[pos]) ** 2
+            if on_outcome is not None:
+                on_outcome(t, dose, active, utilities)
             agreement = np.bincount(dest, minlength=4)
             pair_share = np.dot(agreement, agreement - 1) / (50 * 49)
             means.append(

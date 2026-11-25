@@ -28,6 +28,7 @@ done
 "$py" "$base/overlap.py" "$run/dose/accurate.csv" --survey 100 --seeds 64
 "$py" "$base/precision.py" "$run/precision.csv"
 "$py" "$base/dose_readout.py" "$run/dose" "$run/precision.csv" "$run/evidence"
+"$py" "$base/permission_welfare.py" "$run/evidence/precision-worlds.csv.gz" "$run/evidence"
 "$py" "$base/mechanism.py" "$run/evidence/mechanism.csv"
 "$py" "$base/learning.py" "$run/learning.csv"
 "$py" "$base/learning_readout.py" "$run/learning.csv" "$run/evidence"
