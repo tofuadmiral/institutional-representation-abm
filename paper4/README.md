@@ -1,6 +1,6 @@
 # Who reads the same report when everyone moves?
 
-**Paper 4 research checkpoint.** These are stochastic agent-based simulations. All numerical findings below use programmed decisions. The next stage tests whether a language model produces similar collective movements when it chooses independently for each eligible team.
+**Paper 4 research checkpoint.** These are stochastic agent-based simulations. All numerical findings below use programmed decisions. The first live Qwen model passed neither single-agent qualification screen. The best-depot control required 22/24. It scored 16/24 using parallel arrays and 15/24 when each depot occupied a labeled line. No language-model swarm ran in either attempt. The [pilot protocol and decision records](model-protocol.md) describe all 48 calls.
 
 Suppose 200 teams have to choose among four depots. A depot with 50 places can take 50 teams without a queue. Every round, one shift of 50 may change depot. Four bulletins each estimate how many teams are at each depot by sampling the previous round's positions. Each bulletin has 50 readers. The institution decides which teams read together and which may move together.
 

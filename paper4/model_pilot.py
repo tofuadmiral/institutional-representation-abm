@@ -14,11 +14,11 @@ import requests
 import numpy as np
 
 API = "https://openrouter.ai/api/v1"
-MODEL = "qwen/qwen-2.5-7b-instruct"
+MODEL = "qwen/qwen3-30b-a3b-instruct-2507"
 INPUT_PRICE = Decimal(".20")  # USD per million input tokens
 OUTPUT_PRICE = Decimal(".50")
 MAX_OUTPUT = 12
-CAP = Decimal("2")  # Total reservation for the first live journal
+CAP = Decimal("2") - Decimal("0.0094368")  # Prior 24-call journal reservation
 LETTERS = "ABCD"
 SYSTEM = (
     "You represent one team choosing a depot. Maximize your team's points for this round. "
@@ -28,12 +28,35 @@ SYSTEM = (
 )
 
 
+def format_decision(info):
+    if "columns" not in info:
+        return json.dumps(info, separators=(",", ":"))
+    census = "prior_occupancy" in info
+    label = "teams before moves" if census else "teams counted in the sample"
+    counts = info["prior_occupancy"] if census else info["observed_sample_counts"]
+    lines = [
+        f"You are at depot {info['current_depot']}. There are {info['total_teams']} teams in total.",
+        f"{info['number_allowed_to_move']} team(s), including yours, may move this round.",
+        info.get("notes") or info["rules"],
+    ]
+    if not census:
+        lines.append(
+            f"Your bulletin sampled {info['sample_size']} team locations with replacement."
+        )
+    for j, depot in enumerate(info["columns"]):
+        lines.append(
+            f"Depot {depot}: {label} = {counts[j]}, capacity = {info['capacity'][j]}, your bonus = {info['your_bonus'][j]}."
+        )
+    lines.append("Which depot do you choose? Reply with its letter.")
+    return "\n".join(lines)
+
+
 def request_body(information, model=MODEL):
     return dict(
         model=model,
         messages=[
             dict(role="system", content=SYSTEM),
-            dict(role="user", content=json.dumps(information, separators=(",", ":"))),
+            dict(role="user", content=format_decision(information)),
         ],
         temperature=0.6,
         max_tokens=MAX_OUTPUT,
@@ -186,6 +209,46 @@ def qualification(choose):
     return correct
 
 
+def heldout_qualification(choose):
+    rng = np.random.default_rng(20261130)
+    correct = 0
+    targets = np.concatenate([rng.permutation(4) for _ in range(6)])
+    for i, target in enumerate(targets):
+        current = int(rng.integers(4))
+        capacity = np.full(4, 50)
+        if i < 12:
+            prior = rng.multinomial(200, np.full(4, 0.25))
+            bonus = rng.integers(-3, 4, size=4)
+            bonus[target] += 90
+        else:
+            capacity += rng.permutation([-5, 0, 0, 5])
+            prior = capacity.copy()
+            others = np.flatnonzero(np.arange(4) != target)
+            transfers = rng.integers(6, 11, size=3)
+            prior[others] += transfers
+            prior[target] -= transfers.sum()
+            bonus = np.zeros(4, dtype=int)
+        final_if_chosen = prior + 1
+        final_if_chosen[current] -= 1
+        utility = bonus - 10 * (final_if_chosen / capacity) ** 2
+        assert prior.sum() == 200 and prior.min() > 0
+        assert np.flatnonzero(utility == max(utility)).tolist() == [target]
+        info = dict(
+            total_teams=200,
+            number_allowed_to_move=1,
+            current_depot=LETTERS[current],
+            notes="A census gives prior occupancy exactly. Only your team may move.",
+            capacity=capacity.tolist(),
+            prior_occupancy=prior.tolist(),
+            your_bonus=bonus.tolist(),
+            columns=list(LETTERS),
+        )
+        correct += int(choose("validation-" + str(i), info) == target)
+    if correct < 22:
+        raise RuntimeError(f"Held-out qualification {correct}/24; no swarm dispatch")
+    return correct
+
+
 def mock(logical, info):
     """Deterministic fixture for exercise of the instrument, never behavioral evidence."""
     bonus = np.array(info["your_bonus"])
@@ -279,11 +342,13 @@ if __name__ == "__main__":
         else:
             choose = mock
         score = qualification(choose)
+        heldout = heldout_qualification(choose)
         rows = swarm(choose, 24001, 4)
         assert len(rows) == 32 and all(sum(r["counts"]) == 200 for r in rows)
         pending = result.with_suffix(".tmp")
         pending.write_text(
-            json.dumps(dict(mode=mode, qualification=score, rows=rows)) + "\n"
+            json.dumps(dict(mode=mode, qualification=score, heldout=heldout, rows=rows))
+            + "\n"
         )
         pending.replace(result)
         print(mode, score, len(rows), "arm-rounds")

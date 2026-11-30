@@ -11,3 +11,15 @@ The simulation does not tell us how a language model reacts to a shared signal. 
 - The logged maximum price is a bound per request, not a prediction of the final bill. One instrument run with a non-model fixture was exercised offline on this machine. It is explicitly excluded from evidence.
 
 Run the fixture with `python paper4/model_pilot.py --directory results/paper4-model`. After secure key binding and confirmed network access, `python paper4/model_pilot.py --live --directory results/paper4-model` uses the separate live journal. A repeated invocation reuses completed identical requests. Reconcile any pending requests before resuming. The first world is descriptive even if it yields an apparently large contrast. Size a multi-world continuation against world-level variance and a separate budget before claiming model generalization.
+
+## Catalog check before first live call
+
+On November 30, 2026, OpenRouter accepted the key. The catalog omitted the originally planned Qwen 2.5 7B. Before any model response was collected, we selected the non-thinking instruction model `qwen/qwen3-30b-a3b-instruct-2507`. Its listed input and output prices were $0.10 and $0.30 per million tokens. The qualification threshold, prompts, action limit, and $2 reservation cap carry over to the replacement.
+
+## Second presentation and held-out control set
+
+The first Qwen3-30B-A3B-Instruct screen scored 16/24. It selected the dominant bonus 10/12 times and the underused depot 6/12 times, with C and D common among errors. The 24 decisions included repeated input patterns. Record this failed screen before adapting the design. No interactive actions were taken. Retain this journal in its original directory.
+
+Keep the model, price bounds, decision temperature, and congestion game fixed. Present each depot on a separate, explicitly labeled line instead of parallel JSON arrays. Supply only the original inputs, including the report's sample size for interactive decisions. Retest the original controls, then run 24 new single-mover census controls with varied starting loads, bonuses, team locations and capacity-balanced cases, six optimal choices per depot. Each new case must have a unique verified best action even after accounting for the team's own move. Both control sets must independently reach 22/24 before the eight-round pilot. This is a post-failure redesign, and the two attempts must be reported separately. Use a new journal. The aggregate reservation including the first 24 calls must stay within the same $2 allocation.
+
+The line-by-line presentation scored 15/24 on the original screen: 12/12 on dominant bonuses and 3/12 on underused depots. It stopped before the held-out screen and interactive frame. Both journals together contain 48 valid model replies, costing $0.00090000 at the provider-reported rates. The three repeats per target in each original control family are repeated prompts, not independent worlds. [Original control responses](model-evidence/first-screen.jsonl) · [Labeled control responses](model-evidence/labeled-screen.jsonl).
