@@ -11,7 +11,7 @@ from model_pilot import Journal, MODEL, qualification, swarm, mock
 class FakeReply:
     status_code = 200
 
-    def __init__(self, text="B"):
+    def __init__(self, text='{"depot":"B"}'):
         self.text = text
 
     def json(self):
@@ -52,6 +52,30 @@ class PilotTests(unittest.TestCase):
                     j.choose("action", {})
             with self.assertRaisesRegex(RuntimeError, "Unresolved dispatch"):
                 Journal(path, "fixture")
+
+    def test_rate_rejection_retains_reservation_and_allows_a_retry(self):
+        with TemporaryDirectory() as tmp:
+            j = self.journal(Path(tmp) / "journal.sqlite")
+            limited = FakeReply()
+            limited.status_code = 429
+            limited.headers = {"Retry-After": "2"}
+            with (
+                patch(
+                    "model_pilot.requests.post", side_effect=[limited, FakeReply()]
+                ) as send,
+                patch("model_pilot.time.sleep") as sleep,
+            ):
+                self.assertEqual(j.choose("a", {}), 1)
+                self.assertEqual(j.choose("a", {}), 1)
+            self.assertEqual(send.call_count, 2)
+            sleep.assert_called_once_with(5)
+            self.assertEqual(
+                j.conn.execute("SELECT id,status FROM rejections").fetchall(),
+                [("a", 429)],
+            )
+            self.assertEqual(
+                j.conn.execute("SELECT count(*) FROM calls").fetchone()[0], 1
+            )
 
     def test_invalid_action_never_becomes_a_choice(self):
         with TemporaryDirectory() as tmp:

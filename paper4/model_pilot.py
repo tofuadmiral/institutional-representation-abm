@@ -10,21 +10,22 @@ import os
 from pathlib import Path
 import sqlite3
 import threading
+import time
 import requests
 import numpy as np
 
 API = "https://openrouter.ai/api/v1"
-MODEL = "qwen/qwen3-30b-a3b-instruct-2507"
+MODEL = "google/gemini-2.5-flash-lite"
 INPUT_PRICE = Decimal(".20")  # USD per million input tokens
 OUTPUT_PRICE = Decimal(".50")
-MAX_OUTPUT = 12
-CAP = Decimal("2") - Decimal("0.0094368")  # Prior 24-call journal reservation
+MAX_OUTPUT = 64
+CAP = Decimal("2") - Decimal("0.0393892")  # Earlier screen reservations
 LETTERS = "ABCD"
 SYSTEM = (
     "You represent one team choosing a depot. Maximize your team's points for this round. "
     "A depot's score is your own bonus minus 10 times its squared load ratio after all moves. "
     "Load ratio is teams present divided by capacity. You may stay or switch. "
-    "Respond with exactly one uppercase depot letter A, B, C, or D."
+    "Return your choice in the depot field."
 )
 
 
@@ -43,11 +44,21 @@ def format_decision(info):
         lines.append(
             f"Your bulletin sampled {info['sample_size']} team locations with replacement."
         )
+    lines.append(
+        "The calculator estimates your points if you choose that depot and everyone else stays. Other teams moving can change your actual points."
+    )
     for j, depot in enumerate(info["columns"]):
-        lines.append(
-            f"Depot {depot}: {label} = {counts[j]}, capacity = {info['capacity'][j]}, your bonus = {info['your_bonus'][j]}."
+        previous = (
+            counts[j]
+            if census
+            else counts[j] * info["total_teams"] / info["sample_size"]
         )
-    lines.append("Which depot do you choose? Reply with its letter.")
+        projected = previous + int(depot != info["current_depot"])
+        estimate = info["your_bonus"][j] - 10 * (projected / info["capacity"][j]) ** 2
+        lines.append(
+            f"Depot {depot}: {label} = {counts[j]}, capacity = {info['capacity'][j]}, your bonus = {info['your_bonus'][j]}, estimated points = {estimate:.2f}."
+        )
+    lines.append("Which depot do you choose?")
     return "\n".join(lines)
 
 
@@ -61,6 +72,19 @@ def request_body(information, model=MODEL):
         temperature=0.6,
         max_tokens=MAX_OUTPUT,
         stream=False,
+        response_format=dict(
+            type="json_schema",
+            json_schema=dict(
+                name="depot_choice",
+                strict=True,
+                schema=dict(
+                    type="object",
+                    properties={"depot": {"type": "string", "enum": list(LETTERS)}},
+                    required=["depot"],
+                    additionalProperties=False,
+                ),
+            ),
+        ),
         provider=dict(
             allow_fallbacks=False,
             require_parameters=True,
@@ -92,14 +116,24 @@ def catalog_check(key):
                     raise ValueError("Model price outside pilot cap")
 
 
+class RateLimited(RuntimeError):
+    def __init__(self, delay):
+        super().__init__(f"Provider rate-limited the request, retry delay {delay}s")
+        self.delay = delay
+
+
 class Journal:
     """Reserve before dispatch; ambiguous sends stay blocked across restarts."""
 
-    def __init__(self, path, key):
+    def __init__(self, path, key, *, settled_budget=None):
         self.key = key
+        self.settled_budget = settled_budget
         self.conn = sqlite3.connect(path, check_same_thread=False)
         self.conn.execute(
             "CREATE TABLE IF NOT EXISTS calls (id TEXT PRIMARY KEY, body TEXT, reserved TEXT, response TEXT)"
+        )
+        self.conn.execute(
+            "CREATE TABLE IF NOT EXISTS rejections (id TEXT, reserved TEXT, status INTEGER, at_time REAL)"
         )
         self.conn.commit()
         self.lock = threading.Lock()
@@ -116,7 +150,13 @@ class Journal:
         if self.halt.is_set():
             raise RuntimeError("Pilot paused")
         try:
-            return self._choose(logical, info)
+            for retry in range(5):
+                try:
+                    return self._choose(logical, info)
+                except RateLimited as rejection:
+                    if retry == 4 or rejection.delay > 300:
+                        raise
+                    time.sleep(max(5 * (2**retry), rejection.delay))
         except Exception:
             self.halt.set()
             raise
@@ -137,14 +177,19 @@ class Journal:
                 if not row[1]:
                     raise RuntimeError("Unresolved prior dispatch: " + logical)
                 return self.decode(json.loads(row[1]), reservation)
-            reserved = sum(
-                (
-                    Decimal(r[0])
-                    for r in self.conn.execute("SELECT reserved FROM calls")
-                ),
-                Decimal(0),
-            )
-            if reserved + reservation > CAP:
+            if self.settled_budget is None:
+                amounts = self.conn.execute(
+                    "SELECT reserved FROM calls UNION ALL SELECT reserved FROM rejections"
+                )
+                ceiling = CAP
+            else:
+                # Keep the full bound for all pending calls until provider costs settle.
+                amounts = self.conn.execute(
+                    "SELECT CASE WHEN response IS NULL THEN reserved ELSE CAST(json_extract(response,'$.usage.cost') AS TEXT) END FROM calls"
+                )
+                ceiling = self.settled_budget
+            exposure = sum((Decimal(value) for (value,) in amounts), Decimal(0))
+            if exposure + reservation > ceiling:
                 raise RuntimeError("Cumulative pilot reservation cap reached")
             self.conn.execute(
                 "INSERT INTO calls VALUES (?,?,?,NULL)",
@@ -157,6 +202,17 @@ class Journal:
             timeout=90,
             allow_redirects=False,
         )
+        if resp.status_code == 429:
+            with self.lock, self.conn:
+                self.conn.execute(
+                    "INSERT INTO rejections VALUES (?,?,429,?)",
+                    (logical, str(reservation), time.time()),
+                )
+                self.conn.execute(
+                    "DELETE FROM calls WHERE id=? AND response IS NULL", (logical,)
+                )
+            delay = resp.headers.get("Retry-After", "")
+            raise RateLimited(int(delay) if delay.isdigit() else 60)
         if resp.status_code != 200:
             raise RuntimeError(
                 f"OpenRouter returned HTTP {resp.status_code} at {logical}"
@@ -177,9 +233,18 @@ class Journal:
             raise ValueError("Missing or out-of-bound provider cost")
         (choice,) = payload["choices"]
         text = choice["message"]["content"].strip()
-        if choice["finish_reason"] != "stop" or text not in list(LETTERS):
+        try:
+            decision = json.loads(text)
+        except (TypeError, ValueError):
+            decision = None
+        if (
+            choice["finish_reason"] != "stop"
+            or not isinstance(decision, dict)
+            or set(decision) != {"depot"}
+            or decision["depot"] not in list(LETTERS)
+        ):
             raise ValueError("Incomplete or invalid action")
-        return LETTERS.index(text)
+        return LETTERS.index(decision["depot"])
 
 
 def qualification(choose):
