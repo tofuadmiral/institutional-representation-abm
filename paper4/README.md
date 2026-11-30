@@ -41,6 +41,12 @@ The calculator changed the task. Using the original census controls, an unaided 
 
 [Archived requests and responses](model-evidence/pilot-actions.jsonl.gz) · [Round outcomes](model-evidence/pilot-outcomes.json) · [Pilot summary](model-evidence/pilot-summary.csv) · [All screens and method changes](model-protocol.md).
 
+## One team’s decision in the first fresh world
+
+Depot A had 50 places and started with 50 teams. A shared survey caught only two teams at A in 20 draws. The first eligible team, starting at D, saw **+2.54 points for A** on its calculator and **−29.22 for B**. It chose A. So did 26 of the other 49 movers. A finished with 61 teams, and this team earned **−10.58**. Had it alone chosen B, it would have been B’s 40th team and earned **−2.50**. The gap between the estimate and the outcome includes sampling error and the other teams’ moves.
+
+In the paired assignment spreading four surveys across those same 50 movers, 18 chose A and A finished with 52. Both assignments still had 11 teams above capacity overall in this first world. Changing the crowd at one depot can shift congestion to another. The whole-world comparison across the prespecified seeds is the test.
+
 ## How the comparison works
 
 - Each team has four persistent taste bonuses, drawn independently from a normal distribution with standard deviation 0.30. It prefers higher bonuses and lower congestion. The fixed policy chooses a depot with probabilities proportional to exp(4 × estimated utility). Estimated utility is its bonus minus the squared estimated load/capacity ratio. All decisions use the previous positions. Teams that lack permission stay where they are. Only final occupancy determines realized congestion.
