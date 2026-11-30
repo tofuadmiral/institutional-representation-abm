@@ -1,6 +1,6 @@
 # Who reads the same report when everyone moves?
 
-**Paper 4 research checkpoint.** These are stochastic agent-based simulations. All numerical findings below use programmed decisions. The first live Qwen model passed neither single-agent qualification screen. The best-depot control required 22/24. It scored 16/24 using parallel arrays and 15/24 when each depot occupied a labeled line. No language-model swarm ran in either attempt. The [pilot protocol and decision records](model-protocol.md) describe all 48 calls.
+**Paper 4 research checkpoint.** The core result comes from programmed agents. A separate live experiment tested Gemini 2.5 Flash-Lite with 200 persistent teams and a calculator giving each team's estimated payoff if everyone else stayed. The first 200-team model world is complete. It provides a direct behavioral check, with one population and four rounds after the capacity shock.
 
 Suppose 200 teams have to choose among four depots. A depot with 50 places can take 50 teams without a queue. Every round, one shift of 50 may change depot. Four bulletins each estimate how many teams are at each depot by sampling the previous round's positions. Each bulletin has 50 readers. The institution decides which teams read together and which may move together.
 
@@ -32,6 +32,14 @@ The difference between changes was **4.74 percentage points** (4.44 to 5.03). On
 **A practical alternative to adding noise.** Keep the exact census and the same 50 move permissions. Let five groups of ten move in sequence. If every group reads the same start-of-round census, the final positions are identical to moving all 50 together in every simulated round. Let the remaining groups see where the previous ten actually moved, and excess queues fall from 16.25% to 2.79% (paired reduction 13.45 points, 13.38 to 13.53; 128 new worlds). This assumes group-by-group updates are fast enough to fit inside a round and ignores the price of refreshing the data. With all 200 teams moving at once in the earlier validation, the most overloaded depot changed every round and the mean first-lag occupancy correlation was −0.99. The excess is a moving crowd, not simply one persistently underserved depot. [Admission-wave contrasts](evidence/waves-contrasts.csv) · [Trajectory of the first validation world](evidence/occupancy-traces.png).
 
 Even when the active shift used **all four** imperfect bulletins, the distribution of readers mattered: for 20 observations the 35/5/5/5 shift had 13.8% above capacity, versus 11.1% for 13/13/12/12 on 256 fresh worlds. Both groups of 50 received four distinct bulletins.
+
+## The live 200-team pilot
+
+After the capacity shock, improving survey precision reduced overflow from **16.50% to 9.50%** with one bulletin per shift, and from **11.88% to 8.38%** with four. Each percentage averages four rounds in one world. The programmed sign reversal did not appear in this run. Across all eight rounds and four arms, Gemini picked a depot with the highest displayed point estimate in 1,267 of 1,600 decisions (79.2%). The estimates assumed the other teams stayed. Fifty teams could move together. The complete qualified pilot, including its screens, cost $0.0602408.
+
+The calculator changed the task. Using the original census controls, an unaided Qwen model scored 16/24 with parallel arrays and 15/24 with labeled depot rows. An unaided Gemini free-text run stopped on a truncated answer after 12 correct decisions. In a structured menu it scored 21/24, below the 22/24 requirement. With the calculator, Gemini passed both the original and fresh screens, 24/24 each. Direct evidence about interactive model behavior is confined to this qualified interface. Each participating team received its own prompt, tastes and location; it had no transcript of earlier calls.
+
+[Archived requests and responses](model-evidence/pilot-actions.jsonl.gz) · [Round outcomes](model-evidence/pilot-outcomes.json) · [Pilot summary](model-evidence/pilot-summary.csv) · [All screens and method changes](model-protocol.md).
 
 ## How the comparison works
 
