@@ -125,9 +125,12 @@ class RateLimited(RuntimeError):
 class Journal:
     """Reserve before dispatch; ambiguous sends stay blocked across restarts."""
 
-    def __init__(self, path, key, *, settled_budget=None):
+    def __init__(self, path, key, *, settled_budget=None, start_interval=0):
         self.key = key
         self.settled_budget = settled_budget
+        self.start_interval = start_interval
+        self.next_start = 0.0
+        self.pacing = threading.Lock()
         self.conn = sqlite3.connect(path, check_same_thread=False)
         self.conn.execute(
             "CREATE TABLE IF NOT EXISTS calls (id TEXT PRIMARY KEY, body TEXT, reserved TEXT, response TEXT)"
@@ -195,6 +198,10 @@ class Journal:
                 "INSERT INTO calls VALUES (?,?,?,NULL)",
                 (logical, wire, str(reservation)),
             )
+        if self.start_interval:
+            with self.pacing:
+                time.sleep(max(0, self.next_start - time.monotonic()))
+                self.next_start = time.monotonic() + self.start_interval
         resp = requests.post(
             API + "/chat/completions",
             headers={"Authorization": "Bearer " + self.key},
@@ -401,7 +408,7 @@ if __name__ == "__main__":
             if not key:
                 raise SystemExit("OPENROUTER_API_KEY is not bound")
             catalog_check(key)
-            journal = Journal(args.directory / "openrouter.sqlite", key)
+            journal = Journal(args.directory / "openrouter.sqlite", key, start_interval=2.5)
             stack.callback(journal.conn.close)
             choose = journal.choose
         else:

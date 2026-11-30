@@ -118,7 +118,7 @@ if __name__ == "__main__":
             key = os.environ["OPENROUTER_API_KEY"]
             catalog_check(key)
             journal = Journal(
-                args.directory / "live.sqlite", key, settled_budget=Decimal("1")
+                args.directory / "live.sqlite", key, settled_budget=Decimal("1"), start_interval=2.5
             )
             choose = journal.choose
         for seed in range(31000, 31016):
