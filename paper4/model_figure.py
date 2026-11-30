@@ -7,7 +7,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.ticker import PercentFormatter
+from matplotlib.ticker import MultipleLocator, PercentFormatter
 import numpy as np
 
 
@@ -63,6 +63,7 @@ def plot(data, out):
         ax.grid(axis="y", alpha=0.20)
     axes[0].set_ylabel("Teams above capacity after the move")
     axes[0].set_ylim(bottom=0)
+    axes[0].yaxis.set_major_locator(MultipleLocator(0.05))
     axes[0].yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
     fig.legend(
         *axes[0].get_legend_handles_labels(),

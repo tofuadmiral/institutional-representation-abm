@@ -136,7 +136,7 @@ def evaluate(path, out):
         contrasts,
     )
     print(
-        f"Verified {len(calls)} independent API responses across {len(worlds)} paired worlds, provider cost ${cost}."
+        f"Verified {len(calls)} archived API responses across {len(worlds)} paired worlds, provider cost ${cost}."
     )
 
 

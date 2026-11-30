@@ -41,6 +41,13 @@ done
 "$py" "$base/model_pilot.py" --directory "$run/mock"
 "$py" "$base/model_replay.py" "$base/model-evidence/pilot-actions.jsonl.gz" "$base/model-evidence/pilot-outcomes.json" --summary "$run/pilot-summary.csv"
 cmp "$base/model-evidence/pilot-summary.csv" "$run/pilot-summary.csv"
+mkdir -p "$run/model"
+"$py" "$base/model_snapshot_readout.py" "$base/model-evidence/snapshot-actions.jsonl.gz" "$run/model"
+"$py" "$base/model_policy_audit.py" "$base/model-evidence" "$run/model"
+"$py" "$base/model_figure.py" "$run/model" "$run/model"
+for result in snapshot-worlds.csv snapshot-contrasts.csv calculator-choices.csv greedy-counterfactual.csv; do
+  cmp "$base/model-evidence/$result" "$run/model/$result"
+done
 for csv in "$base"/evidence/*.csv "$base"/evidence/*.csv.gz "$base"/evidence/*.json; do
   cmp "$csv" "$run/evidence/$(basename "$csv")"
 done

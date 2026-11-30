@@ -1,12 +1,31 @@
 # Who reads the same report when everyone moves?
 
-**Paper 4 research checkpoint.** The core result comes from programmed agents. A separate live experiment tested Gemini 2.5 Flash-Lite with 200 persistent teams and a calculator giving each team's estimated payoff if everyone else stayed. The first 200-team model world is complete. It provides a direct behavioral check, with one population and four rounds after the capacity shock.
+**Paper 4 research checkpoint.** Across 16 paired worlds with 200 team roles, putting one noisy report in front of all 50 teams allowed to move roughly doubled overflow. Spreading the same four reports across the movers left 5.81% of all teams above capacity. Giving the whole shift one of those reports left 12.16% above capacity. Gemini 2.5 Flash-Lite made each decision independently with its team's own tastes and a simple payoff calculator.
 
-Suppose 200 teams have to choose among four depots. A depot with 50 places can take 50 teams without a queue. Every round, one shift of 50 may change depot. Four bulletins each estimate how many teams are at each depot by sampling the previous round's positions. Each bulletin has 50 readers. The institution decides which teams read together and which may move together.
+Suppose 200 teams have to choose among four depots. A depot with 50 places can take 50 teams without a queue. In the repeated game, one shift of 50 may change depot each round. Four bulletins each estimate how many teams are at each depot by sampling the previous round's positions. Each bulletin has 50 readers. The institution decides which teams read together and which may move together.
 
 In one arrangement, everyone in the active shift reads the same bulletin. In the other, 12 or 13 active movers read each of the four. Nobody sees more reports. The same 50 teams get to move. Imagine replacing a 20-observation survey with a 100-observation survey. Which organization gets shorter queues?
 
-## Results
+## What happened when the language model chose
+
+Each world started with 50 teams at each of four depots, exactly filling capacity. The same 50 teams could move once in all four versions of their world. Each of the 50 eligible teams received one bulletin in a separate model call. The other 150 positions were held fixed. The four bulletins used the same underlying samples across assignments, and the 20 observations were a prefix of the larger survey. The calculator showed what each option would pay if everyone else stayed put. The 16 worlds produced 3,200 live decisions.
+
+| Survey size per report | One report for all 50 movers | Four reports spread across the 50 | Shared minus spread, percentage points (paired 95% interval) |
+|---|---:|---:|---:|
+| 20 team locations | 12.16% above capacity | 5.81% | +6.34 (+3.95 to +8.74) |
+| 100 team locations | 7.88% | 4.84% | +3.03 (+1.55 to +4.51) |
+
+At 20 observations, sharing one report produced more overflow in 15 worlds and a tie in one. Two movers picked the same destination 54.95% of the time when they shared one report and 30.74% when four reports were spread among them. At 100 observations, 12 worlds had more overflow with one shared report, two tied and two had less. The estimated difference between the two readership effects was 3.31 points (1.02 to 5.60). Increasing precision reduced mean overflow in both assignments. For the spread assignment alone, the change was −0.97 points, with an interval from −2.16 to +0.22.
+
+Because every depot started full, everyone staying would give zero overflow. If each eligible team instead chose independently and uniformly among the four depots, expected overflow on these rosters would be 3.16%. This is an exact calculation using the binomial distribution of arrivals. The model had its own tastes and payoff incentives.
+
+![Each gray line joins the two readership assignments for one 200-team world. The teal line is the model mean and the dashed line is the highest-displayed-payoff benchmark.](model-evidence/snapshot-pairs.png)
+
+**What did the model add?** Gemini picked a highest displayed estimate on 2,603 of 3,200 decisions (81.3%). At 20 observations, always picking the highest estimate would have produced an even larger gap, 16.41% versus 7.69%. The same institutional effect can arise from following a simple rule. Shared estimates also created costly mistakes in hindsight. Holding the other 199 final choices fixed, an eligible team could have earned an average of 12.23 additional points by switching to its best alternative with shared readership, compared with 3.78 with spread readership. These are hindsight comparisons. Each mover decided before seeing the other choices.
+
+[All 16 matched worlds](model-evidence/snapshot-worlds.csv) · [Contrasts and intervals](model-evidence/snapshot-contrasts.csv) · [Requests and responses](model-evidence/snapshot-actions.jsonl.gz) · [Calculator benchmark and hindsight](model-evidence/calculator-choices.csv) · [Figure PDF](model-evidence/snapshot-pairs.pdf).
+
+## What changed over repeated programmed-agent rounds
 
 On 128 fresh paired worlds, a larger survey shortened queues when a shift shared one bulletin. It **lengthened** queues when the shift read four bulletins. The active teams had previously been acting on different estimates. With more precise reports, they increasingly chose the same destination. A pair of active teams chose the same depot 40.0% of the time with 20 observations and 67.2% with 100 in the crossed arrangement. Agreement also rose in the single-bulletin shift (61.2% to 68.4%); destination agreement alone does not determine queues. The starting occupancy and which depots get the new arrivals matter.
 
@@ -59,7 +78,9 @@ In the paired assignment spreading four surveys across those same 50 movers, 18 
 
 [Design and sequence](design.md) · [World-level precision results](evidence/precision-worlds.csv.gz) · [Paired contrasts](evidence/overlap-contrasts.csv) · [Learning](evidence/learning-contrasts.csv) · [Fixed damping](evidence/damping-contrasts.csv) · [Spillovers](evidence/spillover-contrasts.csv) · [Model pilot protocol](model-protocol.md).
 
-From the repository root with the standard dependencies installed, run `paper4/reproduce.sh /tmp/paper4-fresh .venv/bin/python` using a new output path. It rebuilds the numerical evidence from new traces, checks it against the stored summaries, and exercises the model instrument with a deterministic fixture. Figures are regenerated; PDF timestamps may vary. Full round traces remain in the requested output directory. The first-stage input hashes and all later world-level summaries are included in the checkpoint.
+From the repository root with the standard dependencies installed, run `paper4/reproduce.sh /tmp/paper4-fresh .venv/bin/python` using a new output path. It rebuilds the numerical evidence from new traces, checks it against the stored summaries, and exercises the model instrument with a deterministic fixture. Figures are regenerated; PDF timestamps may vary. Full round traces remain in the requested output directory. The first-stage input hashes and all later world-level summaries are included in the checkpoint. The same command reconstructs all 4,800 interactive model decisions, checks their recorded prompts and reproduces the model contrasts and benchmarks without a key. The tested environment used Python 3.13.5, NumPy 2.5.5, pandas 3.1.1, SciPy 1.18.1, Matplotlib 3.11.2 and requests 2.34.2.
+
+Across every screen, the coupled pilot and the 16-world study, OpenRouter recorded 4,933 responses and $0.1794172 in charges. The archived data contain the prompts and provider replies. The numerical intervals describe variation across whole simulated populations with this model, interface and mechanism.
 
 ## Scope of the paper
 
