@@ -44,8 +44,9 @@ cmp "$base/model-evidence/pilot-summary.csv" "$run/pilot-summary.csv"
 mkdir -p "$run/model"
 "$py" "$base/model_snapshot_readout.py" "$base/model-evidence/snapshot-actions.jsonl.gz" "$run/model"
 "$py" "$base/model_policy_audit.py" "$base/model-evidence" "$run/model"
+"$py" "$base/model_spillovers.py" "$base/model-evidence" "$run/model"
 "$py" "$base/model_figure.py" "$run/model" "$run/model"
-for result in snapshot-worlds.csv snapshot-contrasts.csv calculator-choices.csv greedy-counterfactual.csv; do
+for result in snapshot-worlds.csv snapshot-contrasts.csv calculator-choices.csv greedy-counterfactual.csv spillover-worlds.csv spillover-contrasts.csv; do
   cmp "$base/model-evidence/$result" "$run/model/$result"
 done
 for csv in "$base"/evidence/*.csv "$base"/evidence/*.csv.gz "$base"/evidence/*.json; do

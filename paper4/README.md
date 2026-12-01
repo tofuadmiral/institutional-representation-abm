@@ -25,6 +25,14 @@ Because every depot started full, everyone staying would give zero overflow. If 
 
 [All 16 matched worlds](model-evidence/snapshot-worlds.csv) · [Contrasts and intervals](model-evidence/snapshot-contrasts.csv) · [Requests and responses](model-evidence/snapshot-actions.jsonl.gz) · [Calculator benchmark and hindsight](model-evidence/calculator-choices.csv) · [Figure PDF](model-evidence/snapshot-pairs.pdf).
 
+### Who chose the same depot, and who paid?
+
+Two exploratory checks reuse the 16 paired worlds and the original model replies. Within a single shift that received four 20-observation bulletins, **48.22% of pairs reading the same bulletin chose the same depot**, compared with **25.37% of pairs reading different bulletins**. The gap was positive in all 16 worlds and averaged 22.85 percentage points (paired 95% interval 17.41 to 28.29). Each shift supplies 288 same-bulletin pairs and 937 different-bulletin pairs. The uncertainty calculation uses the 16 worlds. None of 9,999 random reassignments of bulletin labels, retaining the group sizes and the 50 actual decisions in each world, produced a mean gap this large in absolute value. With 100 observations the corresponding rates were 34.51% and 27.30%, a 7.20-point gap (3.05 to 11.36). Teammates could make correlated choices without seeing one another's decisions.
+
+The 150 teams required to stay provide a separate check on who bore the cost. They occupied exactly the same depots and kept the same private bonuses in both assignments. Giving all movers a single 20-observation report reduced a waiting team's average payoff by **0.84 points** compared with spreading the reports (95% interval for the loss 0.35 to 1.32; 13 of 16 worlds had a net loss). Yet **1,523 of the 2,400 waiting teams gained**, by 2.48 points on average. The 730 teams that lost averaged a 7.93-point loss, and 147 tied. Congestion at a few depots imposed large losses while teams elsewhere enjoyed smaller gains. With 100 observations, the mean loss was 0.26 points per waiting team (0.08 to 0.43).
+
+[World-level follow-ups](model-evidence/spillover-worlds.csv) · [Paired intervals and label-shuffle control](model-evidence/spillover-contrasts.csv).
+
 ## What changed over repeated programmed-agent rounds
 
 On 128 fresh paired worlds, a larger survey shortened queues when a shift shared one bulletin. It **lengthened** queues when the shift read four bulletins. The active teams had previously been acting on different estimates. With more precise reports, they increasingly chose the same destination. A pair of active teams chose the same depot 40.0% of the time with 20 observations and 67.2% with 100 in the crossed arrangement. Agreement also rose in the single-bulletin shift (61.2% to 68.4%); destination agreement alone does not determine queues. The starting occupancy and which depots get the new arrivals matter.
