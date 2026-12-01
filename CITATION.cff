@@ -1,34 +1,34 @@
 cff-version: 1.2.0
-message: "For Paper 2, cite the article below and the v2.0.0 release. Paper 1 metadata is frozen at v1.0.2."
-title: "Institutional Representation Research: Paper 2 code and frozen evidence"
+message: "Please cite the paper for the findings and the v3.0.0 software release for the data and analysis."
+title: "Vetoes and missed agreements in language-model bargaining: code and frozen evidence"
 abstract: >-
-  Code and frozen model outputs for Who May Overrule the Agent? Evidence-Gated
-  Authority in LLM Review Institutions. Compares broad reviewer override with
-  evidence-gated authority across Qwen3-8B and Mistral-Small-24B, spatial-policy
-  and portfolio-transfer tasks, and a prospective retain/replace/escalate
-  validation. Based on submission commit 63cbef41; excludes later Paper 3 work.
+  Code, prompts, saved actions, and game-level outcomes for four studies of
+  three-party language-model bargaining. The analysis reconstructs offers and
+  votes and reproduces the reported comparisons offline. This archive is based
+  on the paper3-arxiv-v1 submission tag.
 authors:
   - family-names: Ali
     given-names: Fuad
 type: software
 license: MIT
 repository-code: "https://github.com/tofuadmiral/institutional-representation-abm"
-url: "https://github.com/tofuadmiral/institutional-representation-abm/releases/tag/v2.0.0"
-version: "2.0.0"
-doi: "10.5281/zenodo.23984193"
-date-released: "2026-11-05"
+url: "https://github.com/tofuadmiral/institutional-representation-abm/releases/tag/v3.0.0"
+version: "3.0.0"
+date-released: "2026-12-01"
 keywords:
   - institutional design
   - multi-agent systems
   - language models
-  - reviewer authority
+  - bargaining
+  - voting rules
+  - agenda setting
   - reproducibility
 preferred-citation:
   type: article
-  title: "Who May Overrule the Agent? Evidence-Gated Authority in LLM Review Institutions"
+  title: "Vetoes and missed agreements in language-model bargaining"
   authors:
     - family-names: Ali
       given-names: Fuad
   year: 2026
-  doi: "10.48550/arXiv.2611.05390"
-  url: "https://arxiv.org/abs/2611.05390"
+  doi: "10.48550/arXiv.2611.30950"
+  url: "https://arxiv.org/abs/2611.30950"

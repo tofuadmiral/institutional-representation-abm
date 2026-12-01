@@ -1,23 +1,23 @@
 {
-  "title": "Institutional Representation Research: Paper 2 code and frozen evidence",
-  "description": "Reproducibility release for Who May Overrule the Agent? Evidence-Gated Authority in LLM Review Institutions (arXiv:2611.05390). Includes the submitted manuscript, executable experiment and analysis code, frozen processed results and raw model outputs for Qwen3-8B and Mistral-Small-24B. Based on September submission commit 63cbef41bfe2fa3150d06c47e622faa826880ab3; only README and citation/archive metadata changed. Excludes later Paper 3 work. Paper 1 remains reproducible at v1.0.2 and DOI 10.5281/zenodo.22119501.",
+  "title": "Vetoes and missed agreements in language-model bargaining: code and frozen evidence",
+  "description": "Companion software and research data for Fuad Ali's Paper 3 (arXiv:2611.30950). The paper3/manuscript directory contains the manuscript, analysis, figure source, game-level outcomes, and prompts and actions from four bargaining studies. The analysis can reproduce the voting-rule and paired display comparisons offline. This release is based on the paper3-arxiv-v1 submission tag at ce36e2a54c8b2886433974df0aca1138caf4cfe8. Only the root citation and Zenodo metadata were updated for v3.0.0.",
   "creators": [
     {
       "name": "Ali, Fuad"
     }
   ],
   "upload_type": "software",
-  "version": "v2.0.0",
-  "publication_date": "2026-11-05",
+  "version": "v3.0.0",
+  "publication_date": "2026-12-01",
   "license": "MIT",
   "related_identifiers": [
     {
-      "identifier": "10.48550/arXiv.2611.05390",
+      "identifier": "10.48550/arXiv.2611.30950",
       "relation": "isSupplementTo",
       "resource_type": "publication-article"
     },
     {
-      "identifier": "https://github.com/tofuadmiral/institutional-representation-abm/tree/paper2-arxiv-v1",
+      "identifier": "https://github.com/tofuadmiral/institutional-representation-abm/tree/paper3-arxiv-v1",
       "relation": "isDerivedFrom",
       "resource_type": "software"
     }
@@ -26,10 +26,9 @@
     "institutional design",
     "multi-agent systems",
     "language models",
-    "reviewer authority",
-    "evidence gates",
-    "Qwen",
-    "Mistral",
+    "bargaining",
+    "voting rules",
+    "agenda setting",
     "reproducibility"
   ]
 }
