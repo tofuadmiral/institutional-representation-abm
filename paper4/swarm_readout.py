@@ -5,6 +5,7 @@ from collections import Counter
 from decimal import Decimal
 import gzip
 import json
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 import numpy as np
@@ -124,7 +125,10 @@ def replay(archives, out, journals=None):
         for f in FAMILIES:
             path = archives / f"{s}-{f}.jsonl.gz"
             if journals and not path.exists():
-                archive(journals / f"{s}-{f}.sqlite", path)
+                with TemporaryDirectory(dir=archives) as temp:
+                    complete = Path(temp) / path.name
+                    archive(journals / f"{s}-{f}.sqlite", complete)
+                    complete.replace(path)
             with gzip.open(path, "rt") as stream:
                 entries = [json.loads(line) for line in stream]
             assert len(entries) == 1500
