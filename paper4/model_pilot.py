@@ -125,8 +125,19 @@ class RateLimited(RuntimeError):
 class Journal:
     """Reserve before dispatch; ambiguous sends stay blocked across restarts."""
 
-    def __init__(self, path, key, *, settled_budget=None, start_interval=0):
+    def __init__(
+        self,
+        path,
+        key,
+        *,
+        settled_budget=None,
+        start_interval=0,
+        body_factory=request_body,
+        accepted_models=None,
+    ):
         self.key = key
+        self.body_factory = body_factory
+        self.accepted_models = accepted_models
         self.settled_budget = settled_budget
         self.start_interval = start_interval
         self.next_start = 0.0
@@ -165,10 +176,12 @@ class Journal:
             raise
 
     def _choose(self, logical, info):
-        body = request_body(info)
+        body = self.body_factory(info)
         wire = json.dumps(body, sort_keys=True, separators=(",", ":"))
+        prices = body["provider"]["max_price"]
         reservation = (
-            INPUT_PRICE * (len(wire.encode()) + 1024) + OUTPUT_PRICE * MAX_OUTPUT
+            Decimal(str(prices["prompt"])) * (len(wire.encode()) + 1024)
+            + Decimal(str(prices["completion"])) * body["max_tokens"]
         ) / 1000000
         with self.lock, self.conn:
             row = self.conn.execute(
@@ -179,7 +192,9 @@ class Journal:
                     raise RuntimeError("Saved request mismatch: " + logical)
                 if not row[1]:
                     raise RuntimeError("Unresolved prior dispatch: " + logical)
-                return self.decode(json.loads(row[1]), reservation)
+                return self.decode(
+                    json.loads(row[1]), reservation, self.accepted_models
+                )
             if self.settled_budget is None:
                 amounts = self.conn.execute(
                     "SELECT reserved FROM calls UNION ALL SELECT reserved FROM rejections"
@@ -229,11 +244,11 @@ class Journal:
             self.conn.execute(
                 "UPDATE calls SET response=? WHERE id=?", (json.dumps(payload), logical)
             )
-        return self.decode(payload, reservation)
+        return self.decode(payload, reservation, self.accepted_models)
 
     @staticmethod
-    def decode(payload, reservation):
-        if payload["model"] != MODEL:
+    def decode(payload, reservation, accepted_models=None):
+        if payload["model"] not in (accepted_models or (MODEL,)):
             raise ValueError("Unexpected model identity")
         cost = Decimal(str(payload["usage"]["cost"]))
         if not 0 <= cost <= reservation:
@@ -408,7 +423,9 @@ if __name__ == "__main__":
             if not key:
                 raise SystemExit("OPENROUTER_API_KEY is not bound")
             catalog_check(key)
-            journal = Journal(args.directory / "openrouter.sqlite", key, start_interval=2.5)
+            journal = Journal(
+                args.directory / "openrouter.sqlite", key, start_interval=2.5
+            )
             stack.callback(journal.conn.close)
             choose = journal.choose
         else:
