@@ -53,7 +53,7 @@ def audit_trajectories(traces):
                 rounds.append(
                     dict(**info, excess=excess, **dict(zip("ABCD", counts.tolist())))
                 )
-                for f in set(r["family"]):
+                for f in sorted(set(r["family"])):
                     m = np.array(r["family"]) == f
                     flows.append(
                         dict(
