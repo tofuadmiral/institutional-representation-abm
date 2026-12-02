@@ -99,6 +99,18 @@ def focal_outcomes(actions, info, payoffs):
 
 def analyze(archives, out):
     cases = build_cases()
+    opportunity = []
+    for (seed, actor), (_, scores) in sorted(cases.items()):
+        a, b = scores["shared"], scores["spread"]
+        common_best = np.any(np.isclose(a, a.max()) & np.isclose(b, b.max()))
+        opportunity.append(
+            dict(
+                seed=seed,
+                actor=actor,
+                different_best=int(not common_best),
+                hindsight_audience_value=(a.max() + b.max() - (a + b).max()) / 2,
+            )
+        )
     focal = []
     screens = []
     for family in ROUTES:
@@ -130,7 +142,9 @@ def analyze(archives, out):
             results.append(dict(family=name, metric=metric, **estimate(g[metric])))
     results = pd.DataFrame(results)
     primary = results.metric.isin(PRIMARY)
-    results.loc[primary, "holm_p"] = holm(results.loc[primary, "p"])
+    original = primary & (results.family != "openai-mini")
+    results.loc[original, "holm_p_original8"] = holm(results.loc[original, "p"])
+    results.loc[primary, "holm_p_all10"] = holm(results.loc[primary, "p"])
     pairs = []
     for metric in PRIMARY:
         pivot = worlds.pivot(index="seed", columns="family", values=metric)
@@ -142,6 +156,7 @@ def analyze(archives, out):
     pairs["holm_p"] = holm(pairs.p)
     for name, frame in [
         ("controls", pd.DataFrame(screens)),
+        ("opportunity", pd.DataFrame(opportunity)),
         ("focal", focal),
         ("worlds", worlds),
         ("estimates", results),

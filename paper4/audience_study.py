@@ -8,6 +8,7 @@ import fcntl
 import gzip
 import json
 import os
+import sqlite3
 from pathlib import Path
 
 import numpy as np
@@ -60,6 +61,9 @@ ROUTES = {
         0.12,
         0.5,
         "0.25",
+    ),
+    "openai-mini": Route(
+        "openai/gpt-4.1-mini", "openai/gpt-4.1-mini-2025-04-14", 0.4, 1.6, "0.25"
     ),
 }
 
@@ -174,10 +178,25 @@ def run(family, directory, live):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         key = os.environ["OPENROUTER_API_KEY"]
         preflight(route, key)
+        budget = Decimal(route.cap)
+        if family == "openai-mini":
+            nano = (directory / "openai.sqlite").resolve().as_uri() + "?mode=ro"
+            with sqlite3.connect(nano, uri=True) as conn:
+                rows = conn.execute("SELECT response FROM calls").fetchall()
+                if len(rows) != len(controls) + len(actions) or any(
+                    reply is None for (reply,) in rows
+                ):
+                    raise RuntimeError(
+                        "The nano journal must settle before reusing its remaining budget"
+                    )
+                budget -= sum(
+                    Decimal(str(json.loads(reply)["usage"]["cost"]))
+                    for (reply,) in rows
+                )
         journal = Journal(
             directory / f"{family}.sqlite",
             key,
-            settled_budget=Decimal(route.cap),
+            settled_budget=budget,
             start_interval=1.5,
             body_factory=lambda info: body_for(family, info),
             accepted_models={route.slug, route.canonical},
