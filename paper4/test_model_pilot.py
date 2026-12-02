@@ -1,11 +1,12 @@
 """Offline checks for the live-call boundary; no network or credentials required."""
 
 import unittest
+from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from model_pilot import Journal, MODEL, qualification, swarm, mock
+from model_pilot import Journal, MODEL, qualification, request_body, swarm, mock
 
 
 class FakeReply:
@@ -99,6 +100,38 @@ class PilotTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "reservation cap"):
                     j.choose("action", {})
                 send.assert_not_called()
+
+    def test_alternate_model_uses_its_own_prices_and_identity(self):
+        def alternate(info):
+            body = request_body(info, "test/alternate")
+            body["provider"]["max_price"].update(prompt=1, completion=5)
+            return body
+
+        with TemporaryDirectory() as tmp:
+            j = Journal(
+                Path(tmp) / "journal.sqlite",
+                "fixture",
+                body_factory=alternate,
+                accepted_models={"test/alternate"},
+                settled_budget=Decimal("0.25"),
+            )
+            self.addCleanup(j.conn.close)
+            reply = FakeReply()
+            payload = reply.json()
+            payload["model"] = "test/alternate"
+            with (
+                patch.object(reply, "json", return_value=payload),
+                patch("model_pilot.requests.post", return_value=reply),
+            ):
+                self.assertEqual(j.choose("a", {}), 1)
+            body, reserved = j.conn.execute(
+                "SELECT body,reserved FROM calls"
+            ).fetchone()
+            self.assertEqual(
+                Decimal(reserved), Decimal(len(body.encode()) + 1024 + 64 * 5) / 1000000
+            )
+            with self.assertRaisesRegex(ValueError, "model identity"):
+                Journal.decode(payload, Decimal(reserved))
 
     def test_short_frame_uses_all_200_agents_in_every_arm(self):
         rows = swarm(mock, 24001, 1)
