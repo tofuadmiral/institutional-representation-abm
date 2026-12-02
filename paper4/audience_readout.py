@@ -84,6 +84,9 @@ def focal_outcomes(actions, info, payoffs):
         top_shared_minus_spread=int(s in top) - int(d in top),
     )
     for name, selected, opposite in [("shared", s, d), ("spread", d, s)]:
+        out[f"{name}_excess_change_vs_blind"] = (
+            out[f"{name}_switch_vs_blind"] - out["blind_switch"]
+        )
         u = payoffs[name]
         blind = (u[b1] + u[b2]) / 2
         out[f"{name}_blind_points"] = blind

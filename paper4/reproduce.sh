@@ -52,4 +52,10 @@ done
 for csv in "$base"/evidence/*.csv "$base"/evidence/*.csv.gz "$base"/evidence/*.json; do
   cmp "$csv" "$run/evidence/$(basename "$csv")"
 done
-echo 'Verified world summaries, contrasts, mechanism audit and dispatch trace hashes.'
+mkdir -p "$run/audience"
+"$py" "$base/audience_readout.py" "$base/audience-evidence" "$run/audience"
+"$py" "$base/audience_figure.py" "$run/audience" "$run/audience"
+for result in controls.csv opportunity.csv focal.csv worlds.csv estimates.csv model-differences.csv; do
+  cmp "$base/audience-evidence/$result" "$run/audience/$result"
+done
+echo 'Verified simulation summaries, model decisions, audience disclosures, paired contrasts and trace hashes.'

@@ -1,0 +1,6 @@
+family,model,qualification,validation,calls,usd
+gemini,google/gemini-2.5-flash-lite,24,24,880,0.0327454
+openai,openai/gpt-4.1-nano,17,19,880,0.0318656
+claude,anthropic/claude-haiku-4.5,24,24,880,0.468888
+deepseek,deepseek/deepseek-v4.1-flash-1017,24,24,880,0.004291632
+openai-mini,openai/gpt-4.1-mini,24,24,880,0.1274496

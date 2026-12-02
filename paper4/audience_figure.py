@@ -26,7 +26,7 @@ def plot(data, out):
         axes,
         ["excess_switch", "shared_points_gain"],
         [100, 1],
-        ["Do choices change?", "Does disclosure pay?"],
+        ["Do choices change?", "When all 49 peers share the report"],
         ["Extra switches (percentage points)", "Change in team payoff (points)"],
     ):
         ax.axvline(0, color="#555", ls="--", lw=1)
