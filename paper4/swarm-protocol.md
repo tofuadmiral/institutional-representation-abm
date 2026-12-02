@@ -25,3 +25,7 @@ Use the prior structured one-letter response at temperature 0.6, 64-token limit,
 ### DeepSeek routing during collection
 
 The first 82 DeepSeek decisions used the prior single-provider routing setting. Following repeated HTTP 429 responses, the runner was paused with zero unsettled requests. Subsequent DeepSeek decisions permit OpenRouter's standard throughput-sorted provider fallback under the same model identifier, supported-parameter requirement, non-thinking setting, and price limit. The change followed transport diagnostics before inspecting comparative outcomes. Preserve the [initial call IDs](swarm-evidence/initial-deepseek-ids.txt), provider names and all completed answers. A provider can influence behavior even within a model version.
+
+### Missing transport replies
+
+If a connection times out or the service returns a transient failure without an observable decision, retain the exact request and its entire maximum possible charge. Request a replacement on the identical input at most twice, within the original cap. Record each missing reply separately from valid responses and explicit rate-limit rejections. A recorded model answer is final. The first application of this rule follows an outstanding OpenAI request in the second world, before the comparative analysis.

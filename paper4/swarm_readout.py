@@ -17,6 +17,7 @@ from model_pilot import Journal
 from model_replay import archive
 from swarm_game import CAPACITY, FAMILIES, LAYOUTS, POPULATIONS, SEEDS, play, world
 from swarm_run import BUDGET, swarm_body
+from swarm_journal import missing_records
 
 
 def audit_trajectories(traces):
@@ -117,6 +118,18 @@ def summarize(traces, out):
 
 
 def replay(archives, out, journals=None):
+    failures_file = archives / "unanswered.json"
+    if journals:
+        failures = {
+            f"{s}-{f}": missing_records(journals / f"{s}-{f}.sqlite")
+            for s in SEEDS
+            for f in FAMILIES
+        }
+        with TemporaryDirectory(dir=archives) as temp:
+            dest = Path(temp) / "unanswered.json"
+            dest.write_text(json.dumps(failures, sort_keys=True, indent=2) + "\n")
+            dest.replace(failures_file)
+    failures = json.loads(failures_file.read_text())
     traces = {}
     billing = []
     provider_ids = set()
@@ -142,13 +155,21 @@ def replay(archives, out, journals=None):
                 providers[payload.get("provider", "unknown")] += 1
                 costs += Decimal(str(payload["usage"]["cost"]))
                 raw[r["id"]] = r
-            assert costs <= Decimal(BUDGET[f])
+            missing = failures[f"{s}-{f}"]
+            for failure in missing:
+                assert failure["request"] == raw[failure["id"]]["request"]
+            liability = sum(
+                (Decimal(failure["reserved"]) for failure in missing), Decimal(0)
+            )
+            assert costs + liability <= Decimal(BUDGET[f])
             billing.append(
                 dict(
                     seed=s,
                     family=f,
                     calls=len(entries),
                     usd=str(costs),
+                    unanswered=len(missing),
+                    unanswered_upper_usd=str(liability),
                     providers=json.dumps(providers, sort_keys=True),
                 )
             )

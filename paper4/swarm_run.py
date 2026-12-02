@@ -7,13 +7,12 @@ from decimal import Decimal
 import fcntl
 import json
 import os
-import time
 from pathlib import Path
 
 import numpy as np
 
 from audience_study import ROUTES, body_for, preflight
-from model_pilot import Journal, RateLimited
+from swarm_journal import SwarmJournal
 from swarm_game import FAMILIES, LAYOUTS, POPULATIONS, SEEDS, play
 
 # Per-world budgets sum to $1.50, independently enforced across eight worlds.
@@ -33,19 +32,6 @@ def swarm_body(family, ident, info):
     if family == "deepseek" and ident not in EARLY_DEEPSEEK:
         body["provider"].update(allow_fallbacks=True, sort="throughput")
     return body
-
-
-def collect(journal, ident, info):
-    # The base journal releases the reservation only for an explicit HTTP 429.
-    # The service can ask for a longer cooldown than the original short pilot.
-    for attempt in range(20):
-        try:
-            return journal._choose(ident, dict(info, request_id=ident))
-        except RateLimited as error:
-            if attempt == 19:
-                raise
-            time.sleep(max(error.delay, min(60, 2**attempt)))
-    raise AssertionError("Exhausted retries")
 
 
 def fixture(jobs):
@@ -77,7 +63,7 @@ def run(root, live):
                 if live:
                     for f in FAMILIES:
                         r = ROUTES[f]
-                        j = Journal(
+                        j = SwarmJournal(
                             root / f"{seed}-{f}.sqlite",
                             key,
                             settled_budget=Decimal(BUDGET[f]),
@@ -94,7 +80,7 @@ def run(root, live):
                     if not live:
                         return fixture(jobs)
                     futures = [
-                        pools[f].submit(collect, journals[f], ident, info)
+                        pools[f].submit(journals[f].collect, ident, info)
                         for f, ident, info in jobs
                     ]
                     wait(futures)
