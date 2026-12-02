@@ -1,7 +1,7 @@
 """Collect the prespecified swarm decisions, or replay a deterministic fixture."""
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from contextlib import ExitStack
 from decimal import Decimal
 import fcntl
@@ -97,6 +97,7 @@ def run(root, live):
                         pools[f].submit(collect, journals[f], ident, info)
                         for f, ident, info in jobs
                     ]
+                    wait(futures)
                     return [future.result() for future in futures]
 
                 def scenario(pair):
