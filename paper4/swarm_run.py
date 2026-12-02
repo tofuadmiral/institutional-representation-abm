@@ -18,7 +18,7 @@ from swarm_game import FAMILIES, LAYOUTS, POPULATIONS, SEEDS, play
 
 # Per-world budgets sum to $1.50, independently enforced across eight worlds.
 BUDGET = dict(claude="1.00", deepseek=".10", gemini=".10", **{"openai-mini": ".30"})
-PACING = dict(claude=0.28, deepseek=0.55, gemini=0.28, **{"openai-mini": 0.28})
+PACING = dict(claude=0.15, deepseek=0.16, gemini=0.15, **{"openai-mini": 0.15})
 
 
 EARLY_DEEPSEEK = frozenset(
