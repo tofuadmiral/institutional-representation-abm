@@ -49,6 +49,14 @@ def plot(data, out):
                     ms=3,
                     lw=2.5 if key == "mixed" else 1.3,
                 )
+            ax.axhline(
+                25,
+                color="#676767",
+                lw=1,
+                ls="--",
+                zorder=0,
+                label="Everyone stays (25)",
+            )
             ax.set_title(f"{title}\n{history}", fontsize=10)
             ax.spines[["top", "right"]].set_visible(False)
             ax.set_xticks(range(9))

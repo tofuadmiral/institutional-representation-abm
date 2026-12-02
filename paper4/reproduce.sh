@@ -58,4 +58,10 @@ mkdir -p "$run/audience"
 for result in controls.csv opportunity.csv focal.csv worlds.csv estimates.csv model-differences.csv; do
   cmp "$base/audience-evidence/$result" "$run/audience/$result"
 done
-echo 'Verified simulation summaries, model decisions, audience disclosures, paired contrasts and trace hashes.'
+mkdir -p "$run/swarm"
+"$py" "$base/swarm_readout.py" "$base/swarm-evidence" "$run/swarm"
+"$py" "$base/swarm_figure.py" "$run/swarm" "$run/swarm"
+for result in rounds.csv flows.csv worlds.csv paired-worlds.csv contrasts.csv costs.csv; do
+  cmp "$base/swarm-evidence/$result" "$run/swarm/$result"
+done
+echo 'Verified simulation summaries, model decisions, audience disclosures, swarm paths, paired contrasts and trace hashes.'

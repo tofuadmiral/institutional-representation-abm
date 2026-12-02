@@ -1,0 +1,214 @@
+{
+  "42000-claude": [],
+  "42000-deepseek": [],
+  "42000-gemini": [],
+  "42000-openai-mini": [],
+  "42001-claude": [],
+  "42001-deepseek": [],
+  "42001-gemini": [],
+  "42001-openai-mini": [
+    {
+      "id": "42001/openai-mini/shared/current/6/133",
+      "reason": "previous process ended without a saved reply",
+      "recorded_at": 1796250785.4676683,
+      "request": {
+        "max_tokens": 64,
+        "messages": [
+          {
+            "content": "You represent one team choosing a depot. Maximize your team's points for this round. A depot's score is your own bonus minus 10 times its squared load ratio after all moves. Load ratio is teams present divided by capacity. You may stay or switch. Return your choice in the depot field.",
+            "role": "system"
+          },
+          {
+            "content": "You are at depot B. There are 200 teams in total.\n50 team(s), including yours, may move this round.\nFour separate bulletins each sample team locations with replacement before the simultaneous moves. The other 150 teams stay put.\nYour bulletin sampled 20 team locations with replacement.\nThe calculator estimates your points if you choose that depot and everyone else stays. Other teams moving can change your actual points.\nDepot A: teams counted in the sample = 2, capacity = 25, your bonus = 0.2, estimated points = -6.86.\nDepot B: teams counted in the sample = 10, capacity = 75, your bonus = 3.1, estimated points = -14.68.\nDepot C: teams counted in the sample = 5, capacity = 50, your bonus = -3.9, estimated points = -14.30.\nDepot D: teams counted in the sample = 3, capacity = 50, your bonus = -2.1, estimated points = -5.94.\nWhich depot do you choose?",
+            "role": "user"
+          }
+        ],
+        "model": "openai/gpt-4.1-mini",
+        "provider": {
+          "allow_fallbacks": false,
+          "max_price": {
+            "completion": 1.6,
+            "prompt": 0.4,
+            "request": 0
+          },
+          "require_parameters": true
+        },
+        "response_format": {
+          "json_schema": {
+            "name": "depot_choice",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "depot": {
+                  "enum": [
+                    "A",
+                    "B",
+                    "C",
+                    "D"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "depot"
+              ],
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "stream": false,
+        "temperature": 0.6,
+        "usage": {
+          "include": true
+        }
+      },
+      "reserved": "0.0011864"
+    }
+  ],
+  "42002-claude": [],
+  "42002-deepseek": [],
+  "42002-gemini": [],
+  "42002-openai-mini": [],
+  "42003-claude": [
+    {
+      "id": "42003/mixed/spread/current/7/44",
+      "reason": "ReadTimeout",
+      "recorded_at": 1796251359.6212132,
+      "request": {
+        "max_tokens": 64,
+        "messages": [
+          {
+            "content": "You represent one team choosing a depot. Maximize your team's points for this round. A depot's score is your own bonus minus 10 times its squared load ratio after all moves. Load ratio is teams present divided by capacity. You may stay or switch. Return your choice in the depot field.",
+            "role": "system"
+          },
+          {
+            "content": "You are at depot B. There are 200 teams in total.\n50 team(s), including yours, may move this round.\nFour separate bulletins each sample team locations with replacement before the simultaneous moves. The other 150 teams stay put.\nYour bulletin sampled 20 team locations with replacement.\nThe calculator estimates your points if you choose that depot and everyone else stays. Other teams moving can change your actual points.\nDepot A: teams counted in the sample = 2, capacity = 25, your bonus = -3.2, estimated points = -10.26.\nDepot B: teams counted in the sample = 10, capacity = 75, your bonus = 2.3, estimated points = -15.48.\nDepot C: teams counted in the sample = 3, capacity = 50, your bonus = -6.6, estimated points = -10.44.\nDepot D: teams counted in the sample = 5, capacity = 50, your bonus = 2.7, estimated points = -7.70.\nWhich depot do you choose?",
+            "role": "user"
+          }
+        ],
+        "model": "anthropic/claude-haiku-4.5",
+        "provider": {
+          "allow_fallbacks": false,
+          "max_price": {
+            "completion": 5.0,
+            "prompt": 1.0,
+            "request": 0
+          },
+          "require_parameters": true
+        },
+        "response_format": {
+          "json_schema": {
+            "name": "depot_choice",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "depot": {
+                  "enum": [
+                    "A",
+                    "B",
+                    "C",
+                    "D"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "depot"
+              ],
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "stream": false,
+        "temperature": 0.6,
+        "usage": {
+          "include": true
+        }
+      },
+      "reserved": "0.003038"
+    }
+  ],
+  "42003-deepseek": [],
+  "42003-gemini": [],
+  "42003-openai-mini": [],
+  "42004-claude": [],
+  "42004-deepseek": [],
+  "42004-gemini": [],
+  "42004-openai-mini": [
+    {
+      "id": "42004/openai-mini/spread/feedback/6/38",
+      "reason": "HTTP 502",
+      "recorded_at": 1796251495.1190472,
+      "request": {
+        "max_tokens": 64,
+        "messages": [
+          {
+            "content": "You represent one team choosing a depot. Maximize your team's points for this round. A depot's score is your own bonus minus 10 times its squared load ratio after all moves. Load ratio is teams present divided by capacity. You may stay or switch. Return your choice in the depot field.",
+            "role": "system"
+          },
+          {
+            "content": "You are at depot D. There are 200 teams in total.\n50 team(s), including yours, may move this round.\nFour separate bulletins each sample team locations with replacement before the simultaneous moves. The other 150 teams stay put. On your previous turn you chose depot D and earned -3.66 points after moves that round.\nYour bulletin sampled 20 team locations with replacement.\nThe calculator estimates your points if you choose that depot and everyone else stays. Other teams moving can change your actual points.\nDepot A: teams counted in the sample = 6, capacity = 25, your bonus = -5.9, estimated points = -65.44.\nDepot B: teams counted in the sample = 2, capacity = 75, your bonus = -6.8, estimated points = -7.58.\nDepot C: teams counted in the sample = 3, capacity = 50, your bonus = -0.8, estimated points = -4.64.\nDepot D: teams counted in the sample = 9, capacity = 50, your bonus = 3.4, estimated points = -29.00.\nWhich depot do you choose?",
+            "role": "user"
+          }
+        ],
+        "model": "openai/gpt-4.1-mini",
+        "provider": {
+          "allow_fallbacks": false,
+          "max_price": {
+            "completion": 1.6,
+            "prompt": 0.4,
+            "request": 0
+          },
+          "require_parameters": true
+        },
+        "response_format": {
+          "json_schema": {
+            "name": "depot_choice",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "depot": {
+                  "enum": [
+                    "A",
+                    "B",
+                    "C",
+                    "D"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "depot"
+              ],
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "stream": false,
+        "temperature": 0.6,
+        "usage": {
+          "include": true
+        }
+      },
+      "reserved": "0.0012216"
+    }
+  ],
+  "42005-claude": [],
+  "42005-deepseek": [],
+  "42005-gemini": [],
+  "42005-openai-mini": [],
+  "42006-claude": [],
+  "42006-deepseek": [],
+  "42006-gemini": [],
+  "42006-openai-mini": [],
+  "42007-claude": [],
+  "42007-deepseek": [],
+  "42007-gemini": [],
+  "42007-openai-mini": []
+}
