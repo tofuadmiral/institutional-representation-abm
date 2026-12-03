@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=0.91in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,xcolor}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=teal!65!black,urlcolor=teal!65!black]{hyperref}
+\usepackage{xurl}
+\setlength{\emergencystretch}{1.5em}
+\hypersetup{pdftitle={Who can act on the same report? Congestion in language-model swarms},pdfauthor={Fuad Ali}}
+\title{\bfseries Who can act on the same report?\\ Congestion in language-model swarms}
+\author{Fuad Ali}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A dispatcher can give every agent an equally precise estimate and still change how many agents head for the same place. We test this in a congestion game with 200 language-model teams. Four bulletins each sample 20 team locations and reach 50 readers. In one assignment, all 50 teams allowed to move read the same bulletin. In the other, the shift has readers of all four. After 25 places move from one depot to another, standing still leaves 25 teams above capacity. Across eight paired worlds, four single-model populations and an equal mix averaged 28.8 excess teams per round under shared readership and 18.0 under distributed readership with personal payoff feedback (paired difference 10.8, 95\% interval 7.8 to 13.9). All five population means crossed the no-move benchmark. A follow-up isolates 368 first-round decisions in which the same agent saw identical messages and made the same switch in both assignments. In 63 cases that switch beat staying only under distributed readership. In six it beat staying only under shared readership. The assignment changed what an individual action was worth through the choices of the other movers.
+\end{abstract}
+
+\section{A move from C to B}
+A team at depot C received a survey that found nobody at B. Its payoff calculator put B first. The team, played by Claude Haiku 4.5, moved to B. It made exactly the same choice in another run with the same instructions, numbers and starting positions. In the first run B finished with 79 teams for 75 places. The team earned $-9.20$ points and would have earned $-5.58$ by staying at C. In the second run B finished with 67 teams. Moving earned $-6.08$, just ahead of the $-6.48$ from staying. Both comparisons keep the other 49 movers' decisions fixed. The change to the dispatch rule concerned who else could act on the team's survey.
+
+Shared traffic information can send travelers to the same route. Wahle et al. studied this problem with real-time information in a two-route agent simulation \cite{wahle}. Arthur's bar attendance game makes the related point that a good destination depends on how many others choose it \cite{arthur}. Acemoglu et al. studied how enlarging some travelers' route information can increase equilibrium travel costs \cite{braess}. In multi-agent AI, GovSim measures whether populations of language-model agents can sustain shared resources \cite{govsim}. Our question concerns a dispatcher that has already fixed its measurement budget, the number of recipients per bulletin, and who may move. What happens when it changes the overlap between recipients and movers?
+
+We measure both the collective consequence and the return to an agent that takes the same action in two different crowds. The first comparison uses all decisions. The second uses matched decisions from the opening round, while physical conditions are still identical. Together they distinguish a failure to leave the original bottleneck from the creation of congestion elsewhere.
+
+\section{The dispatch game}
+There are four depots and 200 persistent team roles. Each starts with 50 teams and 50 places. Before round one, A loses 25 places and B gains 25. Capacities thereafter are $(25,75,50,50)$. For each team $i$ and depot $d$, the world draws a private bonus $b_{id}$ independently from a normal distribution with mean zero and standard deviation three, rounded to one decimal. If $n_d$ teams end the round at a depot with $c_d$ places, the team's payoff there is
+\begin{equation}
+ u_i(d)=b_{id}-10(n_d/c_d)^2. \label{eq:pay}
+\end{equation}
+A team is instructed to maximize its points for the current round. Collective congestion is the count $E=\sum_d\max(0,n_d-c_d)$. Moving 25 teams from A to B would clear the initial excess if every other team stayed. Private bonuses give individual teams reasons to prefer different destinations.
+
+Each world randomly partitions the teams into four shifts of 50. The shifts take turns in the same order twice over eight rounds. Before each simultaneous move, four bulletins independently sample 20 current team locations with replacement. In the \emph{shared} assignment each shift has its own bulletin. In the \emph{spread} assignment each shift has 12 or 13 readers of each bulletin. Each bulletin has exactly 50 assigned readers across the population in either case. A team sees its own location, four bonuses and capacities, its bulletin's counts, and a calculator estimating what each destination would pay if everyone else stayed. It knows 50 teams can move and 150 must wait. The prompt gives no audience count or instructions about coordinating. Each eligible team returns one depot letter in a separate call before any positions update. There is no exchange of messages.
+
+We crossed the two assignments with five populations: Claude Haiku 4.5, GPT-4.1 mini, DeepSeek V4.1 Flash (1017), Gemini 2.5 Flash-Lite, and a mixture of 50 teams of each model, balanced within shifts. All arms share starting positions, team bonuses, shifts and sampled team IDs within a world. Once positions diverge, surveying the same IDs can produce different counts. On its second turn a team either sees its previous destination and realized payoff (\emph{feedback}) or receives current information alone. These branches fork from the same round-four state. Each model supplied 12,000 distinct replies, 48,000 in total. The shared first four rounds contribute once to collection. The complete design represents 64,000 decision slots.
+
+\section{Moving helped or hurt according to who read together}
+\begin{table}[htbp]\centering
+\caption{Mean number of teams above capacity per round. Each cell averages eight rounds in eight worlds. If everyone stays, every entry is 25.}
+\label{tab:main}
+\begin{tabular}{lrrrr}\toprule
+ &\multicolumn{2}{c}{With prior payoff}&\multicolumn{2}{c}{Current information only}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Population &Shared&Spread&Shared&Spread\\\midrule
+Claude Haiku 4.5 &31.2&17.8&30.7&17.6\\
+GPT-4.1 mini &27.7&18.1&26.3&17.4\\
+DeepSeek V4.1 Flash &29.7&18.1&29.7&17.9\\
+Gemini 2.5 Flash-Lite &26.2&17.3&25.6&17.5\\
+Equal mix &29.3&18.6&28.6&17.9\\\bottomrule
+\end{tabular}
+\end{table}
+With feedback, all five population means exceeded 25 when a shift shared one bulletin and fell below 25 when it read four (Table~\ref{tab:main}). Shared readership produced more cumulative excess in 39 of the 40 population-by-world comparisons. Averaging the five populations within each world gave a positive difference in all eight worlds. The prespecified outcome sums $E$ across eight rounds. Shared readership added 86.55 excess team-rounds (paired 95\% $t$ interval 62.10 to 111.00), or 10.82 teams per round. Forty population-by-world comparisons involve eight independently sampled worlds.
+
+Mixing models added 5.38 team-rounds relative to the equal-weight mean of the single-model populations with feedback (interval $-4.89$ to $15.64$). Adding feedback changed that mixed-minus-single difference by $+2.19$ ($-5.40$ to $9.77$). The protocol specified these two comparisons and the readership comparison before live collection. Holm-adjusted two-sided $p$-values were 0.511, 0.517 and 0.000205, respectively. Each team had one opportunity to use feedback. Modest composition or feedback effects remain plausible.
+
+\paragraph{Where the extra teams went.}
+A post hoc decomposition separates excess at A, the only depot that lost places, from excess at B, C and D. Across the feedback paths, A averaged 10.41 excess teams per round with shared readership and 10.21 with spread readership (difference 0.20, paired interval $-3.71$ to $4.11$). B, C and D together averaged 18.41 versus 7.79 (difference 10.62, interval 7.66 to 13.57). Nearly the entire observed mean gap occurred away from the original bottleneck. In the first mixed world, for example, shared readership ended round eight with 52 teams at B for 75 places and 76 at C for 50 places. Empty places and a queue coexisted.
+
+\section{The same agent made the same move}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.95\linewidth]{first-shift.pdf}
+\caption{All 50 choices in round one of the first mixed world. Each dot is an eligible team, colored by the bulletin it read. Rows give origins and columns give chosen destinations, including decisions to stay on the diagonal. The ring marks team 110 choosing B from C in both assignments. The other 150 teams stayed in place. Total excess happened to be smaller with one bulletin in this opening round (16 versus 20).}
+\label{fig:shift}
+\end{figure}
+The opening example was team 110 in the first mixed world (Fig.~\ref{fig:shift}). The two copies received identical messages. Their bulletin counted $(6,0,10,4)$ teams at A through D in 20 draws. In reality every depot still held 50 teams. Even with perfect knowledge of those starting counts, moving alone would have paid $-2.72$ at B against $-10.40$ at C. The sign of the decision's realized advantage depended on where the others went.
+
+To see how often this occurred, we took all first-round comparisons with byte-identical system and user messages for a given team and population. Of 2,000 pairs ($8\times5\times50$), 500 met this criterion. In 478 the copies chose the same depot, including 368 switches away from the starting depot. For a switch from $o$ to $d$, its advantage over staying after the other movers choose is
+\begin{equation}
+ V_i=b_{id}-10(n_d/c_d)^2-\left[b_{io}-10\big((n_o+1)/c_o\big)^2\right]. \label{eq:adv}
+\end{equation}
+The observed final counts include the team at $d$. Returning it alone to $o$ adds one team there. This comparison is feasible under either rule.
+
+\begin{table}[htbp]\centering
+\caption{All 368 matched first-round switches. A positive advantage means that the switch earned more than staying, given the other 49 choices under that assignment. No advantage tied at zero.}
+\label{tab:matches}
+\begin{tabular}{lrr}\toprule
+&\multicolumn{2}{c}{Spread readership}\\\cmidrule(lr){2-3}
+Shared readership&Switch beat staying&Staying beat switch\\\midrule
+Switch beat staying &190&6\\
+Staying beat switch &63&109\\\bottomrule
+\end{tabular}
+\end{table}
+In 63 cases the same switch was profitable only with spread readership, versus six only with shared readership (Table~\ref{tab:matches}). Giving each world equal weight, the switch gained 4.27 more points relative to staying under spread readership (marginal paired interval 1.32 to 7.22). This is an exploratory comparison conditional on agreement between two observed choices. It identifies how a recorded action fares in two recorded crowds. Other movers also generated fresh stochastic replies in each arm. Individual reversals therefore combine the assignment and realized peer choices. The comparison applies to this matched subset.
+
+We also scored every actual switch on the eight-round feedback paths twice: once as if the actor moved alone from the true pre-round positions, and once with its peers' recorded actions using Eq.~\ref{eq:adv}. With shared readership, 9,466 of 12,120 switches would have beaten staying if made alone. Of those, 6,089 (64.3\%) lost to staying after the others moved. With spread readership the corresponding counts were 7,924 of 11,295 and 3,194 of 7,924 (40.3\%). These are pooled counts on different realized paths. Agents had only a sample of the pre-round positions, and these comparisons use information available to the analyst.
+
+\section{Why the overlap can matter}
+Consider a single depot in a symmetric, one-round benchmark. Let $m_b$ be the number of eligible readers of bulletin $b$, $m=\sum_b m_b$, and $p_b$ the probability of choosing the depot conditional on that bulletin. Suppose bulletin signals are independent draws, conditional choices of readers are independent with the same probability, and $q=\mathbb{E}[p_b]$. For the number $N$ choosing the depot,
+\begin{equation}
+ \operatorname{Var}(N)=m q(1-q)+\operatorname{Var}(p_b)\sum_b m_b(m_b-1).
+\end{equation}
+Each pair of readers of the same bulletin contributes a covariance term. The number of ordered same-bulletin pairs is 2,450 for a common report and 576 for a 13/13/12/12 split. Expected arrivals can stay fixed while their dispersion changes. This identity explains how a dispatch rule can amplify a noisy estimate. Repeated heterogeneous play need not satisfy its symmetry or independence assumptions.
+
+Two checks connect the argument to behavior. In an earlier first-move study with Gemini, we could compare pairs \emph{within} shifts reading four bulletins. Two teams picked the same depot on 48.22\% of pairs reading the same bulletin and 25.37\% of pairs reading different bulletins (20 observations, 16 worlds, paired gap 22.85 percentage points, interval 17.41 to 28.29). An offline benchmark on the eight capacity-shock worlds replaced each model with a rule that always picked the highest displayed estimate, breaking ties in alphabetical order. We recomputed positions and subsequent reports after every round. That rule alone produced 31.14 excess teams per round with a shared report and 18.27 with spread reports. Common responses to the calculator suffice to reproduce the direction and the benchmark crossing.
+
+A separate private-disclosure experiment tested a different intervention. In 208 matched team situations from the earlier 16 worlds, one mover was told that 49 peers, or 12 peers, had received its bulletin. The other movers kept their recorded Gemini choices. Across the tested models, none showed a reliable gain from the shared-audience disclosure relative to blind repeats. This leaves open what would happen if all movers received the disclosure and could respond to one another through the next queue.
+
+\section{Interpretation and limits}
+A dispatcher who evaluates one team against a stationary population can recommend a move that pays when only one team takes it. The same test misses the loss when dozens of teams see a similar reason to move simultaneously. Our matched switches exhibit this failure with the focal prompt and action held fixed. For this game, evaluating a dispatch rule requires specifying which peers can respond to the same measurement.
+
+Our evidence concerns four model configurations, eight fresh populations of team roles and short horizons. Each active shift sees a wider range of signals in the spread assignment even though each individual's survey budget is fixed. Spreading readership combines that wider coverage with reduced correlation between movers' inputs. The destination decomposition accounts for the observed gap and cannot separate those two channels. The no-move benchmark measures physical overflow. It gives no guarantee of high private utility. The greedy benchmark reproduces the main qualitative effect, which limits claims about reasoning unique to language models. Whether teams can learn durable roles, or retain the benefit when they can communicate and bargain about who moves, remains open.
+
+\paragraph{Artifacts.}
+The \href{https://github.com/tofuadmiral/institutional-representation-abm/tree/b6f9d8c/paper4}{study archive} includes the design, prompts, replies, per-world outcomes and offline replay. Calls used temperature 0.6, a single depot letter in structured output, a 64-token limit, and non-thinking mode for DeepSeek. DeepSeek used multiple serving providers after rate limiting. Three unanswered transport attempts were retried with identical inputs. Analyses of queue location, payoff reversals and matched switches were added after collection and use marginal intervals. The accompanying \texttt{readout.py} reproduces them without model access.
+
+\begin{thebibliography}{9}\small
+\bibitem{arthur} W. B. Arthur. Inductive reasoning and bounded rationality. \emph{American Economic Review}, 84(2), 406--411, 1994.
+\bibitem{wahle} J. Wahle, A. L. C. Bazzan, F. Kl\"ugl and M. Schreckenberg. The impact of real-time information in a two-route scenario using agent-based simulation. \emph{Transportation Research Part C}, 10, 399--417, 2002.
+\bibitem{braess} D. Acemoglu, A. Makhdoumi, A. Malekian and A. Ozdaglar. Informational Braess' paradox: The effect of information on traffic congestion. \emph{Operations Research}, 66(4), 893--917, 2018.
+\bibitem{govsim} G. Piatti, Z. Jin, M. Kleiman-Weiner, B. Sch\"olkopf, M. Sachan and R. Mihalcea. Cooperate or collapse: Emergence of sustainable cooperation in a society of LLM agents. \emph{NeurIPS}, 2024. \href{https://arxiv.org/abs/2404.16698}{arXiv:2404.16698}.
+\end{thebibliography}
+\end{document}
