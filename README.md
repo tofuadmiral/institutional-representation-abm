@@ -10,7 +10,7 @@
 [![Paper 1 archive](https://zenodo.org/badge/DOI/10.5281/zenodo.22119501.svg)](https://doi.org/10.5281/zenodo.22119501)
 [![Paper 2 archive](https://zenodo.org/badge/DOI/10.5281/zenodo.23984193.svg)](https://doi.org/10.5281/zenodo.23984193)
 
-This repository contains two completed studies and a third working paper. Paper 1 uses a
+This repository contains three papers and exploratory work on a fourth. Paper 1 uses a
 rule-based agent-based model of democratic legislative institutions. Paper 2
 uses open-weight language models in a proposer-reviewer decision pipeline. The
 shared question is how institutional rules shape the translation from represented
@@ -74,11 +74,15 @@ interacting institutional choices.
   <img src="paper2/figures/state_conditional_effects.png" width="88%" alt="State-conditional effects of evidence-gated versus broad review authority">
 </p>
 
-### Paper 3: **Vetoes and missed agreements in language-model bargaining** (working draft)
+### Paper 3: **Vetoes and missed agreements in language-model bargaining**
 
 Paper 3 asks how voting rules change the deals AI representatives make for their constituencies. In three-party bargaining games, GPT-4.1 representatives passed 15 deals in 24 conflict branches under majority rule. Every deal left one party worse off. With unanimity, only two passed, although every game had a compromise that benefited all three parties.
 
-In 60 new games with Qwen, the party at risk had already asked for a mutually beneficial deal in every game. Showing the proposer how many parties gained from each plan raised the number of such deals enacted from 6 to 31. Both versions saw the same request, payoffs and voting-rule reminder. [Paper draft](paper3/manuscript/main.pdf) · [Blog draft](paper3/manuscript/blog.md) · [Data and analysis](paper3/manuscript/README.md)
+In 60 new games with Qwen, the party at risk had already asked for a mutually beneficial deal in every game. Showing the proposer how many parties gained from each plan raised the number of such deals enacted from 6 to 31. Both versions saw the same request, payoffs and voting-rule reminder. [arXiv:2611.30950](https://arxiv.org/abs/2611.30950) · [Manuscript PDF](paper3/manuscript/main.pdf) · [Blog draft](paper3/manuscript/blog.md) · [Data and analysis](paper3/manuscript/README.md)
+
+### Paper 4 explorations: Who reads the same report when everyone moves?
+
+In 200-team depot simulations, each of the 50 teams allowed to move saw one survey. When all 50 read the same survey, an average of 28.8 teams per round were above capacity. When four surveys were spread across the movers, that fell to 18.0. Standing still would have left 25 above capacity. All four single-model swarms and an equal mix of Claude, GPT, DeepSeek and Gemini followed this pattern on average across eight worlds with payoff feedback. [Study overview and offline reproduction](paper4/README.md) · [Five-swarm results](paper4/swarm-results.md)
 
 ## Quick start
 
