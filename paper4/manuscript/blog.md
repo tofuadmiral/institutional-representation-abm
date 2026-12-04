@@ -32,6 +32,20 @@ I went back to the opening round, where everyone still started in exactly the sa
 
 How much intelligence does it take to produce the traffic jam? I replaced every model with a rule that picked whatever depot had the highest number on its calculator. Same eight worlds. That got me **31.1** extra teams per round with a shared bulletin and **18.3** with four. Plenty of traffic, very little mystery.
 
-What I’d change about testing agents is the company we give them. If I’d tested team 110 alone, even with the *true* starting counts, I’d have marked its move to B as a good decision. It was. Then I let 49 other teams act on the same tip.
+## What if everyone says where they’re going?
 
-[Read the paper](main.pdf) · [Study records and offline replay](../swarm-results.md)
+Before I gave up on the bulletin board, I let the teams put their own plans on it. Everyone announced a depot. Then every team got one chance to change its mind. I showed them either their own shift’s tally or one borrowed from another shift playing by the same rules. They knew it could be either. A partner shift is handy here. Its board has 50 perfectly real plans on it. They just belong to the wrong people.
+
+In the first 32 shifts, the teams made 655 changes on their own board and 651 on the borrowed one. The average queue was about a team longer on their own board, with enough uncertainty for the difference to go either way. The totals looked much less alike once I split them by model.
+
+I ran 32 fresh shifts. This time I gave DeepSeek and Gemini the same team to play, right down to its private payoff, the survey it had read and the depot it had already announced. I did this for all **1,600 teams**. On the borrowed board, DeepSeek changed 597 plans. Gemini changed 594. Swap in the shift’s actual tally and DeepSeek changed **837**. Gemini changed **307**.
+
+![Each row is one shift of 50 teams. Orange means only DeepSeek changed its plan, blue only Gemini. The same team occupies the same spot in both panels.](revision-map.png)
+
+There’s an obvious question if you’re one of those teams. Did the move pay? I put each team back at the depot it had originally picked and left the other 49 movers exactly where they ended up. On the actual board, **540 of DeepSeek’s 837 changes** cost the team points. So did **203 of Gemini’s 307**.
+
+Finally I let all 50 decisions count together. With DeepSeek making every final choice, putting the real tally on the board reduced the average queue from 31.0 teams to 28.3. With Gemini making every final choice, the same swap increased it from 23.5 to 26.6.
+
+That brings me back to team 110. If I’d tested it alone, even with the true starting counts, I’d have marked its move to B as a good decision. I can now tell you exactly what was missing from that test. Forty-nine other teams still had to pick a depot.
+
+[Read the paper](main.pdf) · [Swarm records](../swarm-results.md) · [Public board results and offline replay](../revision-confirmation-results.md)

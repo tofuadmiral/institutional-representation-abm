@@ -73,9 +73,9 @@ class IntentionJournal(SwarmJournal):
                     self.settled_budget -= Decimal(str(payload["usage"]["cost"]))
 
 
-def initial_jobs():
+def initial_jobs(seeds=SEEDS):
     jobs = {}
-    for seed in SEEDS:
+    for seed in seeds:
         w = world(seed)
         sample = w.initial[w.samples[0, w.board_order[0]]]
         for j, actor in enumerate(w.shifts[0]):
@@ -108,8 +108,8 @@ def destination(record):
     return LETTERS.index(json.loads(answer(record))["depot"])
 
 
-def revision_jobs(initial, records):
-    tallies = {s: np.zeros(4, dtype=int) for s in SEEDS}
+def revision_jobs(initial, records, seeds=SEEDS):
+    tallies = {s: np.zeros(4, dtype=int) for s in seeds}
     for ident in initial:
         seed = int(ident.split("/")[0])
         tallies[seed][destination(records[ident])] += 1
@@ -157,6 +157,11 @@ def from_journals(journals):
 
 
 def live(directory):
+    run_study(directory, EVIDENCE, BUDGET, initial_jobs(), revision_jobs, verify, 43101)
+
+
+def run_study(directory, evidence, budget, initial, make_revisions, verify_records, shuffle_seed,
+              start_interval=.13, workers=8):
     directory.mkdir(parents=True, exist_ok=True)
     with (directory / "study.lock").open("a") as lock, ExitStack() as stack:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -166,40 +171,44 @@ def live(directory):
             route = ROUTES[f]
             preflight(route, key)
             journals[f] = IntentionJournal(directory / f"{f}.sqlite", key,
-                                       settled_budget=Decimal(BUDGET[f]),
+                                       settled_budget=Decimal(budget[f]),
                                        body_factory=lambda info: info["wire"],
                                        accepted_models={route.slug, route.canonical},
-                                       start_interval=.13)
+                                       start_interval=start_interval)
             stack.callback(journals[f].conn.close)
-            pools[f] = stack.enter_context(ThreadPoolExecutor(max_workers=8))
-        initial = initial_jobs()
-        collect(initial, journals, pools, 43101)
-        revised = revision_jobs(initial, from_journals(journals))
-        collect(revised, journals, pools, 43102)
+            pools[f] = stack.enter_context(ThreadPoolExecutor(max_workers=workers))
+        collect(initial, journals, pools, shuffle_seed)
+        revised = make_revisions(initial, from_journals(journals))
+        collect(revised, journals, pools, shuffle_seed + 1)
         records = from_journals(journals)
-        verify(records)
-        EVIDENCE.mkdir(exist_ok=True)
-        path = EVIDENCE / "calls.jsonl.gz"
+        verify_records(records)
+        evidence.mkdir(exist_ok=True)
+        path = evidence / "calls.jsonl.gz"
         temporary = path.with_suffix(".tmp")
         with gzip.open(temporary, "wt") as out:
             for ident in sorted(records):
                 print(json.dumps(records[ident], separators=(",", ":")), file=out)
         temporary.replace(path)
         missing = [dict(family=f, **r) for f in FAMILIES for r in missing_records(directory / f"{f}.sqlite")]
-        with gzip.open(EVIDENCE / "incomplete-replies.jsonl.gz", "wt") as out:
+        with gzip.open(evidence / "incomplete-replies.jsonl.gz", "wt") as out:
             for family, journal in journals.items():
                 for ident, body, reserve, response in journal.conn.execute(
                     "SELECT id,body,reserved,response FROM empty_replies ORDER BY id,rowid"
                 ):
                     print(json.dumps(dict(id=ident, family=family, request=json.loads(body),
                                           reserved=reserve, response=json.loads(response))), file=out)
-        (EVIDENCE / "unanswered.json").write_text(json.dumps(missing, indent=2) + "\n")
+        (evidence / "unanswered.json").write_text(json.dumps(missing, indent=2) + "\n")
 
 
 def verify(records):
     jobs = initial_jobs()
     jobs.update(revision_jobs(jobs, records))
     assert records.keys() == jobs.keys() and len(jobs) == 4800
+    verify_jobs(jobs, records)
+
+
+def verify_jobs(jobs, records):
+    assert jobs.keys() == records.keys()
     for ident, (family, body) in jobs.items():
         r = records[ident]
         assert r["request"] == body and r["family"] == family
@@ -207,12 +216,12 @@ def verify(records):
         Journal.decode(r["response"], Decimal(r["reserved"]), {route.slug, route.canonical})
 
 
-def load():
-    with gzip.open(EVIDENCE / "calls.jsonl.gz", "rt") as source:
+def load(evidence=EVIDENCE, verify_records=verify):
+    with gzip.open(evidence / "calls.jsonl.gz", "rt") as source:
         rows = list(map(json.loads, source))
     records = {r["id"]: r for r in rows}
     assert len(rows) == len(records)
-    verify(records)
+    verify_records(records)
     return records
 
 

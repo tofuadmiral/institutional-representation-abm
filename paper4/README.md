@@ -2,7 +2,7 @@
 
 [Paper draft (PDF)](manuscript/main.pdf) · [Companion blog draft](manuscript/blog.md) · [Interactive swarm replay (download and open in a browser)](manuscript/swarm.html)
 
-[Follow-up experiment: did announcing a destination help the swarm find space?](intention-results.md)
+[Public tally experiment](intention-results.md) · [Held-out test with both models making the same decisions](revision-confirmation-results.md)
 
 **Paper 4 research checkpoint.** Across 16 paired worlds with 200 team roles, putting one noisy report in front of all 50 teams allowed to move roughly doubled overflow. Spreading the same four reports across the movers left 5.81% of all teams above capacity. Giving the whole shift one of those reports left 12.16% above capacity. Gemini 2.5 Flash-Lite made each decision independently with its team's own tastes and a simple payoff calculator.
 
