@@ -2,7 +2,13 @@
 
 *Shared information and congestion in language-model swarms*
 
-There were 50 teams at depot B. The survey found zero. Claude, playing a team at depot C, took one look at the survey and picked B.
+If my maps app finds me a shortcut, I’d like to know how many other drivers it just told. The road could be empty when the app checks. By the time I get there, I could be in line behind everyone who took its advice.
+
+I built a game to try this with AI agents. I put 200 teams at four depots, A through D. A language model plays each team and tries to earn it points. Each team has favorite destinations, but the more crowded a depot gets relative to its size, the fewer points a team earns there.
+
+Fifty teams at a time choose whether to stay or move. They all choose at once. To help them decide, I sample 20 team locations and report how many turned up at each depot. I can give all 50 teams the same survey, or split them among four different surveys. Either way, each team gets exactly 20 observations.
+
+Take Claude’s first turn at depot C. There were 50 teams at depot B. Its survey found zero. Claude picked B.
 
 I gave Claude that choice twice. Same team, same survey, same 200 starting positions. Both times it went to B. On one trip it earned 0.40 points more than it would have earned by staying home. On the other, it would have been 3.61 points better off at C.
 
@@ -12,7 +18,7 @@ On the losing trip, all 49 other teams taking a turn had read Claude’s survey 
 
 The game starts with four depots, each holding 50 teams in 50 places. I take 25 places away from A and add them to B. A dispatcher could move 25 teams from A to B and call it a day. Unfortunately, I hadn’t hired a dispatcher.
 
-Each team picks for itself. A language model makes the choice, earns a bonus for destinations its team likes, and loses points for crowding. Fifty teams get a turn. The other 150 stay put. Before choosing, each mover sees a survey of 20 team locations and an estimate of what each depot would pay if everybody else stayed where they were.
+Claude even had a calculator. It estimated what each depot would pay if everybody else stayed put. That was a safe bet for the 150 teams waiting their turn. Any of the 49 choosing alongside Claude could go to B.
 
 Here’s where Claude’s two trips diverged. When all 50 movers read its survey, **41 picked B**, including some who were already there. B finished with 79 teams for 75 places. When I split the movers among four surveys, Claude still got the one that missed B. This time 29 picked B, and it finished with eight places to spare.
 
