@@ -13,3 +13,9 @@ Primary endpoint is final teams above capacity, summed across depots. Compute pa
 ## Collection
 
 4,800 fresh calls across the three stages. Journal exact requests, answers, identities and provider charges. Reuse the existing swarm journal and model settings, including DeepSeek's same-model provider fallback. Use a hard combined ceiling of $2.50. Interleave arms at dispatch and settle every first-stage response before building revisions. Archive the protocol before collection. The offline scorer must independently reconstruct request bodies, both board tallies, and ending occupancies from the saved replies.
+
+### Collection note before revisions
+
+One DeepSeek provider returned HTTP 200 with a length stop but no depot answer on 17 announcement calls. Retain and account for each paid empty reply, then retry the identical request up to three times, applying this rule to every family and arm. An observed depot decision is final. The response schema, token limit, and routing are unchanged. This decision followed a completeness check before opening either revision branch or examining comparative outcomes.
+
+During revision collection, one Gemini length stop contained truncated prose without a structured depot choice. Apply the same missing-action procedure to truncated, non-JSON length stops, retaining all raw replies and charges. No completed choice was replaced. This refinement followed validation of the single rejected reply, before analyzing outcomes.

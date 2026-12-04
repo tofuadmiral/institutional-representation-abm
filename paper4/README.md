@@ -2,6 +2,8 @@
 
 [Paper draft (PDF)](manuscript/main.pdf) · [Companion blog draft](manuscript/blog.md) · [Interactive swarm replay (download and open in a browser)](manuscript/swarm.html)
 
+[Follow-up experiment: did announcing a destination help the swarm find space?](intention-results.md)
+
 **Paper 4 research checkpoint.** Across 16 paired worlds with 200 team roles, putting one noisy report in front of all 50 teams allowed to move roughly doubled overflow. Spreading the same four reports across the movers left 5.81% of all teams above capacity. Giving the whole shift one of those reports left 12.16% above capacity. Gemini 2.5 Flash-Lite made each decision independently with its team's own tastes and a simple payoff calculator.
 
 Suppose 200 teams have to choose among four depots. A depot with 50 places can take 50 teams without a queue. In the repeated game, one shift of 50 may change depot each round. Four bulletins each estimate how many teams are at each depot by sampling the previous round's positions. Each bulletin has 50 readers. The institution decides which teams read together and which may move together.
