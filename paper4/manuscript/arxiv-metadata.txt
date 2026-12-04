@@ -1,5 +1,5 @@
 Title
-Shared information and congestion in language-model swarms
+Everybody had the same bright idea: Shared information and congestion in language-model swarms
 
 Authors
 Fuad Ali
@@ -12,3 +12,6 @@ Comments
 
 Suggested primary category
 cs.MA (Multiagent Systems)
+
+Suggested secondary category
+cs.AI (Artificial Intelligence)

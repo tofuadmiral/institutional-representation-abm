@@ -1,4 +1,4 @@
-# Paper 4 drafts
+# Everybody had the same bright idea: Shared information and congestion in language-model swarms
 
 [Paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [Companion blog](blog.md) · [Interactive replay](swarm.html)
 

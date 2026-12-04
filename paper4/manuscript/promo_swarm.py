@@ -83,7 +83,7 @@ def make_gif(mono_path, serif_path):
         t = progress*progress*(3-2*progress)
         image = Image.new("RGB", SIZE, PAPER)
         d = ImageDraw.Draw(image)
-        d.text((30,16), "where do 50 AI teams go with the same tally?", font=title, fill=INK)
+        d.text((30,16), "Everybody had the same bright idea", font=title, fill=INK)
         d.text((31,66), "One shift. Four depots. Both models get the same 50 announcements.", font=body, fill=MUTED)
         for j, (model, name) in enumerate(zip(MODELS, ("DeepSeek","Gemini"))):
             left = 28 + 458*j

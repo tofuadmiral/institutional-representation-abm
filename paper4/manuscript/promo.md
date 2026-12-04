@@ -16,7 +16,7 @@ Attach the [swarm GIF](swarm-promo.gif). It opens with the original plans and en
 
 ### Alternate opener for the full study
 
-> would you head for depot B if 49 other teams got the same tip?
+> everybody had the same bright idea.
 >
 > Claude went twice. same survey, same team, same choice. one trip earned it 0.40 points over staying home. the other cost it 3.61. i changed who else got the survey.
 

@@ -1,55 +1,53 @@
-# Would you head for depot B if 49 other teams got the same tip?
+# Everybody had the same bright idea
 
-There were 50 teams at depot B. The survey found zero.
+*Shared information and congestion in language-model swarms*
 
-I gave that survey to Claude, playing a team at depot C. It picked B. I ran the decision twice with the same survey, the same payoffs and the same 200 starting positions. Claude picked B both times. In one run it earned 0.40 points more than it would have earned by staying put. In the other it would have been 3.61 points better off at C.
+There were 50 teams at depot B. The survey found zero. Claude, playing a team at depot C, took one look at the survey and picked B.
 
-Who else got the survey? In the run where the move cost Claude points, all 49 other teams taking a turn had read it too.
+I gave Claude that choice twice. Same team, same survey, same 200 starting positions. Both times it went to B. On one trip it earned 0.40 points more than it would have earned by staying home. On the other, it would have been 3.61 points better off at C.
+
+On the losing trip, all 49 other teams taking a turn had read Claude’s survey too.
 
 ## How 41 teams picked the same depot
 
 The game starts with four depots, each holding 50 teams in 50 places. I take 25 places away from A and add them to B. A dispatcher could move 25 teams from A to B and call it a day. Unfortunately, I hadn’t hired a dispatcher.
 
-Instead, each team picks for itself. A language model makes one choice on its behalf. Each team has its own preferences, and a crowded depot costs it points. Fifty teams at a time can move. The other 150 have to wait.
+Each team picks for itself. A language model makes the choice, earns a bonus for destinations its team likes, and loses points for crowding. Fifty teams get a turn. The other 150 stay put. Before choosing, each mover sees a survey of 20 team locations and an estimate of what each depot would pay if everybody else stayed where they were.
 
-People have faced the same choice with roads. Reinhard Selten and his colleagues gave laboratory commuters two routes to choose from, over and over. The more people who picked a road, the longer the trip took. Traffic on the two roads kept fluctuating. In my version I could give Claude the very same tip twice and change which of its fellow commuters also heard it. [The human route-choice experiment](https://doi.org/10.1016/j.geb.2006.03.012)
+Here’s where Claude’s two trips diverged. When all 50 movers read its survey, **41 picked B**, including some who were already there. B finished with 79 teams for 75 places. When I split the movers among four surveys, Claude still got the one that missed B. This time 29 picked B, and it finished with eight places to spare.
 
-I drew four surveys of 20 team locations each. In one version of the game, everyone taking a turn read the same survey. In the other, 12 or 13 movers read each survey. Either way, Claude got 20 observations and a calculator that estimated its payoff if everyone else stayed put.
+![The circled team chooses B in both grids. Of the 50 teams taking a turn, 41 choose B with one shared survey and 29 choose B when the shift reads four surveys.](first-shift.png)
 
-![Two grids show the 50 first-shift choices. The B column contains 41 teams on the left and 29 on the right. The ring marks Claude choosing B from C in both.](first-shift.png)
+You might recognize this from your commute. Reinhard Selten and his colleagues gave people two roads to choose from in a lab. Travel times depended on how many people chose each road, and traffic kept shifting between them. My teams had a similar problem. The survey could tell Claude where other teams had been. It couldn’t tell Claude where they were about to go. [The human route-choice experiment](https://doi.org/10.1016/j.geb.2006.03.012)
 
-Look down the B column. On the left, 41 of the 50 movers picked B, including teams that were already there. B finished with 79 teams for 75 places. On the right, 29 picked B. It had eight places to spare. The circled dot is Claude in both panels. [Follow team 110 through the game](swarm.html)
+I ran eight simulated worlds with Claude, GPT, DeepSeek and Gemini, playing in single-model groups and in an equal mix. With no moves at all, 25 teams would have been over capacity. When returning teams could see their last payoff, the swarms averaged **28.8 teams over capacity** per round with a common survey and **18.0** when the movers read four surveys. A stayed about ten teams over capacity either way. Almost the whole gap came from queues forming at the other three depots. A simple rule that always picked the highest payoff on the calculator produced the same pattern. [Replay Claude’s two trips](swarm.html)
 
-I tried this with teams played by Claude, GPT, DeepSeek and Gemini, both in single-model populations and in an equal mix. If everybody had stayed home, 25 teams would have been over capacity. Across eight worlds, the swarms averaged **28.8 teams over capacity** per round with one survey for the movers and **18.0** with four, when returning teams could see their last payoff.
+## What if everyone says where they’re going?
 
-I thought the difference might be that too few teams left A. I counted. A averaged about ten teams over capacity either way. Almost the whole gap came from queues at B, C and D. Even a rule that always picked the highest number on the calculator reproduced the traffic jam.
+I gave the next 50 teams a bulletin board. First, everyone announced a depot. Then each team saw a tally of the announcements and got one chance to change its mind.
 
-## Everyone gets to announce a plan
+There’s a wrinkle here that I like. In Matthew Salganik, Peter Dodds and Duncan Watts’s online music markets, listeners could see how often other people had downloaded a song. A download had already happened. On my board, a team could announce B, see how many others had said B, and quietly go to C. So could everyone else. [The music market experiment](https://doi.org/10.1126/science.1121066)
 
-A reasonable fix for Claude would be to find out how many other teams were headed to B. So I gave the shift a bulletin board. All 50 teams announced a depot. Then they saw a tally and got one chance to change their minds.
+I paired up shifts. In one version, each shift saw its own tally. In the other, it saw its partner’s. Both tallies counted 50 real plans. The teams knew either source was possible. Nobody told them which one they’d received.
 
-Matthew Salganik, Peter Dodds and Duncan Watts gave listeners the same 48 unfamiliar songs in separate online music markets. When people could see how often a song had been downloaded, bigger hits emerged, and which song would become a hit got harder to predict. At least a download counter tells you somebody already took the song. My team at C needed to know whether the people who *said* B would still go there. [The music market experiment](https://doi.org/10.1126/science.1121066)
+At first it looked like a wash. Across 32 shifts, teams changed 655 of 1,600 plans with their own tally and 651 with the borrowed one. Claude changed 194 of its 402 plans with its own tally and 207 with the borrowed one. GPT changed 144 of 401 and 136, respectively. DeepSeek and Gemini looked different, but they had been playing different teams. Maybe one had simply inherited more plans worth changing.
 
-To test that, I paired each shift with another playing the same game. Both boards contained 50 real plans. One tally came from the teams about to move, the other from their partners. Everyone knew the board could come from either shift.
+## Give both models the same plan
 
-In the first 32 shifts, teams changed 655 of 1,600 plans on their own board and 651 on the borrowed board. Their own tally gave them no clear advantage in the size of the queue. But DeepSeek and Gemini had reacted differently. Since they were playing different teams, I couldn’t tell whether that came from the models or the plans they started with.
+I ran 32 fresh shifts. This time **both DeepSeek and Gemini got every one of the 1,600 plans**. For any given team they saw the same survey, the same payoffs and even the same words announcing its choice. Each model got to make the final call.
 
-I ran 32 fresh shifts. This time I handed each of the 1,600 plans to **both** DeepSeek and Gemini. Same team, same survey, same bonuses, down to the exact message announcing its choice. On the borrowed board, DeepSeek changed 597 plans and Gemini changed 594. Give them their own shift’s tally and DeepSeek changed **837**. Gemini changed **307**.
+With the borrowed tally, DeepSeek changed 597 plans and Gemini changed 594. With the shift’s own tally, **DeepSeek changed 837 and Gemini changed 307**. One switched more often. The other was more likely to stick with the plan it inherited.
 
-![Each row shows one shift of 50 teams. Orange marks a plan only DeepSeek changed, blue one only Gemini changed. Each team occupies the same spot in both panels.](revision-map.png)
+![With another shift’s tally, DeepSeek revised 37.3% of the plans and Gemini 37.1%. With their own shift’s tally, DeepSeek revised 52.3% and Gemini 19.2%.](revision-map.png)
 
-Even those nearly identical totals on the borrowed board hide something. Only 140 teams had their plan changed by both models.
+Did all that switching help? I priced each choice against keeping the original plan, holding the other 49 movers at the choices recorded for the mixed group. With the shift’s own tally, 540 of DeepSeek’s 837 changes cost the team points. So did 203 of Gemini’s 307. I couldn’t tell from these runs which model gained more from seeing the shift’s own plans.
 
-## Where did everybody end up?
+## Back at depot B
 
-Take the first fresh shift. B had 75 places. If everyone had kept their announced plan, 73 teams would have ended up there. I showed everyone the shift’s own tally. When DeepSeek made all 50 final decisions, B finished with **49 teams**. Meanwhile 63 teams had picked or stayed at C, which had room for 50. When Gemini made those decisions, B finished with 74 and C with exactly 50.
+Take the first of those fresh shifts. B had 75 places. If everyone kept their word, 73 teams would end up there. I gave both models the shift’s own tally and tried each one in charge of all 50 final decisions. With DeepSeek, B ended up with **49 teams** and C had 13 more than it could fit. With Gemini, B ended up with **74 teams** and C filled exactly.
 
-![All 200 teams in the first fresh shift under each model. DeepSeek leaves 26 empty places at B and 13 teams too many at C. Gemini leaves one empty place at B and fills C.](depot-queues.png)
+![Final occupancy in the first fresh shift. DeepSeek leaves 26 places empty at B. Gemini leaves one.](depot-queues.png)
 
-Across all 32 shifts, swapping the borrowed tally for the shift’s own reduced average overflow from 31.0 teams to 28.3 when DeepSeek made every final choice. With Gemini, the same swap increased it from 23.5 to 26.6. For the team making the switch, I can also ask whether following its original plan would have paid more.
-
-I put each team back at its announced depot, keeping the other 49 movers at their final choices from the mixed roster. On the shift’s own board, 540 of DeepSeek’s 837 changes cost the team points. So did 203 of Gemini’s 307. The difference in how the board affected the models’ average payoff gains was too uncertain to call.
-
-[Watch the two swarms move](swarm-promo.gif). The depot replay opens on that first shift. Switch from the final choices back to the original plans and watch depot B. You can do the same for all 32 shifts. [Explore the depots](depot-queues.html)
+That shift makes for a good replay. Across all 32, the picture was more complicated. Switching from the borrowed tally to the shift’s own reduced average overflow from 31.0 teams to 28.3 with DeepSeek. With Gemini it rose from 23.5 to 26.6. If you watch the replay, start with the announced plans and keep an eye on the two empty places at B. By the time everybody’s had a chance to reconsider, there can be quite a bit more room. [Watch the two swarms move](swarm-promo.gif) · [Try all 32 shifts](depot-queues.html)
 
 [Read the paper](main.pdf) · [Swarm records](../swarm-results.md) · [Public tally experiment](../revision-confirmation-results.md)

@@ -1,50 +1,47 @@
-"""Draw one cell per matched team decision under each public board."""
+"""Plot the share of the same announced plans revised under each tally."""
 from pathlib import Path
 import sys
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.colors import BoundaryNorm, ListedColormap
-from matplotlib.patches import Patch
-import numpy as np
+from matplotlib.ticker import PercentFormatter
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from revision_confirmation import load_study
 from revision_confirmation_readout import score
 
-COLORS = ["#e4e1d9", "#c35930", "#287da0", "#463d58"]
-LABELS = ["Both kept plan", "Only DeepSeek revised", "Only Gemini revised", "Both revised"]
-
 
 def main():
     decisions, _ = score(load_study())
-    teams = decisions.pivot(index=["seed", "announcement", "actor"],
-                            columns=["board", "model"], values="revise").sort_index()
-    assert len(teams) == 1600 and teams.groupby("seed").size().eq(50).all()
-    cmap = ListedColormap(COLORS)
-    norm = BoundaryNorm(np.arange(-.5, 4.5), 4)
-    fig, axes = plt.subplots(1, 2, figsize=(8.0, 3.65), sharey=True)
-    for ax, (arm, title) in zip(axes, [("own", "Shift’s own tally"), ("partner", "Partner shift’s tally")]):
-        states = teams[arm, "deepseek"] + 2 * teams[arm, "gemini"]
-        ax.imshow(states.to_numpy().reshape(32, 50), cmap=cmap, norm=norm, aspect="auto",
-                  interpolation="nearest", extent=(.5, 50.5, 32.5, .5))
-        ax.set_title(title, loc="left", fontweight="bold", fontsize=11)
-        for y in np.arange(2.5, 32, 2):
-            ax.axhline(y, color="white", linewidth=.45)
-        ax.set_xticks([1, 10, 20, 30, 40, 50])
-        ax.set_xlabel("Team within shift", fontsize=9)
-        ax.set_yticks([1, 8, 16, 24, 32])
-        ax.tick_params(length=0, labelsize=8)
+    trials = decisions.pivot(index=["seed", "actor"], columns=["board", "model"],
+                             values="revise")
+    assert trials.shape == (1600, 4) and trials.notna().all().all()
+    rates = 100 * trials.mean()
+    models = [("deepseek", "DeepSeek", "#ac4b26"), ("gemini", "Gemini", "#217394")]
+    boards = [("partner", "Another shift’s tally"), ("own", "Own shift’s tally")]
+    fig, axes = plt.subplots(2, 1, figsize=(5.7, 2.95), sharex=True)
+    fig.subplots_adjust(left=.22, right=.91, top=.87, bottom=.18, hspace=.92)
+    for ax, (board, title) in zip(axes, boards):
+        ax.set_title(title, loc="left", fontweight="bold", fontsize=13, pad=6)
+        for y, (model, label, color) in enumerate(models):
+            rate = rates[board, model]
+            ax.barh(y, rate, height=.52, color=color)
+            ax.text(rate + 1, y, f"{rate:.1f}%", va="center", fontsize=11)
+        ax.set_yticks([0, 1], [label for _, label, _ in models], fontsize=11)
+        ax.set_ylim(1.5, -.5)
+        ax.set_xlim(0, 65)
+        ax.set_xticks([0, 20, 40, 60])
+        ax.xaxis.set_major_formatter(PercentFormatter(100, decimals=0))
+        ax.set_axisbelow(True)
+        ax.grid(axis="x", color="#dedbd6", linewidth=.7)
+        ax.tick_params(length=0, pad=5)
         for spine in ax.spines.values():
             spine.set_visible(False)
-    axes[0].set_ylabel("Shift", fontsize=9)
-    fig.legend([Patch(facecolor=c) for c in COLORS], LABELS, loc="lower center",
-               ncol=4, frameon=False, fontsize=8, handlelength=1.1, columnspacing=1.4)
-    fig.subplots_adjust(top=.90, bottom=.23, left=.075, right=.99, wspace=.09)
+    axes[-1].set_xlabel("Share of the 1,600 plans revised", fontsize=11)
     for ext in ("pdf", "png"):
-        fig.savefig(HERE / f"revision-map.{ext}", dpi=200, bbox_inches="tight", pad_inches=.06)
+        fig.savefig(HERE / f"revision-map.{ext}", dpi=200, bbox_inches="tight", pad_inches=.10)
     plt.close(fig)
 
 

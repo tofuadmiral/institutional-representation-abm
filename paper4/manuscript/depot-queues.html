@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Where did the 200 teams end up?</title>
+<title>Everybody had the same bright idea | Where did the 200 teams end up?</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f5ef;color:#1a1a1a;font:17px/1.5 Spectral,Georgia,serif}main{max-width:920px;margin:0 auto;padding:clamp(16px,4vw,45px)}h1,h2,p{margin:0}h1{font:clamp(31px,5vw,43px)/1.1 "Commit Mono",ui-monospace,monospace}header p{max-width:70ch;margin-top:12px}.controls,.legend{display:flex;flex-wrap:wrap;align-items:end;gap:12px 22px;margin:20px 0 12px}label{display:grid;gap:3px;font-weight:600;font-size:.9em}select{color:inherit;background:white;border:1px solid #879790;padding:8px;border-radius:4px;font:inherit}.legend{font-size:.88em;align-items:center}.legend span{display:inline-flex;gap:7px;align-items:center}.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}article{background:#f9f7f2;border:1px solid #c6cfc6;border-radius:6px;padding:clamp(12px,2.5vw,22px)}h2{font:22px/1.25 "Commit Mono",ui-monospace,monospace}.total{font-size:.92em;margin:2px 0 12px}.depot{display:grid;grid-template-columns:1em 1fr 3.3em;align-items:center;gap:6px;padding:8px 0;border-top:1px solid #e3e7df}.dots{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,7px);grid-auto-columns:7px;gap:3px;justify-content:start}.dot{display:block;width:7px;height:7px;background:#286367;border-radius:50%}.empty{border:1px solid #718280;background:transparent}.over{border-radius:0;background:#b95224;transform:rotate(45deg) scale(.85)}.quantity{font-variant-numeric:tabular-nums;font-size:.87em;text-align:right}.note{margin-top:15px;font-size:.9em}#tally{font-variant-numeric:tabular-nums}.board-label{color:#435b52}select:focus-visible{outline:3px solid #ad5324}
 @media(max-width:710px){.boards{grid-template-columns:1fr}.controls{gap:10px}.dots{grid-auto-columns:8px;grid-template-rows:repeat(5,8px)}.dot{width:8px;height:8px}}
 @media(max-width:370px){.dots{gap:2px;grid-auto-columns:7px}}
 </style>
 <main>
-<header><h1>Where did the 200 teams end up?</h1><p>Fifty teams announced a depot. Each model inherited the same plans and could revise them once. The other 150 teams stayed put.</p></header>
+<header><p>Everybody had the same bright idea</p><h1>Where did the 200 teams end up?</h1><p>Fifty teams announced a depot. Each model inherited the same plans and could revise them once. The other 150 teams stayed put.</p></header>
 <div class="controls"><label>Shift<select id="shift"></select></label><label>Public tally<select id="board"><option value="own">This shift’s plans</option><option value="partner">Partner shift’s plans</option></select></label><label>Decisions to show<select id="stage"><option value="final">Final choices</option><option value="announced">Original plans</option></select></label></div>
 <p id="tally" class="board-label"></p>
 <div class="legend"><span><i class="dot"></i>Filled place</span><span><i class="dot empty"></i>Empty place</span><span><i class="dot over"></i>Team above capacity</span></div>
