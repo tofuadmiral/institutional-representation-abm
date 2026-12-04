@@ -80,9 +80,11 @@ Paper 3 asks how voting rules change the deals AI representatives make for their
 
 In 60 new games with Qwen, the party at risk had already asked for a mutually beneficial deal in every game. Showing the proposer how many parties gained from each plan raised the number of such deals enacted from 6 to 31. Both versions saw the same request, payoffs and voting-rule reminder. [arXiv:2611.30950](https://arxiv.org/abs/2611.30950) · [Manuscript PDF](paper3/manuscript/main.pdf) · [Blog draft](paper3/manuscript/blog.md) · [Data and analysis](paper3/manuscript/README.md)
 
-### Paper 4 explorations: Who reads the same report when everyone moves?
+### Paper 4 draft: Shared information and congestion in language-model swarms
 
 In 200-team depot simulations, each of the 50 teams allowed to move saw one survey. When all 50 read the same survey, an average of 28.8 teams per round were above capacity. When four surveys were spread across the movers, that fell to 18.0. Standing still would have left 25 above capacity. All four single-model swarms and an equal mix of Claude, GPT, DeepSeek and Gemini followed this pattern on average across eight worlds with payoff feedback. [Study overview and offline reproduction](paper4/README.md) · [Five-swarm results](paper4/swarm-results.md)
+
+[Paper PDF](paper4/manuscript/main.pdf) · [Companion blog draft](paper4/manuscript/blog.md) · [Animated swarm](paper4/manuscript/swarm-promo.gif) · [Held-out revision experiment](paper4/revision-confirmation-results.md)
 
 ## Quick start
 

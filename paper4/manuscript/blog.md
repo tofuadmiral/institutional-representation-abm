@@ -1,51 +1,55 @@
-# Great news, everyone. Depot B looks empty.
-
-*Fuad Ali*
+# Would you head for depot B if 49 other teams got the same tip?
 
 There were 50 teams at depot B. The survey found zero.
 
-That can happen when you sample 20 locations in a world with 200 teams. It happened in the first mixed swarm I ran. Team 110, played by Claude, was sitting at depot C. Its bulletin counted six teams at A, none at B, ten at C and four at D. Claude picked B.
+I gave that survey to Claude, playing a team at depot C. It picked B. I ran the decision twice with the same survey, the same payoffs and the same 200 starting positions. Claude picked B both times. In one run it earned 0.40 points more than it would have earned by staying put. In the other it would have been 3.61 points better off at C.
 
-I have two copies of that decision. Same team, same bulletin, same four numbers, same answer. In one run, going to B cost Claude 3.61 points compared with staying put. In the other, it earned an extra 0.40. What did I change? Who else got the bulletin.
+Who else got the survey? In the run where the move cost Claude points, all 49 other teams taking a turn had read it too.
 
-## Who got to move
+## How 41 teams picked the same depot
 
-I started with four depots, each holding 50 teams in 50 places. Then I took 25 places away from A and added them to B. On paper this is an easy dispatch job. Get 25 teams from A to B and you’re done. Unfortunately, I hadn’t hired a dispatcher.
+The game starts with four depots, each holding 50 teams in 50 places. I take 25 places away from A and add them to B. A dispatcher could move 25 teams from A to B and call it a day. Unfortunately, I hadn’t hired a dispatcher.
 
-Every team had its own preferences and wanted the best score for itself. A crowded depot paid fewer points. Fifty teams at a time could move or stay. Each got one survey and a little calculator showing what it might earn at each depot if everyone else stayed put.
+Instead, each team picks for itself. A language model makes one choice on its behalf. Each team has its own preferences, and a crowded depot costs it points. Fifty teams at a time can move. The other 150 have to wait.
 
-I generated four surveys either way. In one version, all 50 teams taking a turn read the same one. In the other, 12 or 13 of them read each survey. I kept the teams, the number of places and the size of each survey the same.
+People have faced the same choice with roads. Reinhard Selten and his colleagues gave laboratory commuters two routes to choose from, over and over. The more people who picked a road, the longer the trip took. Traffic on the two roads kept fluctuating. In my version I could give Claude the very same tip twice and change which of its fellow commuters also heard it. [The human route-choice experiment](https://doi.org/10.1016/j.geb.2006.03.012)
 
-Look at the B column below. On the left, **41 of the 50** teams with a decision chose B, including teams already there. On the right, **29 of 50** did. Claude is the circled dot in the same box both times.
+I drew four surveys of 20 team locations each. In one version of the game, everyone taking a turn read the same survey. In the other, 12 or 13 movers read each survey. Either way, Claude got 20 observations and a calculator that estimated its payoff if everyone else stayed put.
 
-![Two grids show the 50 decisions in the first mixed shift. Rows are starting depots and columns are destinations. Team 110 moves from C to B in both.](first-shift.png)
+![Two grids show the 50 first-shift choices. The B column contains 41 teams on the left and 29 on the right. The ring marks Claude choosing B from C in both.](first-shift.png)
 
-All 50 movers on the left had seen that zero. B finished with 79 teams for 75 places. Claude earned −9.20. Had it stayed at C while the others did exactly what they did, it would have earned −5.58. On the right, B finished with 67 teams. Going there paid −6.08 and staying at C would have paid −6.48. You can follow team 110 through both runs, or click one of its neighbors and see what happened to them. [Explore the 200-team swarm](swarm.html)
+Look down the B column. On the left, 41 of the 50 movers picked B, including teams that were already there. B finished with 79 teams for 75 places. On the right, 29 picked B. It had eight places to spare. The circled dot is Claude in both panels. [Follow team 110 through the game](swarm.html)
 
-## Where the queue went
+I tried this with teams played by Claude, GPT, DeepSeek and Gemini, both in single-model populations and in an equal mix. If everybody had stayed home, 25 teams would have been over capacity. Across eight worlds, the swarms averaged **28.8 teams over capacity** per round with one survey for the movers and **18.0** with four, when returning teams could see their last payoff.
 
-I'd have guessed that the swarms with longer queues did a worse job getting people out of A. I checked. Across the eight worlds and five populations, A averaged about **ten teams over capacity either way**. Almost the entire difference was at the other three depots. The teams had relieved much of the original jam and made another one elsewhere. In the first mixed world, eight rounds in, B had 23 empty places while C had 26 teams too many under the shared bulletin.
+I thought the difference might be that too few teams left A. I counted. A averaged about ten teams over capacity either way. Almost the whole gap came from queues at B, C and D. Even a rule that always picked the highest number on the calculator reproduced the traffic jam.
 
-Standing still makes a decent scoreboard. It leaves 25 extra teams at A every round. With one bulletin for the whole shift, the swarms averaged **28.8** excess teams per round. With four bulletins spread among the movers, they averaged **18.0**. All-Claude, all-GPT, all-DeepSeek, all-Gemini and the equal mix each landed on the same sides of 25, on average, when returning teams got to see their last payoff. Mixing the models gave no clear advantage.
+## Everyone gets to announce a plan
 
-I went back to the opening round, where everyone still started in exactly the same place. In 368 paired decisions, a team saw identical messages and made the same switch in both runs. In **63** of those, the switch paid off only when the movers read different bulletins. **Six** went the other way. I can score that using the recorded choices. I don’t need to guess what Claude thought the other teams were thinking.
+A reasonable fix for Claude would be to find out how many other teams were headed to B. So I gave the shift a bulletin board. All 50 teams announced a depot. Then they saw a tally and got one chance to change their minds.
 
-How much intelligence does it take to produce the traffic jam? I replaced every model with a rule that picked whatever depot had the highest number on its calculator. Same eight worlds. That got me **31.1** extra teams per round with a shared bulletin and **18.3** with four. Plenty of traffic, very little mystery.
+Matthew Salganik, Peter Dodds and Duncan Watts gave listeners the same 48 unfamiliar songs in separate online music markets. When people could see how often a song had been downloaded, bigger hits emerged, and which song would become a hit got harder to predict. At least a download counter tells you somebody already took the song. My team at C needed to know whether the people who *said* B would still go there. [The music market experiment](https://doi.org/10.1126/science.1121066)
 
-## What if everyone says where they’re going?
+To test that, I paired each shift with another playing the same game. Both boards contained 50 real plans. One tally came from the teams about to move, the other from their partners. Everyone knew the board could come from either shift.
 
-Before I gave up on the bulletin board, I let the teams put their own plans on it. Everyone announced a depot. Then every team got one chance to change its mind. I showed them either their own shift’s tally or one borrowed from another shift playing by the same rules. They knew it could be either. A partner shift is handy here. Its board has 50 perfectly real plans on it. They just belong to the wrong people.
+In the first 32 shifts, teams changed 655 of 1,600 plans on their own board and 651 on the borrowed board. Their own tally gave them no clear advantage in the size of the queue. But DeepSeek and Gemini had reacted differently. Since they were playing different teams, I couldn’t tell whether that came from the models or the plans they started with.
 
-In the first 32 shifts, the teams made 655 changes on their own board and 651 on the borrowed one. The average queue was about a team longer on their own board, with enough uncertainty for the difference to go either way. The totals looked much less alike once I split them by model.
+I ran 32 fresh shifts. This time I handed each of the 1,600 plans to **both** DeepSeek and Gemini. Same team, same survey, same bonuses, down to the exact message announcing its choice. On the borrowed board, DeepSeek changed 597 plans and Gemini changed 594. Give them their own shift’s tally and DeepSeek changed **837**. Gemini changed **307**.
 
-I ran 32 fresh shifts. This time I gave DeepSeek and Gemini the same team to play, right down to its private payoff, the survey it had read and the depot it had already announced. I did this for all **1,600 teams**. On the borrowed board, DeepSeek changed 597 plans. Gemini changed 594. Swap in the shift’s actual tally and DeepSeek changed **837**. Gemini changed **307**.
+![Each row shows one shift of 50 teams. Orange marks a plan only DeepSeek changed, blue one only Gemini changed. Each team occupies the same spot in both panels.](revision-map.png)
 
-![Each row is one shift of 50 teams. Orange means only DeepSeek changed its plan, blue only Gemini. The same team occupies the same spot in both panels.](revision-map.png)
+Even those nearly identical totals on the borrowed board hide something. Only 140 teams had their plan changed by both models.
 
-There’s an obvious question if you’re one of those teams. Did the move pay? I put each team back at the depot it had originally picked and left the other 49 movers exactly where they ended up. On the actual board, **540 of DeepSeek’s 837 changes** cost the team points. So did **203 of Gemini’s 307**.
+## Where did everybody end up?
 
-Finally I let all 50 decisions count together. With DeepSeek making every final choice, putting the real tally on the board reduced the average queue from 31.0 teams to 28.3. With Gemini making every final choice, the same swap increased it from 23.5 to 26.6.
+Take the first fresh shift. B had 75 places. If everyone had kept their announced plan, 73 teams would have ended up there. I showed everyone the shift’s own tally. When DeepSeek made all 50 final decisions, B finished with **49 teams**. Meanwhile 63 teams had picked or stayed at C, which had room for 50. When Gemini made those decisions, B finished with 74 and C with exactly 50.
 
-That brings me back to team 110. If I’d tested it alone, even with the true starting counts, I’d have marked its move to B as a good decision. I can now tell you exactly what was missing from that test. Forty-nine other teams still had to pick a depot.
+![All 200 teams in the first fresh shift under each model. DeepSeek leaves 26 empty places at B and 13 teams too many at C. Gemini leaves one empty place at B and fills C.](depot-queues.png)
 
-[Read the paper](main.pdf) · [Swarm records](../swarm-results.md) · [Public board results and offline replay](../revision-confirmation-results.md)
+Across all 32 shifts, swapping the borrowed tally for the shift’s own reduced average overflow from 31.0 teams to 28.3 when DeepSeek made every final choice. With Gemini, the same swap increased it from 23.5 to 26.6. For the team making the switch, I can also ask whether following its original plan would have paid more.
+
+I put each team back at its announced depot, keeping the other 49 movers at their final choices from the mixed roster. On the shift’s own board, 540 of DeepSeek’s 837 changes cost the team points. So did 203 of Gemini’s 307. The difference in how the board affected the models’ average payoff gains was too uncertain to call.
+
+[Watch the two swarms move](swarm-promo.gif). The depot replay opens on that first shift. Switch from the final choices back to the original plans and watch depot B. You can do the same for all 32 shifts. [Explore the depots](depot-queues.html)
+
+[Read the paper](main.pdf) · [Swarm records](../swarm-results.md) · [Public tally experiment](../revision-confirmation-results.md)
