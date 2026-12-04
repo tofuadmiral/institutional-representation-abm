@@ -2,6 +2,8 @@
 
 [Paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [Companion blog](blog.md) · [Interactive replay](swarm.html)
 
+For arXiv, upload the [source archive](arxiv-submission.tar.gz), select `main.tex` with pdfLaTeX, and paste the title, author and abstract from the [metadata file](arxiv-metadata.txt). The archive includes the three figure PDFs. The references are in `main.tex`. The [compiled paper](main.pdf) is the eight-page preview to compare with arXiv's rendering.
+
 The [depot atlas](depot-queues.html) shows all 32 held-out shifts under either tally. Switch between the provisional plans and each model’s final choices to see every occupied place, empty place and excess team. Both HTML files are self-contained. On GitHub, download the HTML file and open it locally.
 
 The original survey replay contains all eight mixed-model worlds under both bulletin rules with personal payoff feedback. Round zero shows the shared starting positions. The replay opens on the first shift of world 1 with team 110 selected. The colored dots are the 50 teams eligible to act, including those that stayed. Gray teams had to wait. Dot positions inside a depot have no bearing on payoffs.

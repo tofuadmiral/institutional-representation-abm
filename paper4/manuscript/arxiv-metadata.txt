@@ -1,0 +1,14 @@
+Title
+Shared information and congestion in language-model swarms
+
+Authors
+Fuad Ali
+
+Abstract
+A survey that identifies a promising destination for one agent may send 49 others there too. We study this problem in a game where 200 language-model teams choose among four depots and earn fewer points at crowded ones. Fifty teams at a time choose whether to stay or move. Across eight paired worlds and five model populations, giving all movers the same survey left 28.8 teams above capacity per round with payoff feedback. Distributing readers of four surveys among the movers left 18.0 (paired difference 10.8, 95% interval 7.8 to 13.9). Almost all the extra congestion arose away from the depot that lost capacity. We then let teams announce a destination and revise once. DeepSeek and Gemini each reconsidered the same 1,600 fresh plans. With a tally from another shift, they changed 597 and 594 plans, respectively. With their own shift's tally, DeepSeek changed 837 and Gemini changed 307. Neither model was told which shift supplied the tally. The prespecified difference in revision-rate changes was 32.9 percentage points (19.5 to 46.3). The difference in how much the revisions earned over keeping the original plans was uncertain (0.96 points, -1.43 to 3.35). When one model made all 50 final decisions, switching to the shift's own tally reduced mean overflow by 2.72 teams for DeepSeek and increased it by 3.13 for Gemini.
+
+Comments
+8 pages, 3 figures, 2 tables.
+
+Suggested primary category
+cs.MA (Multiagent Systems)
