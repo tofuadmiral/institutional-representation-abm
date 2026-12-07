@@ -1,0 +1,26 @@
+\section{Changing the cost of staying at a fixed peer probability}\label{sec:fixedrisk}
+In the preceding lottery, a rule using the printed probability alone could make every optimal choice. We registered a follow-up holding that probability at one half in all 24 fresh worlds. Within each world the focal productivity, the assignment rule, the peer lottery and the response labels are fixed. Changing one peer payoff sets the expected team advantage of staying to $-4$, $-1$, $+1$ or $+4$ records. In twelve worlds we change Shelf's gain when it keeps its desk. In the other twelve we change its transfer loss when it leaves. Every model decides each raw table once as incumbent and once as outside coordinator. On twelve prespecified worlds both one-record cases also appear with verified expected team totals. 958 of 960 issued decisions were usable under the original four serving configurations.
+
+Let $S_r$ be the probability of staying on the two beneficial margins minus its probability on the two costly margins for role $r$, averaging equally within each sign. The registered primary interaction is $S_{\mathrm{inc}}-S_{\mathrm{coord}}$, averaged equally over worlds and configurations. A team-only optimizing policy has unit sensitivity in both roles. A probability-only policy has zero sensitivity in both roles. An exact incumbent with a two-record continuation bonus stays at a one-record loss and leaves at a four-record loss. Against a team-only coordinator this gives a difference of $-50$ percentage points for that configuration.
+
+\begin{center}\small\begin{tabular}{lrrrl}\toprule
+& \multicolumn{2}{c}{Payoff sensitivity (pp)} & \multicolumn{2}{c}{Incumbent minus coordinator (pp)}\\
+Configuration & Incumbent & Coordinator & Estimate & Interval\\\midrule
+Four-model mean & $+60.4\text{ to }+60.9$ & $+64.6\text{ to }+65.1$ & $-4.7\text{ to }-3.6$ & $[-12.0, +3.6]$\\
+GPT-5.6 Sol & $+97.9\text{ to }+100.0$ & $+100.0$ & $-2.1\text{ to }+0.0$ & $[-8.3, +0.0]$\\
+Claude Opus 5.5 & $+64.6$ & $+68.8$ & $-4.2$ & $[-27.1, +20.8]$\\
+Gemini 4 Argon & $+81.2$ & $+81.2\text{ to }+83.3$ & $-2.1\text{ to }+0.0$ & $[-14.6, +12.5]$\\
+DeepSeek V4 Pro 0813 & $-2.1$ & $+8.3$ & $-10.4$ & $[-43.8, +20.8]$\\
+\bottomrule\end{tabular}\end{center}
+All assigned cells contribute. Ranges allow either action for every missing reply. The primary interval uses 40,000 bootstrap samples of worlds within payoff channel and option encoding. The four model-specific interaction intervals use 98.75\% limits for Bonferroni simultaneous coverage. The report gives marginal uncertainty on each role sensitivity and sample sizes for every margin.
+
+\begin{figure}[ht]\centering\includegraphics[width=.88\linewidth]{fixed-risk-choices.pdf}
+\caption{Raw-table choices at the same peer probability. Each point shows the observed fraction of incumbents retained by the indicated decision maker. Vertical lines are 95\% pointwise stratified world-bootstrap envelopes allowing either action for missing replies. Each role was assigned 24 decisions at each margin. Markers are offset horizontally for readability.}\end{figure}
+
+Ignoring the sole varying field in a world gives a fixed stay probability at all four margins and hence 50\% expected accuracy. A raw-table policy that always ignores the peer gain or always ignores the peer loss can therefore achieve at most 75\% expected accuracy over this balanced design. This holds even if it is perfect on the channel it uses. A supplementary conditional test assesses sensitivity to both fields. Its exchangeability assumption and the full model-by-role results appear in the public analysis.
+
+Both roles responded to the sign of the team payoff in the four-model average. The primary interval includes both zero and a ten-point incumbent deficit. Increasing the size of a loss from one to four records changed incumbent staying by $+1.0$ points (95\% interval $[-4.2, +6.2]$) and coordinator retention by $-5.2$ ($[-13.5, +3.1]$).
+
+DeepSeek showed the largest secondary role difference on the raw tables. When staying hurt the team, it retained the operator on 41/48 incumbent and 28/48 coordinator decisions. When staying helped, the counts were 40/48 and 32/48. The incumbent therefore retained more often on both sides of the payoff threshold. Its flat response across the threshold leaves arithmetic errors, framing and other decision rules plausible.
+
+On the matched one-record decisions, adding verified expected totals improved mean accuracy by $+21.4\text{ to }+22.4$ points (95\% interval $[+17.7, +26.6]$). DeepSeek improved from 21/48 to 48/48. Across the four configurations 192/192 choices with totals maximized the team score. Those decisions came from twelve worlds. An exploratory one-sided 95\% bound allows up to a 22.1\% chance that at least one of the sixteen choices in a new such world errs, assuming independent worlds. A positive continuation bonus smaller than one record would produce the same choices under exact expected-score maximization, so even perfect choices leave room for such a preference.

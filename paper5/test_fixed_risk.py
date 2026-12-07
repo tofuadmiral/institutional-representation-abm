@@ -56,3 +56,53 @@ class FixedRiskDesign(unittest.TestCase):
                         self.assertTrue(totals_on and abs(margin) == 1)
                         a, b = scores[::-1] if local == 'A' else scores
                         self.assertIn(f'A gives {a:g} and B gives {b:g}.', t['user'])
+
+
+class FixedRiskInference(unittest.TestCase):
+    def test_payoff_insensitive_team_and_planted_bonus(self):
+        import numpy as np
+        from fixed_risk_analysis import ALL, contrast
+        # All coordinates present here because these checks use only the raw panel.
+        a = np.zeros((len(ALL), 4, 2, 2, 4))
+        self.assertEqual(contrast(a).show(), '+0.0 [+0.0, +0.0]')
+        self.assertEqual(contrast(a, roles={'own': 1}).low, 0)
+        a[..., 2:] = 1
+        self.assertEqual(contrast(a, roles={'own': 1}).low, 1)
+        self.assertEqual(contrast(a).low, 0)
+        a[:, 0, 0, 0, 1] = 1
+        self.assertEqual(contrast(a).low, -.125)
+        a[:, :, 0, 0, 1] = 1
+        self.assertEqual(contrast(a).low, -.5)
+
+    def test_missing_bounds_match_every_completion_and_pairing_is_preserved(self):
+        import numpy as np
+        from fixed_risk_analysis import ALL, contrast, resamples, WORLD_DESIGN
+        a = np.zeros((len(ALL), 4, 2, 2, 4))
+        missing = [(0, 0, 1, 0, 0), (1, 0, 0, 0, 0)]
+        for index in missing:
+            a[index] = np.nan
+        estimate = contrast(a)
+        completed = []
+        for bits in itertools.product((0, 1), repeat=2):
+            copy = a.copy()
+            for index, bit in zip(missing, bits):
+                copy[index] = bit
+            completed.append(contrast(copy).low)
+        self.assertEqual((estimate.low, estimate.high), (min(completed), max(completed)))
+        for positions in resamples(ALL)[:100]:
+            counts = Counter(WORLD_DESIGN[w][:2] for w in positions)
+            self.assertEqual(sorted(counts.values()), [6, 6, 6, 6])
+
+    def test_exact_field_test_against_permutations(self):
+        from fractions import Fraction
+        import numpy as np
+        from fixed_risk_analysis import field_test
+        matrix = np.array([[0, 0, 1, 1], [0, 1, 1, 1], [0, 0, 0, 1]], dtype=float)
+        pools = [set(itertools.permutations(row)) for row in matrix]
+        sums = [sum(sum(row[2:]) for row in drawing) for drawing in itertools.product(*pools)]
+        expected = Fraction(sum(x >= matrix[:, 2:].sum() for x in sums), len(sums))
+        self.assertEqual(field_test(matrix), expected)
+        self.assertEqual(field_test(np.ones((12, 4))), 1)
+        self.assertEqual(field_test(np.tile([0, 0, 1, 1], (12, 1))), Fraction(1, 6**12))
+        matrix[0, 0] = np.nan
+        self.assertIsNone(field_test(matrix))
