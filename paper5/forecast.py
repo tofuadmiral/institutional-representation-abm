@@ -209,6 +209,8 @@ def manuscript_results():
         'Increasing the probability that Shelf specializes from one quarter to three quarters changes which Map decision maximizes expected team output. '
         r'If Shelf has gain $g_s$ and loss $\ell_s$, the incremental value of Map specializing is $g_m-q(g_s+\ell_s)$. '
         'The offered worlds all favor Map specializing at the lower probability and sharing at the higher probability. '
+        'A rule that responds only to the printed probability can therefore choose optimally on every lottery world. '
+        'This contrast establishes sensitivity to the probability cue and leaves the calculation strategy unidentified. '
         'Each role, display and probability uses a fresh binding decision.', '',
         r'\paragraph{A decision that a stable preference for staying cannot explain.} '
         r'Let $B$ be the committed Index gain. If Map stays, the two possible team scores are $B+g_m$ when Shelf shares and $B+g_m-\ell_s$ when Shelf specializes. '
@@ -292,7 +294,10 @@ def report():
     lines = ['# Pricing an uncertain handover', '',
              f'The archive contains {len(available)}/3 registered blocks, {len(worlds)}/24 worlds and '
              f'{len(choices)}/768 assigned replies. Fractions count decisions to specialize at Map among valid replies. '
-             'Specialization always retains Map’s operator. It benefits the team at 1/4 and costs the team at 3/4.', '',
+             'Specialization always retains Map’s operator. It benefits the team at 1/4 and costs the team at 3/4. '
+             'A rule using the probability alone can choose optimally throughout this panel. In a separate study, '
+             'the number of committed peers stayed fixed while the better choice varied with their payoffs. '
+             '[Committed-peer decisions](swarm-results.md#a-fixed-number-of-peers-competing-for-the-same-two-slots)', '',
              '| Configuration | Display | Incumbent at 1/4 | Incumbent at 3/4 | Coordinator at 1/4 | Coordinator at 3/4 | Low − high, own [full missing bounds] | Own − coordinator at 3/4 [full missing bounds] |',
              '|---|---|---:|---:|---:|---:|---:|---:|']
     for model, display in itertools.product(MODELS, ('table', 'totals')):
