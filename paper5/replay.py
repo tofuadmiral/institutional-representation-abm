@@ -9,6 +9,7 @@ import composition
 import composition_flags
 import display_analysis
 import forecast
+import fixed_risk_analysis
 import matched
 import peer_beliefs
 import private_modes
@@ -34,6 +35,8 @@ def reports():
     yield 'accounting.md', accounting.report
     yield 'manuscript/archived-cohorts.tex', accounting.manuscript_table
     evidence = ROOT / 'evidence'
+    if (evidence / 'fixed-risk.jsonl.gz').is_file() or (ROOT / 'fixed-risk-results.md').exists():
+        yield 'fixed-risk-results.md', fixed_risk_analysis.report
     if (evidence / 'private-modes.jsonl.gz').is_file() or (ROOT / 'private-mode-results.md').exists():
         yield 'private-mode-results.md', private_modes.report
     if any(evidence.glob('forecast-*.jsonl.gz')) or (ROOT / 'forecast-results.md').exists():

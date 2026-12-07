@@ -62,6 +62,7 @@ def manuscript_table():
         'Revision operating modes': ('reasoning',),
         'Private operating modes': ('private-modes',),
         'Known peer probabilities': ('forecast-0', 'forecast-1', 'forecast-2'),
+        'Fixed peer probability, varied payoff': ('fixed-risk',),
     }
     cohorts = dict(archived_sums())
     classified = {stage for stages in groups.values() for stage in stages}
