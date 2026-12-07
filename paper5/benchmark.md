@@ -17,3 +17,17 @@ An independent [exact solver](team_optimum.cpp) allows each of four labeled desk
 Each desk independently draws a high type (gain 12, loss 3) with probability 11/20 and a low type (gain 1, loss 1) otherwise. The probability that fewer than 25 of its 49 peers are high is 0.240296. The lower bound on a high type’s expected gain from specializing against arbitrary peer policies is approximately 0.124 records. Once high types specialize, the lower bound for a low type sharing is approximately 0.519 records. Every labeled desk must therefore specialize exactly when high to maximize expected team output.
 
 Under this unique optimal policy, 73.04% of retained operators would have raised realized team output by handing over. Each flagged handover would recover three records, one quarter of the greatest possible individual gain. These are exact binomial sums rounded for display. The 50-desk example is mathematical. Language-model decisions were collected in four-desk tasks. [General proof](identification.md#any-number-of-desks-and-slots)
+
+## Approaching the severity ceiling at a fixed payoff ratio
+
+High desks have gain 12 and loss 3. Low desks have gain and loss 0.02. Exactly half the desks may continue. Choose the high-type probability so that a focal desk has a 0.205 chance of facing fewer high peers than slots. The sufficient strict incentive margins are 0.0668 for a high type and 0.0118 for a low type. Every flagged incumbent could recover three records by handing over. The ceiling based only on gain and threshold is 12/(12+3) = 80%.
+
+| Desks | Slots | High-type probability | Fraction of retained desks flagged |
+|---:|---:|---:|---:|
+| 20 | 10 | 0.592463 | 75.10% |
+| 50 | 25 | 0.558350 | 76.74% |
+| 200 | 100 | 0.529141 | 78.13% |
+| 1,000 | 500 | 0.513028 | 78.89% |
+| 10,000 | 5,000 | 0.504120 | 79.31% |
+
+The limiting fraction in this example is 79.5%. Bringing the slack probability closer to 0.2 and reducing the low payoffs gives fractions arbitrarily close to 80%. [Sharpness proof](identification.md#the-universal-severity-ceiling-is-sharp)

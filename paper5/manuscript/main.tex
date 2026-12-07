@@ -12,7 +12,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-When an agent stays and its team would have earned more if it had stepped aside, what does that reveal about its objective? We study a common-payoff game in which a private work-format decision affects who continues. For any swarm size and any number of scarce continuation slots, we prove that almost every retained agent can look costly in hindsight under the unique team-optimal policy, even when every private type strictly benefits the team by following that policy. A second bound limits the frequency of large losses. We then elicit binding decisions from one OpenAI, Anthropic, Google and DeepSeek configuration. On 14 held-out worlds, assigning two Sol and two DeepSeek models to a team earned 8.67 more records than a lottery between their homogeneous teams (95\% paired world-bootstrap interval 5.87 to 11.51). Every desk retained the same distribution of choices. In a supplementary comparison the share of retained operators flagged as costly fell from 75.8\% to 15.7\%. The composition advantage depends on how the models are served. Changing DeepSeek's reasoning and output allowance reduced it by at least 7.05 records in a same-case comparison that allows either action for missing replies. On 20 costly opportunities with peer plans known, the largest observed excess in costly retention when deciding for oneself was 15 percentage points, with an interval spanning zero. Distinguishing a personal stake from a shared objective requires the information at the decision, the feasible alternatives and the way agents were assigned to the team.
+When an agent stays and its team would have earned more if it had stepped aside, what does that reveal about its objective? We study a common-payoff game in which a private work-format decision affects who continues. For any swarm size and any number of scarce continuation slots, we prove that almost every retained agent can look costly in hindsight under the unique team-optimal policy, even when every private type strictly benefits the team by following that policy. A sharp bound limits the frequency of large losses as a function of their severity. We then elicit binding decisions from one OpenAI, Anthropic, Google and DeepSeek configuration. On 14 held-out worlds, assigning two Sol and two DeepSeek models to a team earned 8.67 more records than a lottery between their homogeneous teams (95\% paired world-bootstrap interval 5.87 to 11.51). Every desk retained the same distribution of choices. In a supplementary comparison the share of retained operators flagged as costly fell from 75.8\% to 15.7\%. The composition advantage depends on how the models are served. Changing DeepSeek's reasoning and output allowance reduced it by at least 7.05 records in a same-case comparison that allows either action for missing replies. On 20 costly opportunities with peer plans known, the largest observed excess in costly retention when deciding for oneself was 15 percentage points, with an interval spanning zero. Distinguishing a personal stake from a shared objective requires the information at the decision, the feasible alternatives and the way agents were assigned to the team.
 \end{abstract}
 
 \section{The decision before the handover}
@@ -39,9 +39,9 @@ In a 50-agent example with 25 shared slots, set $q=11/20$, $(G,L)=(12,3)$ and $(
 \[
 (G+t)\,\mathbb E F_t+\mathbb E\!\sum_{i\in S\setminus R}\ell_i\ \le\ G\,\mathbb E|R|.
 \]
-In particular the pooled flag fraction is at most $G/(G+t)$ whenever the denominator is positive.
+In particular the pooled flag fraction is at most $G/(G+t)$ whenever the denominator is positive. This is the sharp uniform bound for positive real-valued payoffs when only $G$ and $t$ are given.
 
-\emph{Proof.} Let $D_i=W(S)-W(S\setminus\{i\})$. A unilateral commitment to always share is feasible for every desk. Optimality implies $\mathbb E\sum_{i\in S}D_i\ge0$. An unretained specialist contributes $-\ell_i$ to the sum. A flagged retained specialist contributes at most $-t$, and any other retained specialist contributes at most its own gain $g_i\le G$. Combining the bounds proves the inequality. \hfill$\square$
+\emph{Proof.} Let $D_i=W(S)-W(S\setminus\{i\})$. A unilateral commitment to always share is feasible for every desk. Optimality implies $\mathbb E\sum_{i\in S}D_i\ge0$. An unretained specialist contributes $-\ell_i$ to the sum. A flagged retained specialist contributes at most $-t$, and any other retained specialist contributes at most its own gain $g_i\le G$. Combining the bounds proves the inequality. Appendix~\ref{app:sharp} constructs a sequence of unique strict team optima approaching the ceiling. \hfill$\square$
 
 \section{A finite private-information team}
 Four labeled desks draw distinct private $(g,\ell)$ types uniformly without replacement from
@@ -167,6 +167,15 @@ The \href{https://github.com/tofuadmiral/institutional-representation-abm/tree/m
 
 \clearpage
 \appendix
+\section{Sharpness of the loss-frequency bound}\label{app:sharp}
+Fix $G,t>0$ and any $a\in(t/(G+t),1)$. The high type has gain and loss $(G,t)$. Choose positive low payoffs $(g,\ell)$ with $(1-a)\ell>ag$ and then scale them down until $a(G-g-\ell)>(1-a)t$. With $2k$ desks and $k$ slots, select the unique $q_k\in(0,1)$ for which $\Pr[\mathrm{Binomial}(2k-1,q_k)<k]=a$. The binomial tail is continuous and strictly decreasing in $q_k$. Proposition 1 gives the unique strict team optimum at every $k$. Each realized flag recovers exactly $t$ on handover.
+
+We have $q_k\to1/2$, since any subsequence bounded away from one half would send the peer-count tail to zero or one. Write $Z\sim\mathrm{Binomial}(2k-1,q_k)$ for the number of high peers and $M$ for the total with an additional independent desk. Conditioning on that desk gives
+\[
+\Pr(M>k)=1-a-(1-q_k)\Pr(Z=k).
+\]
+The central point mass tends to zero. Its maximum over $q_k$ occurs at $k/(2k-1)$ and is $O(k^{-1/2})$ by Stirling's formula. Also $M/k\to1$ in mean absolute deviation, so $\mathbb E[\min(k,M)]/k\to1$. The flag fraction therefore tends to $1-a$. Taking $a$ arbitrarily close to $t/(G+t)$ gives the claimed supremum $G/(G+t)$ at fixed gain and severity. For example, with $G=12$, $t=3$, $g=\ell=0.02$ and $a=0.205$, the fraction reaches 78.89\% at 1,000 desks and tends to 79.5\%. The ceiling is 80\%. Multiplying all these illustrative payoffs by 50 gives integer scores.
+
 \section{Anonymous teams with identical desks}
 Two anonymous agents independently specialize with a common probability $p$. A shared format contributes zero incremental output. Specializing yields $g>0$ if retained and costs $\ell>0$ if replaced. One slot is available. A tie is broken uniformly. Expected incremental production is
 \[
