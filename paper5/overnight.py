@@ -17,10 +17,10 @@ from swarm_analysis import report as swarm_report
 def progress(stage):
     with connect() as db:
         return db.execute("SELECT count(*),coalesce(sum(state='reserved'),0),coalesce(sum(accounted),0) FROM calls WHERE stage=?",(stage,)).fetchone()
-def do(stage,tasks,cap,effort):
+def do(stage,tasks,cap,effort,workers=12):
     jobs=configure(tasks,effort) if effort is not None else tasks
     for attempt in range(4):
-        execute(stage,jobs,12,3072,cap)
+        execute(stage,jobs,workers,3072,cap)
         n,pending,cost=progress(stage)
         if n==len(jobs) and pending==0:
             archive(stage); print(stage,'complete',n,'accounted USD',cost/1e6,flush=True);return

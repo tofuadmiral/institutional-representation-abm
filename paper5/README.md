@@ -20,6 +20,8 @@ The [fresh payoff-display comparison](display-results.md) covers 512 decisions w
 
 The [known-probability follow-up](forecast-protocol.md) holds the personal continuation consequence fixed while changing the probability of displacing a peer’s work. Its three collection blocks use the same four configurations. The [archived catalog descriptions](evidence/catalog.json) identify the capability tier used for model selection. The study makes no assumption of equal numerical ability.
 
+The [team-composition argument](composition-theory.md) shows why reassigning unchanged private policies across desks can change the rate of apparent costly retention. The [exploratory replay](composition-exploration.md) reports team output and a public two-specialist baseline. The [flag analysis](composition-flags.md) reports both the number of flags and the fraction among retained operators. A [held-out comparison](composition-protocol.md) uses a disjoint population of private payoffs.
+
 ## Four primary model configurations
 
 The comparison uses a high-capability model from each requested family. The following serving sites and request settings apply to the fresh comparisons after the route qualification. Pilot and initial-diagnostic settings are documented with those cohorts.
