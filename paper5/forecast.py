@@ -287,6 +287,21 @@ def report():
         'It requires no independence among configurations within the same world or between missingness and choice. '
         'Its confidence level applies at a fixed block count.',
     ])
+    lines.extend([
+        '', '## The registered contrast in each collection block', '',
+        '| Block | Worlds | Usable decisions / assigned | Raw incumbent low − high, assigned-world bounds | Complete primary worlds |',
+        '|---:|---:|---:|---:|---:|',
+    ])
+    for block in available:
+        block_worlds = [w for w in worlds if w // 8 == block]
+        (lower, upper), observed = primary_contrast(choices, block_worlds)
+        replies = [choice for (w, *_), choice in choices.items() if w in block_worlds]
+        usable = sum(choice is not None for choice in replies)
+        lines.append(f'| {block + 1} | {len(block_worlds)} | {usable}/{len(replies)} | '
+                     f'[{lower:+.1%}, {upper:+.1%}] | {len(observed)}/{len(block_worlds)} |')
+    lines.append('')
+    lines.append('Each block uses new payoff worlds and repeats both probabilities, displays and roles for every configuration. '
+                 'Block differences combine the time of collection and the sampled cases.')
     lines += ['', '| Configuration | Raw-table low − high, incumbent [95% paired world bootstrap] | Complete worlds | Change in optimal actions with totals, incumbent [full missingness bounds] |',
               '|---|---:|---:|---:|']
     for model in MODELS:

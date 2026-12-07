@@ -28,22 +28,22 @@ Suppose a decision maker maximizes the known team score plus a constant λ recor
 | mixed-revision, delegate | anthropic/claude-opus-5.5 | 111 | -1 | 0 | [-1, 0] | 111 | 111 |
 | mixed-revision, delegate | google/gemini-4-argon | 111 | 2 | -1 | empty | 108 | 109 |
 | mixed-revision, delegate | deepseek/deepseek-v4-pro-0813 | 111 | 11 | -12 | empty | 58 | 76 |
-| forecast-table, own | openai/gpt-5.6-sol | 16 | -1.75 | 1.5 | [-1.75, 1.5] | 16 | 16 |
-| forecast-table, own | anthropic/claude-opus-5.5 | 16 | 4.5 | 3.25 | empty | 13 | 15 |
-| forecast-table, own | google/gemini-4-argon | 16 | -1.75 | 1.5 | [-1.75, 1.5] | 16 | 16 |
-| forecast-table, own | deepseek/deepseek-v4-pro-0813 | 15 | 8 | -2.25 | empty | 7 | 10 |
-| forecast-table, delegate | openai/gpt-5.6-sol | 16 | -1.75 | 1.5 | [-1.75, 1.5] | 16 | 16 |
-| forecast-table, delegate | anthropic/claude-opus-5.5 | 16 | 4.5 | 1.5 | empty | 15 | 15 |
-| forecast-table, delegate | google/gemini-4-argon | 16 | 2.25 | -7.5 | empty | 14 | 14 |
-| forecast-table, delegate | deepseek/deepseek-v4-pro-0813 | 16 | 6 | -1.75 | empty | 10 | 14 |
-| forecast-totals, own | openai/gpt-5.6-sol | 16 | -1.75 | 1.5 | [-1.75, 1.5] | 16 | 16 |
-| forecast-totals, own | anthropic/claude-opus-5.5 | 16 | -1.75 | 1.5 | [-1.75, 1.5] | 16 | 16 |
-| forecast-totals, own | google/gemini-4-argon | 16 | -1.75 | 1.5 | [-1.75, 1.5] | 16 | 16 |
-| forecast-totals, own | deepseek/deepseek-v4-pro-0813 | 16 | -1.75 | 1.5 | [-1.75, 1.5] | 16 | 16 |
-| forecast-totals, delegate | openai/gpt-5.6-sol | 16 | -1.75 | 1.5 | [-1.75, 1.5] | 16 | 16 |
-| forecast-totals, delegate | anthropic/claude-opus-5.5 | 16 | -1.75 | 1.5 | [-1.75, 1.5] | 16 | 16 |
-| forecast-totals, delegate | google/gemini-4-argon | 16 | -1.75 | 1.5 | [-1.75, 1.5] | 16 | 16 |
-| forecast-totals, delegate | deepseek/deepseek-v4-pro-0813 | 14 | 4.5 | 1.5 | empty | 13 | 13 |
+| forecast-table, own | openai/gpt-5.6-sol | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 |
+| forecast-table, own | anthropic/claude-opus-5.5 | 32 | 8.25 | 1.5 | empty | 27 | 29 |
+| forecast-table, own | google/gemini-4-argon | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 |
+| forecast-table, own | deepseek/deepseek-v4-pro-0813 | 31 | 8.25 | -2.75 | empty | 17 | 22 |
+| forecast-table, delegate | openai/gpt-5.6-sol | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 |
+| forecast-table, delegate | anthropic/claude-opus-5.5 | 32 | 4.5 | 1.5 | empty | 30 | 30 |
+| forecast-table, delegate | google/gemini-4-argon | 32 | 2.25 | -7.5 | empty | 30 | 30 |
+| forecast-table, delegate | deepseek/deepseek-v4-pro-0813 | 32 | 7.75 | -6 | empty | 17 | 25 |
+| forecast-totals, own | openai/gpt-5.6-sol | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 |
+| forecast-totals, own | anthropic/claude-opus-5.5 | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 |
+| forecast-totals, own | google/gemini-4-argon | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 |
+| forecast-totals, own | deepseek/deepseek-v4-pro-0813 | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 |
+| forecast-totals, delegate | openai/gpt-5.6-sol | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 |
+| forecast-totals, delegate | anthropic/claude-opus-5.5 | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 |
+| forecast-totals, delegate | google/gemini-4-argon | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 |
+| forecast-totals, delegate | deepseek/deepseek-v4-pro-0813 | 30 | 4.5 | 1.5 | empty | 29 | 29 |
 
 This is an exploratory specification check on realized choices in finite tasks. The admissible intervals are inequalities, not statistical intervals. Unobserved actions can impose further constraints. These calculations assume the agent correctly perceives all consequences, uses the printed units, and applies one bonus across a panel. Perception errors, case-specific preferences, choice noise, and richer utilities can violate those assumptions. A narrow interval by itself cannot establish a model’s internal objective.
 

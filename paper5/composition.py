@@ -197,7 +197,9 @@ def displacement_report(boards, choices):
         lines.append(f'| {name} | {count:+.3f} | {gains:+.2f} | {losses:+.2f} | {gains + losses:+.2f} |')
     lines.append('')
     lines.append('Positive entries are improvements over the equally exposed homogeneous lottery. '
-                 'Entries average the same held-out worlds as the primary outcome. Components are rounded separately.')
+                 'Entries average the same held-out worlds as the primary outcome. The gain and loss columns use the '
+                 'announced desk order to break priority ties. A different optimal tie-break can change their split '
+                 'while preserving their sum. Components are rounded separately.')
     return lines
 
 
