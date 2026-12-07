@@ -23,6 +23,8 @@ Each admission appears once. Known charges use returned OpenRouter usage. Accoun
 | roster | 128 | 96 | 0 | 1.064695 | 1.064708 |
 | site-check | 16 | 13 | 0 | 0.157924 | 0.157930 |
 | site-smoke | 1 | 1 | 0 | 0.000358 | 0.000358 |
-| **Total archived** | **5553** | **5355** | **50** | **22.974459** | **24.281588** |
+| stake-cost | 192 | 192 | 0 | 0.295712 | 0.295726 |
+| stake-tie | 48 | 48 | 0 | 0.094438 | 0.094448 |
+| **Total archived** | **5793** | **5595** | **50** | **23.364609** | **24.671762** |
 
 Technical routing checks and the two preliminary format pilots are included in the cost ceiling. The substantive comparisons use one model per family.
