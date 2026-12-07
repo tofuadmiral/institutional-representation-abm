@@ -29,6 +29,27 @@ def metrics(rows, actions):
     return np.asarray(means)
 
 
+def gain_from_handover(rows, plans, kept):
+    """Exact unilateral gain from sharing for each kept desk at the original assignment."""
+    waiting = [sum(row) for d,row in enumerate(rows) if plans[d] and d not in kept]
+    cutoff = max(waiting, default=0)
+    return [cutoff - rows[d][0] for d in kept]
+
+
+def severity(games, actions):
+    a, b = MODELS[0], MODELS[3]
+    pools = [sorted(set(itertools.permutations((a,a,b,b)))), ((a,)*4,(b,)*4)]
+    result = []
+    for pool in pools:
+        improvements = []
+        for w, rows in games.items():
+            for roster in pool:
+                plans = [bool(actions[w][d,m]) for d,m in enumerate(roster)]
+                _, kept = score(rows, plans)
+                improvements.extend(gain_from_handover(rows,plans,kept))
+        result.append([sum(x>=threshold for x in improvements)/len(improvements) for threshold in (1,3,5,10)])
+    return result
+
 def report(stage='matched'):
     games, actions = worlds(stage, 'own')
     stats, limits = [], []
@@ -68,6 +89,13 @@ def report(stage='matched'):
                 f'[{lo:+.2f}, {hi:+.2f}]. The two observed specialization sets were nested in {nested}/{fully_observed} '
                 f'worlds with complete decisions for both configurations. There were {len(games)} assigned worlds.', '',
                 'Flag counts are a supplementary, exploratory outcome. They describe an analyst observing all four decisions after the fact.'])
+    out+=['','## Size of the counterfactual loss','',
+          'For a retained specialist i, let c be the largest gain plus loss among specialists left without a slot, or zero if there are none. '
+          'Switching i to shared records increases team output by exactly c minus its individual gain. These cumulative fractions use the original desk-order tie rule. '
+          'Different retained desks can compete for the same replacement, so their individual improvements cannot generally be added.', '',
+          '| Roster rule | At least 1 record | At least 3 | At least 5 | At least 10 |','|---|---:|---:|---:|---:|']
+    for name, rates in zip(('Two Sol and two DeepSeek','All Sol or all DeepSeek'), severity(games,actions)):
+        out.append('| '+' | '.join([name,*[f'{x:.1%}' for x in rates]])+' |')
     return '\n'.join(out)+'\n'
 
 

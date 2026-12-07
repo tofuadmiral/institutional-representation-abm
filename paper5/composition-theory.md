@@ -8,6 +8,14 @@ Give all four desks gain g > 0, loss ℓ > 0, and two slots. Configuration A alw
 
 Expected team gain is g−ℓ under the homogeneous lottery and 2g under the balanced team. The balanced rule gains g+ℓ per team. Every desk in both designs still specializes with probability one half. In this example a public assignment of exactly two desks to specialize achieves the same return as model mixing. Preserving access to a slot need not signal a personal objective.
 
+## What the retrospective flag measures
+
+Given any realized choices, one number prices a unilateral handover for every retained desk. Let c be the largest gain plus loss of a specialist that missed a continuation slot, or zero if every specialist continued. For retained desk i, switching its format to shared changes team output by **c − gᵢ**. The switch forgoes its specialized gain gᵢ and frees a slot worth c to the team. The analyst flags a retained incumbent precisely when c > gᵢ. Thus peer choices alone can move a given incumbent across the cutoff.
+
+The total number of flagged incumbents is invariant to the scheduler's tie-breaking in this game. If slots are contested at a tied priority, each interchangeable desk has gᵢ + ℓᵢ = c, so c − gᵢ = ℓᵢ > 0. Exchanging two such desks changes which operator is counted. Their number and the team output are preserved. The size of an individual desk's counterfactual improvement can depend on tie-breaking. The independent response archives use the printed desk order throughout.
+
+In the first held-out world with four distinct priorities and a sign reversal for the same retained focal reply, Map's gain is 10 and its handover loss is 13. It chooses its desk-specific format under DeepSeek. When all four recorded DeepSeek decisions specialize, Map and Shelf continue and team output is 9 above baseline. The highest excluded priority is 15 at Ledger. Sharing Map's records would therefore raise team output by 5, to 14. When Map and Index use the same two DeepSeek decisions and Shelf and Ledger use their recorded Sol choices, only Map and Index specialize. Both continue and team output is 20. Map sharing would lower output to 10. Map supplied exactly the same reply and kept its operator in both cases. This is world 2 in the [held-out decision records](evidence/composition.jsonl.gz).
+
 ## Teams whose private format choices are nested
 
 For N heterogeneous desks with K slots, let S be the set using desk-specific records and wᵢ = gᵢ + ℓᵢ. The simulator's team value after optimal allocation is

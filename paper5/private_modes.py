@@ -12,6 +12,7 @@ from composition import estimate, worlds
 from overnight import do
 from provider_check import options
 from study import MODELS, ROOT
+from swarm import score
 from swarm_analysis import mean_ci
 
 
@@ -68,6 +69,48 @@ def report():
     lines += ['', f'The registered low-minus-non-thinking contrast at 3,072 tokens has full missingness bounds [{low:+.1%}, {high:+.1%}]. '
               f'The paired estimate on {len(observed)} complete worlds is {mean_ci(observed) if observed else "undefined"} in probability units. '
               'This comparison holds the requested allowance fixed. Higher hidden reasoning use can still affect whether the service delivers a final answer.']
+    bounds=np.asarray(bounds)
+    rng=np.random.default_rng(50025)
+    resampled=bounds[rng.integers(len(boards),size=(20000,len(boards)))].mean(axis=1)
+    lower=np.quantile(resampled[:,0],.025)
+    upper=np.quantile(resampled[:,1],.975)
+    lines+=['', f'Resampling all 14 worlds gives an envelope from {lower:+.1%} to {upper:+.1%} using the lower and upper missingness bounds in each resample. '
+            'This supplementary uncertainty description retains worlds with incomplete output.', '',
+            '| DeepSeek request | Output-limit nonanswers | Other nonanswers | Median billed completion tokens among receipts |',
+            '|---|---:|---:|---:|']
+    for mode in SETTINGS:
+        group=[r for r in records if r['task']['mode']==mode]
+        clipped=sum(r['state']!='valid' and r['finish']=='length' for r in group)
+        other=sum(r['state']!='valid' for r in group)-clipped
+        tokens=[r['usage']['completion_tokens'] for r in group if r['usage']['completion_tokens'] is not None]
+        median=f'{np.median(tokens):.0f}' if tokens else 'undefined'
+        lines.append(f'| {mode} | {clipped} | {other} | {median} |')
+    lines+=['', '## Four endpoints with the same requested effort and cap', '',
+            'All four models received low reasoning and a 3,072-token maximum on the same 56 private cases. Sol, Opus and Argon use their recorded held-out composition replies. '
+            'The DeepSeek row uses the new low-3,072 requests. Provider implementations differ. The homogeneous score bounds enumerate every missing binary action in each world.', '',
+            '| Configuration | Valid / 56 | Desk-specific / valid | Desk-specific share, all assigned bounds | Mean homogeneous records with fallback | All-assigned bounds on records |',
+            '|---|---:|---:|---:|---:|---:|']
+    for model in MODELS:
+        observed=[]
+        scores=[]
+        for w, rows in boards.items():
+            actions=[decisions[w,d,'low-3072'] if model==MODELS[3] else base[w][d,model] for d in range(4)]
+            observed.extend(actions)
+            fallback=[bool(a) for a in actions]
+            missing=[d for d,a in enumerate(actions) if a is None]
+            possible=[]
+            for replacements in itertools.product((False,True),repeat=len(missing)):
+                profile=fallback.copy()
+                for d, a in zip(missing,replacements):
+                    profile[d]=a
+                possible.append(score(rows,profile)[0])
+            scores.append([score(rows,fallback)[0],min(possible),max(possible)])
+        n=len(observed)
+        valid=sum(x is not None for x in observed)
+        chosen=sum(x or 0 for x in observed)
+        value, vlo, vhi=np.mean(scores,axis=0)
+        lines.append(f'| {model} | {valid}/{n} | {chosen}/{valid} | [{chosen/n:.1%}, {(chosen+n-valid)/n:.1%}] | '
+                     f'{value:.2f} | [{vlo:.2f}, {vhi:.2f}] |')
     return '\n'.join(lines)+'\n'
 
 
