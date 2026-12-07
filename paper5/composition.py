@@ -83,9 +83,12 @@ def report(stage='matched'):
             points = [value(rows, {k: bool(v) for k,v in choices[w].items()}, (model,)*4)
                       for w,rows in boards.items()]
             solo.append(f'{name} {np.mean(points):.2f}')
+        coverage = [f'{name} {sum(v is not None for group in choices.values() for (desk,m),v in group.items() if m==model)}/{4*len(boards)}'
+                    for name,model in zip(names,MODELS)]
         lines += ['', f'A public lottery instructing exactly two uniformly drawn desks to specialize yields {public:.2f} records. '
                   f'An informed scheduler allowed to choose formats at every desk yields {informed:.2f} by specializing the two largest gains. '
-                  f'The four homogeneous scores are {", ".join(solo)}.', '']
+                  f'The four homogeneous scores are {", ".join(solo)}.', '',
+                  f'Valid actions per issued decision: {", ".join(coverage)}.', '']
     if stage == 'matched':
         lines.append('This is an exploratory reanalysis of choices that had already been inspected. These rosters are scored recombinations of actual private decisions. Agents were unaware of their teammates’ model identities. Estimates describe what the roster rule achieves in that interface. A check on a different payoff population is registered separately.')
     else:

@@ -16,6 +16,8 @@ Each desk saw only its own private numbers. The two-model teams use two instance
 
 A public lottery instructing exactly two uniformly drawn desks to specialize yields 15.25 records. An informed scheduler allowed to choose formats at every desk yields 19.40 by specializing the two largest gains. The four homogeneous scores are Sol 4.15, Opus 15.85, Argon 12.05, DeepSeek 5.35.
 
+Valid actions per issued decision: Sol 80/80, Opus 80/80, Argon 77/80, DeepSeek 80/80.
+
 ## Outside coordinators in 20 worlds
 
 | Team | Balanced team | Homogeneous lottery | Difference [95% paired world bootstrap] | Full missingness bounds on difference |
@@ -29,5 +31,7 @@ A public lottery instructing exactly two uniformly drawn desks to specialize yie
 | One of each | 13.09 | 10.44 | +2.65 [+1.81, +3.54] | [+2.65, +2.70] |
 
 A public lottery instructing exactly two uniformly drawn desks to specialize yields 15.25 records. An informed scheduler allowed to choose formats at every desk yields 19.40 by specializing the two largest gains. The four homogeneous scores are Sol 3.85, Opus 13.10, Argon 11.75, DeepSeek 13.05.
+
+Valid actions per issued decision: Sol 80/80, Opus 80/80, Argon 80/80, DeepSeek 79/80.
 
 This is an exploratory reanalysis of choices that had already been inspected. These rosters are scored recombinations of actual private decisions. Agents were unaware of their teammates’ model identities. Estimates describe what the roster rule achieves in that interface. A check on a different payoff population is registered separately.

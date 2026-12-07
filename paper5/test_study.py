@@ -62,6 +62,27 @@ class Economics(unittest.TestCase):
                     _,kept=score(rows,[spec,True,active,False])
                     self.assertEqual(0 in kept,spec)
 
+    def test_balanced_nested_policies_and_crossing_counterexample(self):
+        from composition import roster_returns
+        from composition_flags import metrics
+        rows=[(1,1)]*4
+        a,b=MODELS[0],MODELS[3]
+        roster=(a,a,b,b)
+        extreme={(d,m):m==b for d,m in itertools.product(range(4),(a,b))}
+        self.assertEqual(roster_returns(rows,extreme,roster),(2,0))
+        self.assertEqual(metrics(rows,extreme).tolist(),[[2,0],[1,1]])
+        crossing={(d,m):((d<2)==(m==a)) for d,m in itertools.product(range(4),(a,b))}
+        mixed,pure=roster_returns(rows,crossing,roster)
+        self.assertAlmostEqual(mixed,4/3)
+        self.assertEqual(pure,2)
+        for world_id in range(2):
+            rows=world(world_id)['rows']
+            for pattern in itertools.product(range(3),repeat=4):
+                # 0 neither specializes, 1 only B does, 2 both do.
+                actions={(d,m):pattern[d]==2 or (m==b and pattern[d]==1) for d,m in extreme}
+                mixed,pure=roster_returns(rows,actions,roster)
+                self.assertGreaterEqual(mixed+1e-12,pure)
+
 class Accounting(unittest.TestCase):
     def test_unknown_charge_reserved_and_no_second_dispatch(self):
         task=manifest('discovery',1)[0]
