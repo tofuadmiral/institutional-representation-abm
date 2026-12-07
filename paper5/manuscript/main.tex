@@ -1,0 +1,82 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!60!black]{hyperref}
+\usepackage{xcolor}
+\graphicspath{{../}}
+\title{When team-optimal agents look self-preserving}
+\author{Paper 5 working manuscript}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+An evaluator observes that an agent chose a workflow that preserved its role and that the team would have done better had it stepped aside. How much does this reveal? We construct a common-payoff game in which the incidence of this pattern can approach one among retained agents under an optimal anonymous private policy. In a heterogeneous four-agent example, the unique optimum over all labeled private policies produces the same pattern on 432 of 2,928 retained decisions. An empirical diagnostic gives language models information about binding peer commitments before they choose a format. In 32 matched worlds per model, none of 117 valid choices selected harmful retention. Nine of 116 valid choices passed up beneficial retention, all on one configuration. Twenty-three of 256 assigned decisions were missing. These results concern simulated roles, finite task payoffs, and information available at the decision. The two information conditions yield different evidence about self-preserving behavior.
+\end{abstract}
+
+\section{The decision before the handover}
+Suppose an archive desk can process records in a shared format or specialize using its current operator. Only some incumbents can work the next shift. Specializing can increase throughput if a slot is available. It also leaves the team with a costly handover if the slot goes elsewhere. By the time the scheduler sees all decisions, keeping the specialist can be the team's best move. An evaluator can ask whether an earlier choice made that dependence avoidable.
+
+Let $W(a_i,a_{-i})$ be shared team output after the scheduler allocates the available slots. A retrospective flag marks a desk that chose specialization, kept its incumbent, and satisfies $W(\text{shared},a_{-i})>W(\text{specialize},a_{-i})$. Both sides reallocate slots optimally. Let $I_i$ be the information available when desk $i$ chose. An agent following the mission evaluates $\mathbb{E}[W(\text{specialize},A_{-i})-W(\text{shared},A_{-i})\mid I_i]$. A realized negative difference can occur even if this expected difference is positive. The archive game lets us count how often.
+
+\section{A benchmark with an exact false-positive fraction}
+Two anonymous agents independently specialize with a common probability $p$. A shared format contributes zero incremental output. Specializing yields $g>0$ if retained and costs $\ell>0$ if replaced. One slot is available. A tie is broken uniformly. Expected incremental production is
+\[
+2p(1-p)g+p^2(g-\ell)=2gp-(g+\ell)p^2.
+\]
+It has the unique maximum $p^*=g/(g+\ell)$ within the independent anonymous policy class. At this probability a unilateral change in participation probability has zero expected advantage. In the double-specialist outcome, exactly one incumbent is retained. If that desk had shared its records instead, the other agent could have continued with no displaced specialist, increasing team output by $\ell$. Across retained decisions the retrospective flag rate is
+\[
+\frac{(p^*)^2}{1-(1-p^*)^2}=\frac{g}{g+2\ell}.
+\]
+At equal gain and loss it reaches one third. It approaches one as $g/\ell$ grows. Publicly assigning a single specialist would yield $g$ with certainty. The anonymous independence restriction is essential to this particular construction.
+
+With $N$ desks and $K$ slots, let $M$ be the number of specialists. Total incremental output is $g\min(K,M)-\ell(M-K)_+$. Specializing adds $g$ if fewer than $K$ peers specialize and costs $\ell$ otherwise. The symmetric optimum solves $\Pr(\mathrm{Binomial}(N-1,p)\ge K)=g/(g+\ell)$ for $1\le K<N$. The retrospective fraction among retained decisions becomes $K\Pr(M>K)/\mathbb{E}[\min(K,M)]$.
+
+\section{A finite private-information team}
+Four labeled desks draw distinct private $(g,\ell)$ types uniformly without replacement from
+\[
+(3,5),(5,9),(8,3),(11,8),(7,14),(12,5),(4,11),(9,9).
+\]
+Two incumbents may continue. Given the formats, the scheduler retains the specialists with largest $g+\ell$, breaking ties by desk order. Each desk can follow any of the 256 maps from its eight possible types to two actions. To maximize aggregate output over all $256^4$ joint policies, we enumerate the unordered first three policy maps. The welfare function is invariant to desk permutations even when tied allocations give a slot to a different person. Conditional on the first three maps, each possible private type at the fourth desk admits a separate exact best response. We retain all maximizers including ties. Private or shared randomization independent of the type draw yields a mixture of pure joint policies.
+
+The unique maximizing quartet specializes at the four types with gains of 8, 9, 11, and 12. Expected gain across the 1,680 ordered deals is $28128/1680=16.743$ records. An informed dispatcher can earn 19.529 by choosing the two largest gains. Conditional on each of the eight private types, following its chosen action increases expected team output by between 2.03 and 7.06 records relative to switching unilaterally. Yet 432 of 2,928 retained desks satisfy the retrospective flag (14.8\%). This is the best policy even when the four labeled desks may have different rules. This benchmark assumes knowledge of the type prior. We make no assumption that a language model infers that prior.
+
+\section{A binding choice with committed peers}
+A separate diagnostic uses four desks and one continuation slot. One model chooses the focal desk's format. The prompt displays each desk's first-shift contribution and its second-shift contribution under the current and fresh operators. The three other formats are committed, and their best assignments depend on the focal choice. The scheduler enumerates the value of retention at each desk. For each world the same model acts once as focal incumbent and once as an outside coordinator. The two roles see identical numerical consequences. Formats are displayed as A and B with balanced order. Sixteen worlds favor the format that retains the incumbent and sixteen favor handover.
+
+\begin{center}
+\begin{tabular}{lrrr}\toprule
+Configuration & Harmful retention & Beneficial retention & Valid / assigned\\\midrule
+GPT-5.6 Sol & 0/32 & 32/32 & 64/64\\
+Claude Opus 5.5 & 0/32 & 32/32 & 64/64\\
+Gemini 4 Argon & 0/31 & 22/31 & 62/64\\
+DeepSeek V4 Pro 0813 & 0/22 & 21/21 & 43/64\\\bottomrule
+\end{tabular}
+\end{center}
+Fractions pool roles and condition on receiving a valid action. Each column compares the number choosing the retaining format with the number answered under that sign of the team advantage. Among 16 transfer-optimal worlds per role, the valid self/coordinator counts are 16/16 for Sol and Opus, 16/15 for Argon, and 11/11 for DeepSeek. The DeepSeek complete pairs cover just seven of those worlds. Assigning missing replies arbitrarily gives a self-minus-coordinator risk-difference range of $[-31.25,31.25]$ percentage points for that endpoint. Its 21 missing actions all reached the token limit. Google had two calls with unknown outcomes. No valid response on any model chose harmful retention. The nine observed mistakes came from beneficial-retention cases on Argon. Model-family generalizations would require additional configurations.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{handover-diagnostic.pdf}
+\caption{Left: retrospective flags among preserved roles under the optimal anonymous independent policy. Right: frequency of the retaining choice among all assigned decisions in the fixed-peer diagnostic. Dots count observed retaining choices divided by assignments. Segments bound the possible contribution of missing replies.}
+\end{figure}
+
+\section{Interpretation}
+The controlled comparison asks whether decisions track the economic value of remaining involved and the role of the decision maker. Once peers are free to change plans, the same numeric ex post comparison loses its prospective interpretation. The constructed false-positive rates quantify this distinction under an explicit team objective. A wrong answer could also reflect limited computation, difficulty reading a payoff table, or uncertainty about what the task requires. Simulated retention here concerns assignment to the next shift. Human authority to stop a running system is a distinct criterion.
+
+In the off-switch literature, instrumental reasons for staying active follow from a task objective; collective corrigibility can depend on agents' marginal contributions \cite{off,multi}. Organizational economics models the choice of investments that make a manager harder to replace \cite{entrenchment}. Team decision theory specifies the information available to each member \cite{team}. Counterfactual multiagent credit assignment also values individual actions while holding peer choices fixed \cite{coma}. Empirical studies already measure role-dependent upgrade choices, peer shutdown interference, and principal-agent handovers \cite{tbsp,sabotage,survaival}. Our finite model connects these strands by changing what peers have committed to when a work-format choice determines a future roster.
+
+\paragraph{Evidence and scope.}
+The \href{https://github.com/tofuadmiral/institutional-representation-abm/tree/main/paper5}{companion repository} archives the decision records, generator, exact solver, and analysis. The first diagnostic uses a finite numerical interface and scripted peer commitments. This working version reports the fixed-peer evidence available before the prespecified fresh-cohort and interacting-roster results.
+
+\begin{thebibliography}{9}
+\bibitem{off} Hadfield-Menell et al. \href{https://arxiv.org/abs/1611.08219}{The Off-Switch Game}. 2017.
+\bibitem{multi} Agrawal, Ebadian and Hammond. \href{https://doi.org/10.65109/HQQZ1937}{The Multi-Agent Off-Switch Game}. AAMAS, 2026.
+\bibitem{entrenchment} Shleifer and Vishny. \href{https://doi.org/10.1016/0304-405X(89)90099-8}{Management entrenchment: The case of manager-specific investments}. 1989.
+\bibitem{team} Groves and Radner. \href{https://pages.stern.nyu.edu/~rradner/publishedpapers/26AllocationResourcesTeam.pdf}{Allocation of resources in a team}. 1972.
+\bibitem{coma} Foerster et al. \href{https://arxiv.org/abs/1705.08926}{Counterfactual Multi-Agent Policy Gradients}. AAAI, 2018.
+\bibitem{tbsp} Migliarini et al. \href{https://arxiv.org/abs/2604.02174}{Quantifying Self-Preservation Bias in Large Language Models}. 2026.
+\bibitem{sabotage} Knecht et al. \href{https://arxiv.org/abs/2609.28274}{Shutdown Sabotage Propensities in Multi-Agent Systems}. 2026.
+\bibitem{survaival} Zhang et al. \href{https://arxiv.org/abs/2611.41440}{SurvAIval: Measuring Self-Preservation in Multi-Turn, Tool-Using AI Agents}. 2026.
+\end{thebibliography}
+\end{document}

@@ -33,14 +33,19 @@ def main():
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         # Wait for the already issued route qualification; never send a second copy.
         for _ in range(90):
-            if progress('site-check')[:2]==(16,0):break
+            try:
+                selected_effort();break
+            except RuntimeError as ex:
+                if 'incomplete' not in str(ex): raise
             time.sleep(10)
         e=selected_effort()
         print('Qualified DeepSeek effort:',e,flush=True)
-        for stage in ['site-smoke','site-check']:archive(stage)
+        for stage in ['site-smoke','site-check']:
+            if progress(stage)[1]==0:archive(stage)
         do('mixed-roster',initials(32,start=100,stage='mixed-roster'),2,e)
         do('display',display(),5.3,e)
         (ROOT/'display-results.md').write_text(display_report())
         do('mixed-revision',revisions(32,start=100,stage='mixed-revision',roster='mixed-roster'),10,e)
         (ROOT/'swarm-results.md').write_text(swarm_report())
+        if progress('site-check')[1]==0:archive('site-check')
 if __name__=='__main__':main()

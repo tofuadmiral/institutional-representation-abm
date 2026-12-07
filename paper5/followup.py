@@ -9,9 +9,12 @@ from swarm import initials, revisions
 
 def selected_effort():
     with connect() as c: rows=c.execute("SELECT uid,state FROM calls WHERE stage='site-check'").fetchall()
-    if len(rows)!=16 or any(s=='reserved' for _,s in rows): raise RuntimeError('provider qualification incomplete')
+    if len(rows)!=16: raise RuntimeError('provider qualification incomplete')
     for e in ('low','none'):
-        if sum(uid.split('/')[1]==e and s=='valid' for uid,s in rows)>=7: return e
+        states=[s for uid,s in rows if uid.split('/')[1]==e]
+        if states.count('valid')>=7: return e
+        if states.count('valid')+states.count('reserved')>=7:
+            raise RuntimeError('provider qualification incomplete')
     raise RuntimeError('DeepInfra route did not qualify')
 def configure(tasks,effort):
     for t in tasks:
