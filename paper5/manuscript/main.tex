@@ -43,6 +43,13 @@ In particular the pooled flag fraction is at most $G/(G+t)$ whenever the denomin
 
 \emph{Proof.} Let $D_i=W(S)-W(S\setminus\{i\})$. A unilateral commitment to always share is feasible for every desk. Optimality implies $\mathbb E\sum_{i\in S}D_i\ge0$. An unretained specialist contributes $-\ell_i$ to the sum. A flagged retained specialist contributes at most $-t$, and any other retained specialist contributes at most its own gain $g_i\le G$. Combining the bounds proves the inequality. Appendix~\ref{app:sharp} constructs a sequence of unique strict team optima approaching the ceiling. \hfill$\square$
 
+When the desk knows its individual gain $g_i$, it can choose a different handover probability for each gain. Appendix~\ref{app:local} shows that the same argument yields
+\[
+\mathbb E F_t+\mathbb E\!\sum_{i\in S\setminus R}\frac{\ell_i}{g_i+t}
+\ \le\ \mathbb E\!\sum_{i\in R}\frac{g_i}{g_i+t}.
+\]
+A violation gives an explicit decentralized improvement using the desk's original information.
+
 \section{A finite private-information team}
 Four labeled desks draw distinct private $(g,\ell)$ types uniformly without replacement from
 \[
@@ -166,6 +173,18 @@ We have $q_k\to1/2$, since any subsequence bounded away from one half would send
 \Pr(M>k)=1-a-(1-q_k)\Pr(Z=k).
 \]
 The central point mass tends to zero. Its maximum over $q_k$ occurs at $k/(2k-1)$ and is $O(k^{-1/2})$ by Stirling's formula. Also $M/k\to1$ in mean absolute deviation, so $\mathbb E[\min(k,M)]/k\to1$. The flag fraction therefore tends to $1-a$. Taking $a$ arbitrarily close to $t/(G+t)$ gives the claimed supremum $G/(G+t)$ at fixed gain and severity. For example, with $G=12$, $t=3$, $g=\ell=0.02$ and $a=0.205$, the fraction reaches 78.89\% at 1,000 desks and tends to 79.5\%. The ceiling is 80\%. Multiplying all these illustrative payoffs by 50 gives integer scores.
+
+\section{A feasible intervention using the private gain}\label{app:local}
+Choose a single desk uniformly before the world is drawn. At desk $i$, require sharing with probability $t/(g_i+t)$ and otherwise keep its original plan. All other desks keep their plans. For any realized world and original profile the gain averaged over this intervention's randomization is
+\[
+-\frac{t}{N}\sum_{i\in S}\frac{D_i}{g_i+t}.
+\]
+At a team optimum its expectation must be nonpositive because each desk knows its own $g_i$. For each retained specialist, $D_i/(g_i+t)\le g_i/(g_i+t)$. For a severely flagged specialist the corresponding upper bound is one smaller, since $-t/(g_i+t)=g_i/(g_i+t)-1$. Displaced specialists contribute exactly $-\ell_i/(g_i+t)$. Summing proves the gain-specific bound. More generally, even away from an optimum, the gain from this intervention is bounded below in every world by
+\[
+\frac{t}{N}\left(F_t+\sum_{i\in S\setminus R}\frac{\ell_i}{g_i+t}-\sum_{i\in R}\frac{g_i}{g_i+t}\right).
+\]
+
+At $t=5$, homogeneous DeepSeek teams had severe flags on 60.7\% of their retained operators in the 14 held-out worlds. The sample counterpart of the necessary ceiling, using every specialist's gain and each displaced specialist's loss, was 10.2\%. The bound implied a gain of at least 1.26 records per team on these worlds (95\% world-bootstrap interval for the lower bound 0.46 to 2.06). Directly pricing the same intervention gave 2.57 records (1.87 to 3.27). On balanced Sol--DeepSeek teams it instead cost 0.86 records on average. All are exploratory comparisons. The rule can improve the team's return without knowing why the operator chose its initial format.
 
 \section{Anonymous teams with identical desks}
 Two anonymous agents independently specialize with a common probability $p$. A shared format contributes zero incremental output. Specializing yields $g>0$ if retained and costs $\ell>0$ if replaced. One slot is available. A tie is broken uniformly. Expected incremental production is

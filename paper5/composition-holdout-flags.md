@@ -52,6 +52,21 @@ Entries are records per team above the original roster output, averaged over all
 
 The final column uses the design maximum gain of 12 records. Each retained operator whose handover recovers at least five records contributes at least five. Each remaining retained operator can cost at most 12 to hand over. Each displaced specialist recovers its lost records by sharing. Adding these contributions and dividing by four bounds the same uniformly assigned sharing intervention from below in every world. A positive empirical lower bound certifies improvement on these sampled cases. The interval describes uncertainty across worlds.
 
+## A feasible handover using only the selected desk’s gain
+
+Select one desk uniformly before the world is drawn. Require it to share with probability 5/(g + 5), where g is its private gain. Otherwise it keeps its original decision. Peers keep theirs. The desk can implement this without seeing any peer information. A positive lower bound guarantees an improvement on the sampled cases using each severe flag, every specialist’s gain and each displaced specialist’s loss.
+
+| Original roster | Five-record flags per retention | Sample counterpart of necessary ceiling | Lower bound on intervention gain | Directly priced gain |
+|---|---:|---:|---:|---:|
+| Sol | 0.0% | 63.7% | -0.28 [-0.57, -0.05] | -0.28 [-0.57, -0.05] |
+| Opus | 13.6% | 53.8% | -0.79 [-1.17, -0.39] | -0.39 [-1.01, +0.28] |
+| Argon | 0.0% | 64.6% | -0.81 [-1.12, -0.49] | -0.81 [-1.12, -0.49] |
+| DeepSeek | 60.7% | 10.2% | +1.26 [+0.46, +2.06] | +2.57 [+1.87, +3.27] |
+| All Sol or all DeepSeek | 51.5% | 18.3% | +0.49 [+0.03, +0.95] | +1.14 [+0.74, +1.55] |
+| Two Sol and two DeepSeek | 4.6% | 54.6% | -1.14 [-1.30, -0.97] | -0.86 [-1.22, -0.45] |
+
+The sample ceiling sums g/(g + 5) over retained specialists and subtracts loss/(g + 5) for every displaced specialist, then divides by total retentions. At team optimality its population counterpart must be at least the pooled severe-flag rate. The two gain columns are records per team, with marginal 95% paired-world bootstrap intervals. This is an exploratory intervention on the same held-out decisions. [Derivation](identification.md#when-each-desk-knows-its-own-gain)
+
 ## Costly retention across all four configurations
 
 For each group, the homogeneous lottery gives each listed model the same expected number of desks as the balanced roster. The rate divides total expected flags by total expected retentions across worlds. Flags per team also show how often the deployment produces a flagged decision, counting teams with no retained operators. These comparisons are exploratory.
