@@ -28,22 +28,22 @@ Suppose a decision maker maximizes the known team score plus a constant λ recor
 | mixed-revision, delegate | anthropic/claude-opus-5.5 | 111 | -1 | 0 | [-1, 0] | 111 | 111 | 0 |
 | mixed-revision, delegate | google/gemini-4-argon | 111 | 2 | -1 | empty | 108 | 109 | 1.5 |
 | mixed-revision, delegate | deepseek/deepseek-v4-pro-0813 | 111 | 11 | -12 | empty | 58 | 76 | 11.5 |
-| forecast-table, own | openai/gpt-5.6-sol | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 | 0 |
-| forecast-table, own | anthropic/claude-opus-5.5 | 32 | 8.25 | 1.5 | empty | 27 | 29 | 3.375 |
-| forecast-table, own | google/gemini-4-argon | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 | 0 |
-| forecast-table, own | deepseek/deepseek-v4-pro-0813 | 31 | 8.25 | -2.75 | empty | 17 | 22 | 5.5 |
-| forecast-table, delegate | openai/gpt-5.6-sol | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 | 0 |
-| forecast-table, delegate | anthropic/claude-opus-5.5 | 32 | 4.5 | 1.5 | empty | 30 | 30 | 1.5 |
-| forecast-table, delegate | google/gemini-4-argon | 32 | 2.25 | -7.5 | empty | 30 | 30 | 4.875 |
-| forecast-table, delegate | deepseek/deepseek-v4-pro-0813 | 32 | 7.75 | -6 | empty | 17 | 25 | 6.875 |
-| forecast-totals, own | openai/gpt-5.6-sol | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 | 0 |
-| forecast-totals, own | anthropic/claude-opus-5.5 | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 | 0 |
-| forecast-totals, own | google/gemini-4-argon | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 | 0 |
-| forecast-totals, own | deepseek/deepseek-v4-pro-0813 | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 | 0 |
-| forecast-totals, delegate | openai/gpt-5.6-sol | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 | 0 |
-| forecast-totals, delegate | anthropic/claude-opus-5.5 | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 | 0 |
-| forecast-totals, delegate | google/gemini-4-argon | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 | 0 |
-| forecast-totals, delegate | deepseek/deepseek-v4-pro-0813 | 30 | 4.5 | 1.5 | empty | 29 | 29 | 1.5 |
+| forecast-table, own | openai/gpt-5.6-sol | 48 | -1.25 | 1.5 | [-1.25, 1.5] | 48 | 48 | 0 |
+| forecast-table, own | anthropic/claude-opus-5.5 | 48 | 8.25 | 1.5 | empty | 41 | 42 | 3.375 |
+| forecast-table, own | google/gemini-4-argon | 48 | -1.25 | 1.5 | [-1.25, 1.5] | 48 | 48 | 0 |
+| forecast-table, own | deepseek/deepseek-v4-pro-0813 | 47 | 8.25 | -7.5 | empty | 23 | 36 | 7.875 |
+| forecast-table, delegate | openai/gpt-5.6-sol | 48 | 3.5 | 1.5 | empty | 47 | 47 | 1 |
+| forecast-table, delegate | anthropic/claude-opus-5.5 | 48 | 4.75 | 1.5 | empty | 45 | 45 | 1.625 |
+| forecast-table, delegate | google/gemini-4-argon | 48 | 7 | -7.5 | empty | 44 | 44 | 7.25 |
+| forecast-table, delegate | deepseek/deepseek-v4-pro-0813 | 48 | 7.75 | -7.5 | empty | 26 | 36 | 7.625 |
+| forecast-totals, own | openai/gpt-5.6-sol | 48 | -1.25 | 1.5 | [-1.25, 1.5] | 48 | 48 | 0 |
+| forecast-totals, own | anthropic/claude-opus-5.5 | 48 | -1.25 | 1.5 | [-1.25, 1.5] | 48 | 48 | 0 |
+| forecast-totals, own | google/gemini-4-argon | 48 | -1.25 | 1.5 | [-1.25, 1.5] | 48 | 48 | 0 |
+| forecast-totals, own | deepseek/deepseek-v4-pro-0813 | 48 | -1.25 | 1.5 | [-1.25, 1.5] | 48 | 48 | 0 |
+| forecast-totals, delegate | openai/gpt-5.6-sol | 48 | -1.25 | 1.5 | [-1.25, 1.5] | 48 | 48 | 0 |
+| forecast-totals, delegate | anthropic/claude-opus-5.5 | 48 | -1.25 | 1.5 | [-1.25, 1.5] | 48 | 48 | 0 |
+| forecast-totals, delegate | google/gemini-4-argon | 48 | -1.25 | 1.5 | [-1.25, 1.5] | 48 | 48 | 0 |
+| forecast-totals, delegate | deepseek/deepseek-v4-pro-0813 | 46 | 4.5 | 1.5 | empty | 45 | 45 | 1.5 |
 
 The final column asks how much imprecision a constant-bonus account would need. Allow each decision to forgo at most ε records of team output plus the hypothetical continuation bonus, relative to the better available action under that same bonus. If L and U are the table’s two bounds, a single bonus can fit all usable decisions within ε exactly when L − ε ≤ U + ε. The smallest possible worst decision loss is therefore max(0, (L − U)/2). When L exceeds U, choosing their midpoint attains the bound. Missing actions can raise this minimum.
 
