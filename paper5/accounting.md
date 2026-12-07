@@ -4,6 +4,7 @@ Each admission appears once. Known charges use returned OpenRouter usage. Accoun
 
 | Cohort | Issued | Valid actions | Without cost receipt | Known charges | Accounted cost |
 |---|---:|---:|---:|---:|---:|
+| composition | 224 | 224 | 0 | 1.187410 | 1.187424 |
 | discovery | 256 | 233 | 2 | 1.180242 | 1.259899 |
 | display | 512 | 512 | 0 | 1.339793 | 1.339821 |
 | format-check | 16 | 0 | 16 | 0.000000 | 0.334080 |
@@ -16,6 +17,6 @@ Each admission appears once. Known charges use returned OpenRouter usage. Accoun
 | roster | 128 | 96 | 0 | 1.064695 | 1.064708 |
 | site-check | 16 | 13 | 0 | 0.157924 | 0.157930 |
 | site-smoke | 1 | 1 | 0 | 0.000358 | 0.000358 |
-| **Total archived** | **3273** | **3169** | **42** | **13.971145** | **15.029915** |
+| **Total archived** | **3497** | **3393** | **42** | **15.158555** | **16.217339** |
 
 Technical routing checks and the two preliminary format pilots are included in the cost ceiling. The substantive comparisons use one model per family.
