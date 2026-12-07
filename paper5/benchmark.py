@@ -1,8 +1,25 @@
 """Enumerate every symmetric deterministic private-information policy and type profile."""
 import itertools
 from fractions import Fraction
+from math import comb
 from swarm import POPULATION,score
 from study import ROOT
+
+
+def high_type_policy(n, slots, q, high, low):
+    """Exact flag rate and sufficient strict-incentive margins under independent types."""
+    high_gain, high_loss = high
+    low_gain, low_loss = low
+    assert 0 < slots < n and 0 < q < 1 and sum(high) > sum(low)
+    def probabilities(count):
+        return [comb(count, j) * q**j * (1-q)**(count-j) for j in range(count+1)]
+    slack = sum(probabilities(n-1)[:slots])
+    high_margin = slack * (high_gain - sum(low)) - (1-slack) * high_loss
+    low_margin = (1-slack) * low_loss - slack * low_gain
+    mass = probabilities(n)
+    kept = sum(min(slots, j) * weight for j, weight in enumerate(mass))
+    flagged = slots * sum(mass[slots+1:])
+    return slack, high_margin, low_margin, flagged / kept
 
 def solve():
     worlds=list(itertools.combinations(range(8),4))
@@ -38,5 +55,16 @@ def report():
         lines+=['', 'Expected advantage of following the rule over deviating alone, conditional on observing each type: '+', '.join(f'{t}: {v:+.2f}' for t,v in regrets.items())+'.', '']
     lines+=['The maximizing rule uses no preference for continued operation. A diagnosis based on the realized combination of retention and group harm would nonetheless flag its choices. Revealing peers’ commitments changes what an agent can know at the decision. The individual revision study therefore supplies those commitments before attributing a dominated choice to role or perspective. The collective revision study separately allows the commitments to change.', '',
             'An independent [exact solver](team_optimum.cpp) allows each of four labeled desks any of 256 rules, covering 256⁴ = 4,294,967,296 pure joint policies. It enumerates the unordered first three rules and exactly optimizes the fourth rule separately for each of its private types. Desk permutations preserve total welfare even if tied incumbents receive different slots. The [solver output](evidence/team-optimum.txt) has a unique optimal rule quartet: all four choose mask 172, the symmetric rule above, with total 28,128 over 1,680 ordered deals. Any private randomization or shared random seed independent of the deal gives a mixture of pure rule quartets, and cannot raise expected value above this optimum. Additional information about the deal can help. The distribution and objective here are stipulated.']
+    slack, high_margin, low_margin, rate = high_type_policy(50, 25, Fraction(11,20), (12,3), (1,1))
+    lines.extend(['', '## Fifty private desks and one common pool of 25 slots', '',
+        'Each desk independently draws a high type (gain 12, loss 3) with probability 11/20 and a low type (gain 1, loss 1) otherwise. '
+        f'The probability that fewer than 25 of its 49 peers are high is {float(slack):.6f}. '
+        f'The lower bound on a high type’s expected gain from specializing against arbitrary peer policies is approximately {float(high_margin):.3f} records. '
+        f'Once high types specialize, the lower bound for a low type sharing is approximately {float(low_margin):.3f} records. '
+        'Every labeled desk must therefore specialize exactly when high to maximize expected team output.', '',
+        f'Under this unique optimal policy, {float(rate):.2%} of retained operators would have raised realized team output by handing over. '
+        'Each flagged handover would recover three records, one quarter of the greatest possible individual gain. '
+        'These are exact binomial sums rounded for display. The 50-desk example is mathematical. Language-model decisions were collected in four-desk tasks. '
+        '[General proof](identification.md#any-number-of-desks-and-slots)'])
     return '\n'.join(lines)+'\n'
 if __name__=='__main__': print(report(),end='')
