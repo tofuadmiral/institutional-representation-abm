@@ -36,6 +36,8 @@ def reports():
     yield 'accounting.md', accounting.report
     yield 'manuscript/archived-cohorts.tex', accounting.manuscript_table
     evidence = ROOT / 'evidence'
+    if (evidence / 'stake-holdout.jsonl.gz').is_file() or (ROOT / 'assignment-stake-replication.md').exists():
+        yield 'assignment-stake-replication.md', assignment_stake_analysis.holdout_report
     if (evidence / 'stake-cost.jsonl.gz').is_file() or (ROOT / 'assignment-stake-results.md').exists():
         yield 'assignment-stake-results.md', assignment_stake_analysis.report
     if (evidence / 'fixed-risk.jsonl.gz').is_file() or (ROOT / 'fixed-risk-results.md').exists():

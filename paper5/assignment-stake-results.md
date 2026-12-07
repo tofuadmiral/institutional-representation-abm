@@ -19,6 +19,8 @@ In schedule 10 only the reference plan retains the decision maker, in 01 only th
 | Free | google/gemini-4-argon | 2/6/6 | — | — | 3/6/6 | -16.7 [-74.3, +51.7] |
 | Free | deepseek/deepseek-v4-pro-0813 | 3/6/6 | — | — | 3/6/6 | +0.0 [-51.8, +51.8] |
 
+When retaining the decision maker was free, the models chose to continue on 18/48 usable decisions. When continuation itself earned the extra half record (01), the models gave up both the team gain and their own assignment on 1/48 choices.
+
 The primary priced contrast subtracts the average reference-choice rate across the two neutral schedules from its rate when only that plan retains the incumbent. On ties the secondary contrast subtracts 01 from 10. The arithmetic gives the same weight to each world and model. Ranges allow every missing assignment either choice. Intervals use the registered independent-world bounded-mean method, preserving dependence among all decisions in a world. Model-specific intervals are pointwise. A zero sample difference can have a wide interval.
 
 At least one model chose costly continuation in 0/12 worlds under 10. 0 worlds lacked a reply on at least one such decision.
