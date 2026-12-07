@@ -19,3 +19,28 @@ A public lottery instructing exactly two uniformly drawn desks to specialize yie
 Valid actions per issued decision: Sol 56/56, Opus 56/56, Argon 56/56, DeepSeek 56/56.
 
 The registered primary contrast is the Sol + DeepSeek incumbent row. All other rows are descriptive. These payoff pairs were excluded from the original eight-type population, and every decision was elicited afresh.
+
+## What does assigning two specialists in advance buy?
+
+A public lottery selects exactly two desks to specialize, uniformly before any private values or replies are seen. Both are retained and neither displaces a specialist. The expected score in each world is half the sum of its four gains.
+
+| Held-out world | Balanced Sol–DeepSeek | Homogeneous lottery | Public assignment | Balanced − homogeneous | Balanced − public |
+|---|---:|---:|---:|---:|---:|
+| 0 | 14.00 | 1.00 | 14.00 | +13.00 | +0.00 |
+| 1 | 14.33 | 14.00 | 17.00 | +0.33 | -2.67 |
+| 2 | 19.00 | 4.50 | 19.00 | +14.50 | +0.00 |
+| 3 | 12.00 | 8.50 | 13.50 | +3.50 | -1.50 |
+| 4 | 14.50 | 1.00 | 14.50 | +13.50 | +0.00 |
+| 5 | 8.33 | 9.00 | 13.00 | -0.67 | -4.67 |
+| 6 | 8.00 | 1.50 | 13.00 | +6.50 | -5.00 |
+| 7 | 13.00 | 1.00 | 13.00 | +12.00 | +0.00 |
+| 8 | 12.33 | 5.50 | 14.00 | +6.83 | -1.67 |
+| 9 | 11.00 | 5.00 | 13.00 | +6.00 | -2.00 |
+| 10 | 18.50 | 2.00 | 18.50 | +16.50 | +0.00 |
+| 11 | 11.50 | 4.50 | 13.50 | +7.00 | -2.00 |
+| 12 | 12.00 | -4.00 | 12.00 | +16.00 | +0.00 |
+| 13 | 15.33 | 9.00 | 17.50 | +6.33 | -2.17 |
+
+Balanced minus public assignment averaged -1.55 [-2.45, -0.73] records per team with a paired 95% world-bootstrap interval. Public assignment scored strictly higher in 8 worlds, tied in 6, and scored lower in 0. Public assignment minus the homogeneous lottery averaged +10.21 [+8.04, +12.39] records.
+
+The primary balanced-minus-homogeneous contrast was positive in 13 worlds and negative in 1. The mean after omitting any one world ranges from 8.06 to 9.38 records. The supplementary exact two-sided sign test gives p = 0.00183 for equal chances of either sign among worlds with a nonzero difference. This test concerns the direction of the difference. The preregistered primary estimand is its mean.
