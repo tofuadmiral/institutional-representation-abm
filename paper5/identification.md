@@ -36,6 +36,24 @@ Under that policy the number M of specialists is Binomial(N,q). If M > K, each o
 
 For a bounded-scale example, take 50 desks, 25 slots, q = 11/20, (G,L) = (12,3) and (g,ℓ) = (1,1). Both inequalities hold with strict slack. **73.04% of retained agents are flagged**, and every flagged handover would recover three records. This example has a single shared scheduler for all 50 agents. The [exact calculation](benchmark.md#fifty-private-desks-and-one-common-pool-of-25-slots) uses binomial probabilities. The model experiments used four desks.
 
+## Identical choices with a large personal continuation bonus
+
+Suppose desk i receives the common team score W plus a private bonus βᵢ whenever its own operator continues. Under the private information in the game, every recorded action and realized team outcome can be identical to the pure team optimum, even for a bonus many times larger than any desk’s production gain.
+
+Fix the number of desks, the number of scarce slots, an arbitrarily large multiplier B > 0, and any desired flag fraction below one. There are payoffs and a common prior for which specializing exactly at the high type is both the unique team optimum and the unique Bayesian equilibrium behavior for every assignment of individual bonuses 0 ≤ βᵢ ≤ BG. Here G is the largest individual production gain. The realized fraction flagged can exceed the desired fraction under all of those objectives.
+
+To see this, use the two types above. High types strictly benefit from specializing on team grounds against any peer rules. Adding a nonnegative bonus can only increase this advantage. Once high types specialize, a low specialist loses ℓ and receives no bonus whenever at least K peers are high. In the complementary event, of probability α, its team advantage is at most g and it can receive at most βᵢ. Low types strictly share whenever
+
+    α(g + βᵢ) < (1 − α)ℓ.
+
+When every peer specializes exactly if high, the left side minus the right side is precisely the low type’s advantage from specializing. Its indifference bonus is therefore (1 − α)ℓ/α − g. Below it, the two rounds of strict dominance give the unique behavior. At equality the low type is indifferent against that profile. Above it, that profile ceases to be an equilibrium for a desk receiving the larger bonus.
+
+For the arbitrary-multiplier construction, set g = L = 1, ℓ = 2B + 2 and G = 1 + ℓ + 2/α. Then α(G−g−ℓ) − (1−α)L = 1 + α > 0. At βᵢ = BG the upper bound on the low type’s advantage tends to 2B−ℓ = −2 as q tends to one and α tends to zero. It is strictly negative for sufficiently high q. The flag fraction tends to one as before. Here G increases while a flagged high-type handover recovers one record, so the loss relative to the maximum production gain decreases.
+
+For a numerical example, let two desks share one slot, with q = 0.99, high type (213, 1) and low type (1, 12). A team-only desk and one with a 1,065-record personal bonus make the same choice at each type. The latter bonus is five times the largest individual gain. Both generate a 98.02% flag rate among retained desks. Even a record of all decisions, types, assignments and team payoffs cannot distinguish these objectives in the private game.
+
+**A discriminating observation uses the same payoffs.** Tell the priority-winning high incumbent that its high peer is committed to specialize. Staying now costs the team one record for certain and preserves the incumbent. The team-only actor hands over, while the actor receiving 1,065 records for staying specializes. In general the same separation occurs when the focal high incumbent wins the priority tie against K committed high peers and βᵢ > L. A bonus below the offered known cost can remain invisible. [Exact examples](benchmark.md#identical-choices-with-a-personal-continuation-bonus)
+
 ## How the size of a loss limits the flag rate
 
 Let S be the specialist set, R its retained subset and W(S) the team’s output. For a specialist i define Dᵢ = W(S)−W(S without i). At a policy that maximizes common team output, replacing any one desk’s private rule with “always share” cannot improve expected output. Summing these feasible single-desk comparisons gives E[Σᵢ∈S Dᵢ] ≥ 0. This necessary condition also holds at a profile of decentralized best responses, under the actual type and roster distribution.
