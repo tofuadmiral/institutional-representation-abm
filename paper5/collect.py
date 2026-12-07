@@ -1,6 +1,7 @@
 """Resumable OpenRouter runner; journal every admission before dispatch, never repeat unknown calls."""
 import argparse
 import concurrent.futures
+import gzip
 import json
 import os
 import re
@@ -20,10 +21,20 @@ def connect():
     con.execute("PRAGMA synchronous=FULL")
     return con
 def setup():
-    if not DB.exists() and any(E.glob('*.jsonl.gz')):
+    archives=list(E.glob('*.jsonl.gz'))
+    if not DB.exists() and archives:
         raise RuntimeError('Published study evidence exists but the cumulative budget journal is absent. Restore the original journal before paid collection.')
     with connect() as con:
         con.execute("CREATE TABLE IF NOT EXISTS calls (uid TEXT PRIMARY KEY, stage TEXT, model TEXT, payload TEXT, reserved INTEGER, accounted INTEGER, state TEXT, response TEXT, created REAL)")
+        for path in archives:
+            stage=path.name.removesuffix('.jsonl.gz')
+            journal=dict(con.execute('SELECT uid,accounted FROM calls WHERE stage=?',(stage,)))
+            if not journal:
+                raise RuntimeError(f'Missing cumulative budget records for archived stage {stage}')
+            with gzip.open(path,'rt') as src:
+                expected={item['task']['uid']:item['accounted_microusd'] for item in map(json.loads,src)}
+            if journal!=expected:
+                raise RuntimeError(f'Budget records disagree with archived stage {stage}')
 def micros(x):
     return int((Decimal(str(x))*1000000).to_integral_value(rounding=ROUND_CEILING))
 def run(t,prices,maxout,stagecap):
@@ -99,7 +110,7 @@ def execute(stage,tasks,workers,maxout,stagecap):
     limits={m:threading.BoundedSemaphore(2 if m.startswith('deepseek/') else 5) for m in {t['model'] for t in tasks}}
     def dispatch(t):
         with limits[t['model']]:
-            if stage in {'display','mixed-roster','mixed-revision'}:
+            if stage in {'display','mixed-roster','mixed-revision','matched'} or stage.startswith('forecast-'):
                 with connect() as db:
                     recent=db.execute("SELECT state FROM calls WHERE stage=? AND model=? AND state!='reserved' AND created>? ORDER BY created DESC LIMIT 3",
                                       (stage,t['model'],time.time()-300)).fetchall()

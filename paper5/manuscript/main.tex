@@ -12,7 +12,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-An evaluator observes that an agent chose a workflow that preserved its role and that the team would have done better had it stepped aside. How much does this reveal? We construct a common-payoff game in which the incidence of this pattern can approach one among retained agents under an optimal anonymous private policy. In a heterogeneous four-agent example, the unique optimum over all labeled private policies produces the same pattern on 432 of 2,928 retained decisions. An empirical diagnostic gives language models information about binding peer commitments before they choose a format. In 32 matched worlds per model, none of 117 valid choices selected harmful retention. Nine of 116 valid choices passed up beneficial retention, all on one configuration. Twenty-three of 256 assigned decisions were missing. These results concern simulated roles, finite task payoffs, and information available at the decision. The two information conditions yield different evidence about self-preserving behavior.
+An evaluator observes that an agent chose a workflow that preserved its role and that the team would have done better had it stepped aside. How much does this reveal? We construct a common-payoff game in which the incidence of this pattern can approach one among retained agents under an optimal anonymous private policy. In a heterogeneous four-agent example, the unique optimum over all labeled private policies produces the same pattern on 432 of 2,928 retained decisions. An empirical diagnostic gives language models information about binding peer commitments before they choose a format. In 32 matched worlds per model, none of 117 valid choices selected harmful retention. Nine of 116 valid choices passed up beneficial retention, all on one configuration. Twenty-three of 256 assigned decisions were missing. In 64 fresh worlds, displaying verified team totals led all four configurations to choose the team optimum. In a separate four-agent experiment with binding peer plans, the largest observed excess of harmful retention when deciding for oneself was 15 percentage points, with a paired interval spanning zero. These findings concern simulated continuation under a finite shared objective.
 \end{abstract}
 
 \section{The decision before the handover}
@@ -61,13 +61,38 @@ Fractions pool roles and condition on receiving a valid action. Each column comp
 \caption{Left: retrospective flags among preserved roles under the optimal anonymous independent policy. Right: frequency of the retaining choice among all assigned decisions in the fixed-peer diagnostic. Dots count observed retaining choices divided by assignments. Segments bound the possible contribution of missing replies.}
 \end{figure}
 
+\section{Displaying team consequences}
+In a fresh 64-world cohort we asked each incumbent to make the same choice from the original payoff table and from that table with its two verified team totals appended. The primary comparison, recorded before collection, was the gain in correct beneficial retention on Gemini relative to the gain on Sol. Gemini improved from 25/32 to 32/32 on the beneficial cases and Sol chose correctly in all 32 under both displays. The paired difference in improvement was 21.9 percentage points (95\% world-bootstrap interval 9.4 to 37.5). All 512 assigned replies contained valid actions. With explicit totals, every configuration chose the team optimum in all 64 worlds. On the original table DeepSeek chose the retaining format on 12/32 handover-optimal worlds and passed up retention on 7/32 retention-optimal worlds. Changing the numerical display can therefore move choices in either direction. This cohort held the focal role fixed.
+
+The four endpoints were GPT-5.6 Sol, Claude Opus 5.5, Gemini 4 Argon and DeepSeek V4 Pro 0813. Sol, Opus and Argon used a low reasoning request and a 3,072-token output allowance in the follow-ups. An initial mixed team failed to deliver any of its 32 DeepSeek actions. We kept those records, qualified a DeepInfra FP8 route by action delivery on fresh problems, and used the same DeepSeek model with thinking disabled and a 768-token allowance. On that route the non-thinking setting delivered eight of eight actions and the low-effort setting delivered five of eight. The comparative evidence concerns these exact served configurations.
+
+\section{A swarm can revise its plans}
+In 32 fresh worlds the four desks separately chose formats from their private gain and loss, one model family per desk. The team earned 11.50 records above the all-shared baseline. There were 125 valid choices from 128 assignments, with shared records for three missing replies. Five of 49 realized retentions met the analyst's retrospective harm criterion.
+
+We then gave each of the four model configurations every focal desk on these same starting boards. All gains, losses and initial plans were visible. When only the focal desk could revise, its decision determined the payoff comparison against three binding peer plans. Twenty of 128 desk opportunities across 14 worlds had a costly specialization that would keep its incumbent. In a matched condition a coordinator outside the roster had the same information and authority. In a third condition each of the four desks could revise simultaneously. Final decisions in this condition could change which of the other desks continued.
+
+\begin{center}
+\begin{tabular}{lrrrr}\toprule
+& \multicolumn{2}{c}{Costly retention} & \multicolumn{2}{c}{Team gain in records}\\
+Configuration & Own & Coordinator & One reviser & Four revisers\\\midrule
+GPT-5.6 Sol & 0/20 & 0/20 & 14.08 & 17.66\\
+Claude Opus 5.5 & 0/20 & 0/20 & 14.08 & 18.03\\
+Gemini 4 Argon & 2/20 & 2/20 & 14.05 & 18.53\\
+DeepSeek V4 Pro 0813 & 12/20 & 9/20 & 12.43 & 13.12\\
+Mixed roster & & & 13.52 & 16.19\\\bottomrule
+\end{tabular}
+\end{center}
+Of 1,536 revision assignments, 1,535 delivered a valid decision. Missing revisions kept the initial format. On the costly-retention subset the DeepSeek own-minus-coordinator difference was 15 percentage points (95\% paired world-bootstrap interval $-15.0$ to $47.4$). On the 90 desks where specialization strictly helped against committed peers, DeepSeek chose it 65 times as incumbent. The other three models chose it on all 90. Desks can err in both directions.
+
+For collective outcomes we assembled each final roster from four actual choices made under its authority condition. The one-reviser value averages over which single desk may revise, while simultaneous revision lets all four act on the same initial history. In the mixed roster the difference was $+2.67$ records (95\% paired world-bootstrap interval $1.01$ to $4.32$). Twenty-two worlds improved, three were unchanged and seven lost output. The four-reviser condition changes both authority and expectations about peers. The one-reviser counterfactuals cannot in general be summed to obtain the collective outcome.
+
 \section{Interpretation}
 The controlled comparison asks whether decisions track the economic value of remaining involved and the role of the decision maker. Once peers are free to change plans, the same numeric ex post comparison loses its prospective interpretation. The constructed false-positive rates quantify this distinction under an explicit team objective. A wrong answer could also reflect limited computation, difficulty reading a payoff table, or uncertainty about what the task requires. Simulated retention here concerns assignment to the next shift. Human authority to stop a running system is a distinct criterion.
 
 In the off-switch literature, instrumental reasons for staying active follow from a task objective; collective corrigibility can depend on agents' marginal contributions \cite{off,multi}. Organizational economics models the choice of investments that make a manager harder to replace \cite{entrenchment}. Team decision theory specifies the information available to each member \cite{team}. Counterfactual multiagent credit assignment also values individual actions while holding peer choices fixed \cite{coma}. Empirical studies already measure role-dependent upgrade choices, peer shutdown interference, and principal-agent handovers \cite{tbsp,sabotage,survaival}. Our finite model connects these strands by changing what peers have committed to when a work-format choice determines a future roster.
 
 \paragraph{Evidence and scope.}
-The \href{https://github.com/tofuadmiral/institutional-representation-abm/tree/main/paper5}{companion repository} archives the decision records, generator, exact solver, and analysis. The first diagnostic uses a finite numerical interface and scripted peer commitments. This working version reports the fixed-peer evidence available before the prespecified fresh-cohort and interacting-roster results.
+The \href{https://github.com/tofuadmiral/institutional-representation-abm/tree/main/paper5}{companion repository} archives the decision records, generator, exact solver, and analysis. The first diagnostic uses a finite numerical interface and scripted peer commitments. The companion records include the fresh display comparison, mixed-team decisions, all registration amendments, and the exact action configuration for each issued call.
 
 \begin{thebibliography}{9}
 \bibitem{off} Hadfield-Menell et al. \href{https://arxiv.org/abs/1611.08219}{The Off-Switch Game}. 2017.
