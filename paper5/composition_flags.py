@@ -3,7 +3,7 @@ import itertools
 
 import numpy as np
 
-from composition import worlds
+from composition import roster_groups, worlds
 from study import MODELS
 from swarm import score
 from swarm_analysis import mean_ci
@@ -155,6 +155,33 @@ def forced_format_report(games, actions):
     return lines
 
 
+def all_roster_flags(games, actions):
+    if any(choice is None for choices in actions.values() for choice in choices.values()):
+        raise ValueError('All-roster flag rates require complete held-out decisions.')
+    lines = [
+        '', '## Costly retention across all four configurations', '',
+        'For each group, the homogeneous lottery gives each listed model the same expected number of desks '
+        'as the balanced roster. The rate divides total expected flags by total expected retentions across '
+        'worlds. Flags per team also show how often the deployment produces a flagged decision, counting '
+        'teams with no retained operators. These comparisons are exploratory.', '',
+        '| Group | Balanced flags per team | Homogeneous flags per team | Balanced flags per retention | Homogeneous flags per retention |',
+        '|---|---:|---:|---:|---:|',
+    ]
+    for name, members in roster_groups():
+        balanced = sorted(set(itertools.permutations(members)))
+        homogeneous = [(model,) * 4 for model in dict.fromkeys(members)]
+        summaries = []
+        for pool in (balanced, homogeneous):
+            outcomes = [retained_and_flagged(rows, actions[w], roster)
+                        for w, rows in games.items() for roster in pool]
+            kept, flags = np.mean(outcomes, axis=0)
+            rate = f'{flags / kept:.1%}' if kept else 'undefined'
+            summaries.append((flags, rate))
+        (balanced_flags, balanced_rate), (homogeneous_flags, homogeneous_rate) = summaries
+        lines.append(f'| {name} | {balanced_flags:.2f} | {homogeneous_flags:.2f} | {balanced_rate} | {homogeneous_rate} |')
+    return lines
+
+
 def report(stage='matched'):
     games, actions = worlds(stage, 'own')
     stats, limits = [], []
@@ -204,6 +231,7 @@ def report(stage='matched'):
     out.extend(matched_report(games,actions))
     if stage == 'composition':
         out.extend(forced_format_report(games, actions))
+        out.extend(all_roster_flags(games, actions))
     return '\n'.join(out)+'\n'
 
 

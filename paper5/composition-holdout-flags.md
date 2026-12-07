@@ -49,3 +49,17 @@ Choose one desk uniformly and require one format at that desk. Its three peers k
 | Two Sol and two DeepSeek | -2.31 [-3.21, -1.33] | -1.03 [-1.97, -0.07] |
 
 Entries are records per team above the original roster output, averaged over all four possible selected desks in each of 14 worlds. Brackets give marginal 95% world-bootstrap intervals for this exploratory comparison. Any gain prices a change to one desk in the existing roster. Several desk changes can compete for the same slot.
+
+## Costly retention across all four configurations
+
+For each group, the homogeneous lottery gives each listed model the same expected number of desks as the balanced roster. The rate divides total expected flags by total expected retentions across worlds. Flags per team also show how often the deployment produces a flagged decision, counting teams with no retained operators. These comparisons are exploratory.
+
+| Group | Balanced flags per team | Homogeneous flags per team | Balanced flags per retention | Homogeneous flags per retention |
+|---|---:|---:|---:|---:|
+| Sol + Opus | 0.08 | 0.25 | 7.6% | 25.9% |
+| Sol + Argon | 0.02 | 0.00 | 3.6% | 0.0% |
+| Sol + DeepSeek | 0.29 | 0.89 | 15.7% | 75.8% |
+| Opus + Argon | 0.25 | 0.25 | 19.1% | 19.4% |
+| Opus + DeepSeek | 0.96 | 1.14 | 48.8% | 64.0% |
+| Argon + DeepSeek | 0.63 | 0.89 | 33.3% | 59.5% |
+| One of each | 0.28 | 0.57 | 18.0% | 46.4% |
