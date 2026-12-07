@@ -3,7 +3,6 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
-from matplotlib.ticker import MaxNLocator
 from forecast import archived_choices, response_patterns
 from study import MODELS, ROOT
 
@@ -32,7 +31,7 @@ def build():
                                 edgecolor='#5a5a5a' if hatch else 'white', linewidth=.7)
                     left += count
             ax.set_xlim(0, len(worlds))
-            ax.xaxis.set_major_locator(MaxNLocator(nbins=5, integer=True))
+            ax.set_xticks(range(0, len(worlds) + 1, max(1, len(worlds) // 4)))
             ax.spines[['top', 'right', 'left']].set_visible(False)
             ax.tick_params(axis='y', length=0)
     axes[0,0].set(yticks=range(4), yticklabels=names, ylim=(3.55, -.55), title='Payoff table')
