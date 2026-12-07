@@ -98,6 +98,32 @@ class Accounting(unittest.TestCase):
                 task=dict(task,uid='new')
                 collect.run(task,prices,768,.2)
             self.assertEqual(net.call_count,1)
+    def test_concurrent_archives_publish_only_one_complete_version(self):
+        import archive as publication
+        import concurrent.futures
+        import gzip
+        task=manifest('discovery',1)[0]
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            with patch.object(collect,'DB',root/'calls.sqlite'), patch.object(collect,'E',root), patch.object(publication,'E',root):
+                collect.setup()
+                (root/'discovery.json').write_text(json.dumps({'tasks':[task]}))
+                with collect.connect() as db:
+                    db.execute('insert into calls values(?,?,?,?,?,?,?,?,?)',
+                               (task['uid'],'discovery',task['model'],'{}',100,40,'valid','{}',0))
+                with concurrent.futures.ThreadPoolExecutor(2) as pool:
+                    results=list(pool.map(publication.archive,['discovery','discovery']))
+                self.assertEqual(results[0],results[1])
+                dest=root/'discovery.jsonl.gz'
+                with gzip.open(dest,'rt') as handle:
+                    self.assertEqual(json.loads(handle.readline())['accounted_microusd'],40)
+                before=dest.read_bytes()
+                with collect.connect() as db:
+                    db.execute('update calls set accounted=41')
+                with self.assertRaises(ValueError): publication.archive('discovery')
+                self.assertEqual(dest.read_bytes(),before)
+                self.assertFalse(list(root.glob('.pending-archive-*')))
+
     def test_archives_cannot_restart_a_clean_budget(self):
         with TemporaryDirectory() as tmp, patch.object(collect,'DB',Path(tmp)/'calls.sqlite'),patch.object(collect,'E',Path(tmp)):
             (Path(tmp)/'earlier.jsonl.gz').touch()

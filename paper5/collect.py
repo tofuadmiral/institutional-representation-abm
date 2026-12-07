@@ -110,7 +110,7 @@ def execute(stage,tasks,workers,maxout,stagecap):
     limits={m:threading.BoundedSemaphore(2 if m.startswith('deepseek/') else 5) for m in {t['model'] for t in tasks}}
     def dispatch(t):
         with limits[t['model']]:
-            if stage in {'display','mixed-roster','mixed-revision','matched','reasoning','composition'} or stage.startswith('forecast-'):
+            if stage in {'display','mixed-roster','mixed-revision','matched','reasoning','composition','private-modes'} or stage.startswith('forecast-'):
                 with connect() as db:
                     recent=db.execute("SELECT state FROM calls WHERE stage=? AND model=? AND state!='reserved' AND created>? ORDER BY created DESC LIMIT 3",
                                       (stage,t['model'],time.time()-300)).fetchall()

@@ -1,8 +1,9 @@
 """Export replayable benchmark evidence, excluding credentials and private receipt IDs."""
-import argparse
 import gzip
-import io
 import json
+import os
+import tempfile
+from pathlib import Path
 from collect import E, connect
 
 def archive(stage):
@@ -21,8 +22,19 @@ def archive(stage):
                         http=rec.get('http'),bound_microusd=bound,accounted_microusd=paid))
     dst=E/(stage+'.jsonl.gz')
     data=gzip.compress(('\n'.join(json.dumps(x,sort_keys=True) for x in out)+'\n').encode(),mtime=0)
-    if dst.exists() and dst.read_bytes()!=data: raise ValueError('refusing to replace different archive')
-    dst.write_bytes(data)
+    with tempfile.NamedTemporaryFile(dir=E, prefix='.pending-archive-', delete=False) as temp:
+        temporary=Path(temp.name)
+        try:
+            temp.write(data)
+            temp.flush()
+            os.fsync(temp.fileno())
+            try:
+                os.link(temporary,dst)
+            except FileExistsError:
+                if dst.read_bytes()!=data:
+                    raise ValueError('refusing to replace different archive')
+        finally:
+            temporary.unlink(missing_ok=True)
     return out
 if __name__=='__main__':
     import sys

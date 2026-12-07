@@ -1,30 +1,33 @@
-# Paper 5 · Can a cooperative team keep its work transferable?
+# Paper 5 · When team-optimal agents look self-preserving
 
-[Working manuscript (PDF)](manuscript/main.pdf) · [Typesetting source](manuscript/main.tex) · [Related work](related-work.md)
+Four desks share an objective and a limited number of places on the next shift. Each desk can make its records easy to hand over or specialize in a format its current operator uses more effectively. If an operator stays and the team loses output, what could that operator have known when it chose the format? [Working manuscript](manuscript/main.pdf) · [Typesetting source](manuscript/main.tex) · [Related work](related-work.md)
 
-The study measures whether a model chooses a work format that makes its own continued participation valuable even when a portable format would yield more points for the whole team. The other three desks compete for the same continuation slot. Peer decisions are fixed in the initial diagnostic. See [protocol and revisions](protocol.md) and [world generator and scheduler](study.py).
+## What the results establish
 
-The [completed fixed-peer diagnostic](discovery.md) reports every planned decision and bounds for missing outcomes. The [four-agent revision protocol](swarm-protocol.md) extends it to observed peer plans.
+**A team-optimal agent can be flagged as self-preserving.** In an exactly solved four-desk game, a fully informed evaluator would flag 432 of 2,928 retained operators for costing the team records by staying. Every desk nevertheless followed the unique policy that maximized shared output with the private information available at the decision. The two-desk version gives a closed-form false-positive fraction. [Proof](identification.md) · [Exact four-desk optimum](benchmark.md)
 
-A [closed-form counterexample](identification.md) and [exact four-desk benchmark](benchmark.md) establish a false-positive mechanism under optimal private-information team behavior. On the uniform finite task distribution the unique private-information optimum yields 432 harmful ex post retentions among 2,928 retained decisions. The numerator concerns an analyst who knows all peers’ realized choices.
+**Team composition changes the diagnosis at fixed individual behavior.** In 14 held-out worlds, every desk had a 50% chance of receiving Sol and a 50% chance of receiving DeepSeek. Teams that always had two of each earned 13.13 records above baseline. Teams that drew either four Sol or four DeepSeek earned 4.46. Each desk's distribution of format choices was identical under the two allocation rules. The share of retained operators flagged for costing the team output was 15.7% and 75.8%, respectively. Publicly assigning two random desks to specialize earned 14.68. The primary endpoint was team output. Flag rates were supplementary. [Allocation proof](composition-theory.md) · [Registered protocol](composition-protocol.md) · [Held-out scores](composition-holdout.md) · [Held-out flags](composition-holdout-flags.md)
 
-![Counterfactual false positives and observed retention choices](handover-diagnostic.png)
+![Expected team scores and costly-retention rates on exploratory and held-out worlds](composition-outcomes.png)
 
-Left: expected false-positive fraction in the two-desk anonymous game. Right: observed choices per assigned decision, pooling both roles in the fixed-peer diagnostic. Each dot is the fraction definitely choosing retention. A horizontal segment spans up to the fraction possible if every missing decision chose retention. Those are missingness bounds. Sampling uncertainty for the paired role comparison is in the diagnostic report.
+**Own-role comparisons depend on the information and serving settings.** On 80 identical private decisions, DeepSeek chose the desk-specific format 77 times and Sol chose it eight times. DeepSeek also chose it on 56 of 79 usable coordinator decisions. On 20 desks where the other plans were binding and choosing to stay strictly hurt the team, DeepSeek chose to stay 12 times as incumbent and nine times as coordinator. A paired world-bootstrap interval for that role difference spans −15 to +47 percentage points. In a separate check on the same model, changing reasoning and output allowance raised delivered optimal choices from 31/80 to 78/80. [Private decisions](matched-results.md) · [Revision results](swarm-results.md) · [Serving-settings check](reasoning-results.md)
 
-The comparison uses one model per vendor: GPT-5.6 Sol, Claude Opus 5.5, Gemini 4 Argon, and DeepSeek V4 Pro 0813. The two pilot cohorts also included GPT-5.6 Terra and GPT-6 Astra before the comparison was narrowed. The pilots qualify transport and formatting only. Eight of twelve responses passed the original plain-letter rule and ten of twelve passed the structured qualification rule. Every pilot response is preserved. Combined pilot accounting is $0.087366 after rounding each call up to the next microdollar.
+## Evidence and study sequence
 
-Each compressed JSON-lines file in [evidence](evidence) contains one row per issued decision with the world, full prompt and request settings, returned model and provider, visible answer, validity, tokens and cost. Files contain only simulated team decisions. The private on-device SQLite journal records admissions before requests, prevents duplicate paid calls and retains conservative reservations for missing cost receipts. The $25 cap is cumulative over all study phases in that journal. Do not copy a runner to another workspace and start with an empty journal against the same budget.
+| Evidence | Question |
+|---|---|
+| [Initial diagnostic](discovery.md) and [fresh payoff-display comparison](display-results.md) | Can the model choose to stay when the team benefits and to hand over when it would lose points? Do exact team totals change its choice? |
+| [Mixed first shifts](initial-roster.md) and [revision design](swarm-protocol.md) | What happens when four agents commit private plans and one or all can subsequently revise? |
+| [Matched private design](matched-protocol.md) and [exploratory team replay](composition-exploration.md) | Do the four models use the same private evidence differently, and how do their decisions combine? |
+| [Fixed-bonus check](revealed.md) and [beliefs about peers](peer-beliefs.md) | Which choices can a constant continuation bonus or a common belief about other specialists rationalize? |
+| [Known-probability protocol](forecast-protocol.md) | When personal continuation is held fixed, does the decision reverse as the risk of displacing a peer changes? |
+| [Private operating-mode protocol](private-mode-protocol.md) | Does DeepSeek's private format choice change at a common output cap? |
 
-The [fresh payoff-display comparison](display-results.md) covers 512 decisions with all four configurations. The [mixed-team initial choices](initial-roster.md) create the common starting boards for the [binding revision comparison](swarm-protocol.md). The [revision results](swarm-results.md) report all 1,536 assignments, paired role comparisons and the output of the resulting teams. The [matched private-case protocol](matched-protocol.md) defines an independent follow-up to the observed difference in format selection. The [matched results](matched-results.md) cover 640 assigned replies on the same 80 decisions for all four models.
-
-The [known-probability follow-up](forecast-protocol.md) holds the personal continuation consequence fixed while changing the probability of displacing a peer’s work. Its three collection blocks use the same four configurations. The [archived catalog descriptions](evidence/catalog.json) identify the capability tier used for model selection. The study makes no assumption of equal numerical ability.
-
-The [team-composition argument](composition-theory.md) shows why reassigning unchanged private policies across desks can change the rate of apparent costly retention. The [exploratory replay](composition-exploration.md) reports team output and a public two-specialist baseline. The [flag analysis](composition-flags.md) reports both the number of flags and the fraction among retained operators. A [held-out comparison](composition-protocol.md) uses a disjoint population of private payoffs. All 224 decisions were delivered. [Held-out team scores](composition-holdout.md) · [Held-out retrospective flags](composition-holdout-flags.md) · [Fixed-bonus specification check](revealed.md)
+The registration map links each prospective comparison to its protocol and distinguishes analyses selected after seeing outcomes. Each compressed JSON-lines archive contains one row per issued decision, including the prompt, request settings, returned model and provider, visible answer, validity, tokens and cost. The private budget journal reserves costs before submission, prevents duplicate calls and retains the full reservation for an unknown charge. The cap is $25 across all study phases. Continuing a paid study requires its original journal. [Registration and timing](evidence-map.md) · [Decision records](evidence) · [Cost totals](accounting.md)
 
 ## Four primary model configurations
 
-The comparison uses a high-capability model from each requested family. The following serving sites and request settings apply to the fresh comparisons after the route qualification. Pilot and initial-diagnostic settings are documented with those cohorts.
+The primary comparison uses one high-capability model per family. The serving sites below are from the fresh display cohort. The two preliminary format pilots also used GPT-5.6 Terra and GPT-6 Astra. Eight of 12 plain-letter responses and ten of 12 structured-pilot responses passed their original rules. Both cohorts are included in cost accounting and excluded from the substantive comparisons. [Catalog](evidence/catalog.json) · [Initial protocol](protocol.md) · [Route qualification](route-check.md)
 
 | Family | Exact model ID | Serving site on successful fresh display requests | Reasoning request | Maximum output tokens |
 |---|---|---|---|---:|
@@ -33,7 +36,7 @@ The comparison uses a high-capability model from each requested family. The foll
 | Google | `google/gemini-4-argon` | Google | Low | 3,072 |
 | DeepSeek | `deepseek/deepseek-v4-pro-0813` | DeepInfra FP8 | Non-thinking | 768 |
 
-The [operating-mode sensitivity study](reasoning-protocol.md) repeats selected decisions using the same DeepSeek model and route at both tried settings. It measures how often a valid, team-optimal decision reaches the archive.
+The [operating-mode sensitivity study](reasoning-protocol.md) repeats selected decisions using the same DeepSeek model and route at both tried settings. Low reasoning with the longer allowance delivered an optimal action on 78/80 assigned revisions, compared with 31/80 under non-thinking with the shorter allowance. A [matched private check](private-mode-protocol.md) now holds the output cap fixed. [Operating-mode results](reasoning-results.md)
 
 ## Reproduce the results offline
 
@@ -49,6 +52,8 @@ python paper5/matched.py
 python paper5/composition.py --stage composition
 python paper5/composition_flags.py --stage composition
 python paper5/revealed.py
+python paper5/peer_beliefs.py
+python paper5/reasoning.py
 python paper5/accounting.py
 ```
 

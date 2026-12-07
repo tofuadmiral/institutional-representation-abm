@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 from archive import archive
-from collect import E,connect
+from collect import E,connect,setup
 from followup import selected_effort, configure, display, execute
 from swarm import initials,revisions
 from study import ROOT
@@ -17,17 +17,36 @@ from swarm_analysis import report as swarm_report
 def progress(stage):
     with connect() as db:
         return db.execute("SELECT count(*),coalesce(sum(state='reserved'),0),coalesce(sum(accounted),0) FROM calls WHERE stage=?",(stage,)).fetchone()
+class IncompleteCohort(RuntimeError):
+    pass
+
 def do(stage,tasks,cap,effort,workers=12):
+    setup()
     jobs=configure(tasks,effort) if effort is not None else tasks
     for attempt in range(4):
+        before=progress(stage)[0]
         execute(stage,jobs,workers,3072,cap)
         n,pending,cost=progress(stage)
         if n==len(jobs) and pending==0:
             archive(stage); print(stage,'complete',n,'accounted USD',cost/1e6,flush=True);return
         print(stage,'partial',n,'of',len(jobs),'pending',pending,'accounted USD',cost/1e6,flush=True)
-        if pending or cost/1e6>cap-.24:break
-        if attempt<3: time.sleep(306)
-    raise RuntimeError(f'{stage} incomplete; review reservations, budget and endpoint availability')
+        if n==len(jobs) or attempt==3:
+            break
+        # A request skipped under a temporary in-flight reservation can fit once
+        # its peers settle. Retry the unissued IDs against the actual ledger.
+        with connect() as db:
+            last_error=db.execute("SELECT max(created) FROM calls WHERE stage=? AND state='http_error'",(stage,)).fetchone()[0]
+            inflight=db.execute("SELECT count(*) FROM calls WHERE state='reserved'").fetchone()[0]
+        cooldown=max(0,(last_error or 0)+301-time.time())
+        if cooldown:
+            until=time.monotonic()+cooldown
+            while time.monotonic()<until:
+                time.sleep(min(45,max(0,until-time.monotonic())))
+        elif n==before:
+            if not inflight:
+                break
+            time.sleep(10)
+    raise IncompleteCohort(f'{stage} incomplete; {n}/{len(jobs)} admitted, {pending} outstanding and USD {cost/1e6:.6f} accounted')
 def main():
     with (E/'overnight.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)

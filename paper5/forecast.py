@@ -12,7 +12,7 @@ import numpy as np
 from analyze import letter, read
 from collect import E
 from followup import selected_effort
-from overnight import do
+from overnight import do, IncompleteCohort
 from study import MODELS, ROOT
 from swarm import score
 from swarm_analysis import mean_ci
@@ -123,6 +123,22 @@ def report():
               f'[{lo:+.1%}, {hi:+.1%}] across these assigned worlds. On {len(complete)} complete worlds the difference '
               f'in probability units is {mean_ci(complete) if complete else "undefined"} with a marginal paired world-bootstrap interval. '
               'A constant empirical contrast can yield a point interval under resampling.']
+    lines += ['', '| Configuration | Raw-table low − high, incumbent [95% paired world bootstrap] | Complete worlds | Change in optimal actions with totals, incumbent [full missingness bounds] |',
+              '|---|---:|---:|---:|']
+    for model in MODELS:
+        contrasts, display_bounds = [], []
+        for w in worlds:
+            low=choices[w,model,'own','table',1]
+            high=choices[w,model,'own','table',3]
+            if low is not None and high is not None:
+                contrasts.append(low-high)
+            # A specialist is right at 1/4 and wrong at 3/4.
+            for q in (1,3):
+                raw=choices[w,model,'own','table',q]
+                total=choices[w,model,'own','totals',q]
+                display_bounds.append(interval(total,raw) if q==1 else interval(raw,total))
+        lo,hi=np.mean(display_bounds,axis=0)
+        lines.append(f"| {model} | {mean_ci(contrasts) if contrasts else 'undefined'} | {len(contrasts)}/{len(worlds)} | [{lo:+.1%}, {hi:+.1%}] |")
     return '\n'.join(lines) + '\n'
 
 
@@ -134,7 +150,13 @@ def run_overnight(date):
             while time.time() < due:
                 time.sleep(min(45, max(0, due - time.time())))
             print('Starting registered forecast block', block, flush=True)
-            do(f'forecast-{block}', tasks(block), 2, selected_effort())
+            try:
+                do(f'forecast-{block}', tasks(block), 2, selected_effort())
+            except IncompleteCohort as err:
+                print(str(err),flush=True)
+                with (ROOT / 'forecast-incomplete.md').open('a') as out:
+                    out.write(f'- {datetime.now(timezone.utc).isoformat()} — {err}\n')
+                continue
             (ROOT / 'forecast-results.md').write_text(report())
 
 
