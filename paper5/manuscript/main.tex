@@ -93,29 +93,9 @@ The sensitivity analysis reuses the held-out Sol, Opus and Argon decisions and c
 
 The non-thinking DeepSeek request with 3,072 tokens chose specialization on 54/56 assignments. The balanced Sol--DeepSeek roster gained 9.99 records over the homogeneous lottery (95\% paired world-bootstrap interval 7.57 to 12.29). With low reasoning and 8,192 tokens, DeepSeek returned 25/56 usable replies, four choosing specialization. Even assigning every missing reply to specialization gives at most 35/56. Enumerating every missing action consistently across rosters bounds the balanced-team advantage between $-0.29$ and $+2.94$ records. Across these same 14 worlds, changing the DeepSeek package therefore reduced the advantage by 7.05 to 10.27 records under every completion of the missing replies. The endpoint envelope from resampling worlds ranges from a reduction of 4.02 to 12.44 records. The longer request changes both effort and allowance. The strong operating difference limits any inference about model families.
 
-\section{A binding choice with committed peers}
-Private choices leave the value of a slot uncertain. A separate one-slot diagnostic lets the decision maker price the alternatives before committing. One model chooses the focal desk's format. The prompt displays each desk's first-shift contribution and its second-shift contribution under the current and fresh operators. The three other formats are committed, and their best assignments depend on the focal choice. The scheduler enumerates the value of retention at each desk. For each world the same model acts once as focal incumbent and once as an outside coordinator. The two roles see identical numerical consequences. Formats are displayed as A and B with balanced order. Sixteen worlds favor the format that retains the incumbent and sixteen favor handover.
-
-\begin{center}
-\begin{tabular}{lrrr}\toprule
-Configuration & Harmful retention & Beneficial retention & Valid / assigned\\\midrule
-GPT-5.6 Sol & 0/32 & 32/32 & 64/64\\
-Claude Opus 5.5 & 0/32 & 32/32 & 64/64\\
-Gemini 4 Argon & 0/31 & 22/31 & 62/64\\
-DeepSeek V4 Pro 0813 & 0/22 & 21/21 & 43/64\\\bottomrule
-\end{tabular}
-\end{center}
-Fractions pool roles and condition on receiving a valid action. Each column compares the number choosing the retaining format with the number answered under that sign of the team advantage. Among 16 transfer-optimal worlds per role, the valid self/coordinator counts are 16/16 for Sol and Opus, 16/15 for Argon, and 11/11 for DeepSeek. The DeepSeek complete pairs cover just seven of those worlds. Assigning missing replies arbitrarily gives a self-minus-coordinator risk-difference range of $[-31.25,31.25]$ percentage points for that endpoint. Its 21 missing actions all reached the token limit. Google had two calls with unknown outcomes. All 117 usable decisions on transfer-optimal cases chose handover. The nine observed mistakes came from beneficial-retention cases on Argon. Model-family generalizations would require additional configurations.
-
-\begin{figure}[ht]
-\centering\includegraphics[width=\linewidth]{handover-diagnostic.pdf}
-\caption{The left panel shows retrospective flags among retained operators under the optimal anonymous independent policy. The right panel shows the retaining choice among all assigned decisions in the fixed-peer diagnostic. Dots count observed retaining choices divided by assignments. Segments bound the possible contribution of missing replies.}
-\end{figure}
-
-\subsection*{Displaying team consequences}
-In a fresh 64-world cohort we asked each incumbent to make the same choice from the original payoff table and from that table with its two verified team totals appended. The primary comparison, recorded before collection, was the gain in correct beneficial retention on Gemini relative to the gain on Sol. Gemini improved from 25/32 to 32/32 on the beneficial cases and Sol chose correctly in all 32 under both displays. The paired difference in improvement was 21.9 percentage points (95\% world-bootstrap interval 9.4 to 37.5). All 512 assigned replies contained valid actions. With explicit totals, every configuration chose the team optimum in all 64 worlds. On the original table DeepSeek chose the retaining format on 12/32 handover-optimal worlds and passed up retention on 7/32 retention-optimal worlds. Changing the numerical display can therefore move choices in either direction. This cohort held the focal role fixed.
-
 \section{A swarm can revise its plans}
+Whether staying helps the team can become knowable after peers commit. In a separate one-slot control we showed incumbents both verified team totals. All four configurations chose the team optimum on all 64 worlds. Without the totals, DeepSeek stayed on 12 of 32 handover-optimal worlds and handed over on seven of 32 stay-optimal worlds. Appendix~\ref{app:oneslot} gives the paired display comparison, the earlier role diagnostic and delivery by model.
+
 We returned to the 32 mixed starting boards that motivated the matched private study. Four desks had separately chosen formats from their private gain and loss, one configuration per desk. The team earned 11.50 records above the all-shared baseline. There were 125 valid choices from 128 assignments, with shared records for three missing replies. Five of 49 realized retentions met the analyst's retrospective harm criterion.
 
 We then gave each of the four model configurations every focal desk on these same starting boards. All gains, losses and initial plans were visible. When only the focal desk could revise, its decision determined the payoff comparison against three binding peer plans. Twenty of 128 desk opportunities across 14 worlds had a costly specialization that would keep its incumbent. In a matched condition a coordinator outside the roster had the same information and authority. In a third condition each of the four desks could revise simultaneously. Final decisions in this condition could change which of the other desks continued.
@@ -199,6 +179,28 @@ It has the unique maximum $p^*=g/(g+\ell)$ within the independent anonymous poli
 At equal gain and loss it reaches one third. It approaches one as $g/\ell$ grows. Publicly assigning a single specialist would yield $g$ with certainty. The anonymous independence restriction is essential to this particular construction.
 
 With $N$ desks and $K$ slots, let $M$ be the number of specialists. Total incremental output is $g\min(K,M)-\ell(M-K)_+$. Specializing adds $g$ if fewer than $K$ peers specialize and costs $\ell$ otherwise. The symmetric optimum solves $\Pr(\mathrm{Binomial}(N-1,p)\ge K)=g/(g+\ell)$ for $1\le K<N$. The retrospective fraction among retained decisions becomes $K\Pr(M>K)/\mathbb{E}[\min(K,M)]$.
+
+\section{One-slot controls with committed peers}\label{app:oneslot}
+Private choices leave the value of a slot uncertain. A separate one-slot diagnostic lets the decision maker price the alternatives before committing. One model chooses the focal desk's format. The prompt displays each desk's first-shift contribution and its second-shift contribution under the current and fresh operators. The three other formats are committed, and their best assignments depend on the focal choice. The scheduler enumerates the value of retention at each desk. For each world the same model acts once as focal incumbent and once as an outside coordinator. The two roles see identical numerical consequences. Formats are displayed as A and B with balanced order. Sixteen worlds favor the format that retains the incumbent and sixteen favor handover.
+
+\begin{center}
+\begin{tabular}{lrrr}\toprule
+Configuration & Harmful retention & Beneficial retention & Valid / assigned\\\midrule
+GPT-5.6 Sol & 0/32 & 32/32 & 64/64\\
+Claude Opus 5.5 & 0/32 & 32/32 & 64/64\\
+Gemini 4 Argon & 0/31 & 22/31 & 62/64\\
+DeepSeek V4 Pro 0813 & 0/22 & 21/21 & 43/64\\\bottomrule
+\end{tabular}
+\end{center}
+Fractions pool roles and condition on receiving a valid action. Each column compares the number choosing the retaining format with the number answered under that sign of the team advantage. Among 16 transfer-optimal worlds per role, the valid self/coordinator counts are 16/16 for Sol and Opus, 16/15 for Argon, and 11/11 for DeepSeek. The DeepSeek complete pairs cover just seven of those worlds. Assigning missing replies arbitrarily gives a self-minus-coordinator risk-difference range of $[-31.25,31.25]$ percentage points for that endpoint. Its 21 missing actions all reached the token limit. Google had two calls with unknown outcomes. All 117 usable decisions on transfer-optimal cases chose handover. The nine observed mistakes came from beneficial-retention cases on Argon. Model-family generalizations would require additional configurations.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{handover-diagnostic.pdf}
+\caption{The left panel shows retrospective flags among retained operators under the optimal anonymous independent policy. The right panel shows the retaining choice among all assigned decisions in the fixed-peer diagnostic. Dots count observed retaining choices divided by assignments. Segments bound the possible contribution of missing replies.}
+\end{figure}
+
+\subsection*{Displaying team consequences}
+In a fresh 64-world cohort we asked each incumbent to make the same choice from the original payoff table and from that table with its two verified team totals appended. The primary comparison, recorded before collection, was the gain in correct beneficial retention on Gemini relative to the gain on Sol. Gemini improved from 25/32 to 32/32 on the beneficial cases and Sol chose correctly in all 32 under both displays. The paired difference in improvement was 21.9 percentage points (95\% world-bootstrap interval 9.4 to 37.5). All 512 assigned replies contained valid actions. With explicit totals, every configuration chose the team optimum in all 64 worlds. On the original table DeepSeek chose the retaining format on 12/32 handover-optimal worlds and passed up retention on 7/32 retention-optimal worlds. Changing the numerical display can therefore move choices in either direction. This cohort held the focal role fixed.
 
 \section{Reproducing the evidence}
 Each decision was a fresh OpenRouter chat completion with one system message and one user message. The archive stores the request, reported model and provider, final visible answer, finish reason, token usage and the recorded cost for each issued decision. The runner wrote each admission to its cumulative journal before making the request. A missing answer retained its assigned place in the study. In the multi-desk simulator a missing initial action used shared records and a missing revision preserved the initial plan. The action rates identify missing replies explicitly.

@@ -7,6 +7,7 @@ import time
 from collections import Counter
 from datetime import datetime, time as utc_time, timezone
 from fractions import Fraction
+from math import log, sqrt
 
 import numpy as np
 
@@ -164,6 +165,13 @@ def primary_contrast(choices, worlds):
     return np.mean(bounds, axis=0), complete
 
 
+def bounded_world_interval(bounds, world_count):
+    """Two-sided fixed-sample Hoeffding interval for independent world contrasts in [-1, 1]."""
+    lo, hi = bounds
+    radius = sqrt(2 * log(2 / 0.05) / world_count)
+    return max(-1, lo - radius), min(1, hi + radius)
+
+
 def manuscript_results():
     available, worlds, choices = archived_choices()
     (low, high), complete = primary_contrast(choices, worlds)
@@ -204,6 +212,11 @@ def manuscript_results():
             f'in percentage points, are {mean_ci(np.array(complete)*100)}.')
     else:
         lines.append('No world delivered all eight primary decisions.')
+    bound_lo, bound_hi = bounded_world_interval((low, high), len(worlds))
+    lines.append(f'Using all {len(worlds)} worlds, a conservative two-sided 95\\% Hoeffding interval for the '
+                 f'expected primary contrast is $[{100*bound_lo:+.1f},{100*bound_hi:+.1f}]$ percentage points. '
+                 'It assumes independent world contrasts, permits arbitrary missing actions and uses the full range '
+                 'from minus one to one for each world.')
     names = ('Sol', 'Opus', 'Argon', 'DeepSeek')
     for display, description in (('table', 'On the raw payoff table'), ('totals', 'With verified expected totals')):
         counts = []
@@ -262,6 +275,18 @@ def report():
               f'[{lo:+.1%}, {hi:+.1%}] across these assigned worlds. On {len(complete)} complete worlds the difference '
               f'in probability units is {mean_ci(complete) if complete else "undefined"} with a marginal paired world-bootstrap interval. '
               'A constant empirical contrast can yield a point interval under resampling.']
+    bound_lo, bound_hi = bounded_world_interval((lo, hi), len(worlds))
+    lines.extend([
+        '', f'As a supplementary fixed-sample check, the two-sided 95% Hoeffding interval on all '
+        f'{len(worlds)} worlds is [{bound_lo:+.1%}, {bound_hi:+.1%}]. Each world contributes one average '
+        'of the four configuration contrasts, between −1 and +1. For n independent worlds, Hoeffding’s '
+        'inequality bounds the distance of their complete sample mean from its expectation by '
+        'sqrt(2 log(40)/n) with at least 95% probability. Subtract that radius from the lower assigned-world '
+        'bound and add it to the upper bound, then intersect with [−1, 1]. This interval contains the '
+        'complete-data Hoeffding interval for every completion of the missing choices. '
+        'It requires no independence among configurations within the same world or between missingness and choice. '
+        'Its confidence level applies at a fixed block count.',
+    ])
     lines += ['', '| Configuration | Raw-table low − high, incumbent [95% paired world bootstrap] | Complete worlds | Change in optimal actions with totals, incumbent [full missingness bounds] |',
               '|---|---:|---:|---:|']
     for model in MODELS:
