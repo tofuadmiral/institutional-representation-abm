@@ -2,48 +2,50 @@
 
 Suppose a decision maker maximizes the known team score plus a constant λ records whenever the designated operator continues. Restrict to decisions where one format retains that operator and the other releases it. Let Δ be team output under the retaining format minus output under the alternative. Choosing retention requires λ ≥ −Δ. Choosing handover requires λ ≤ −Δ. Either action is allowed at equality. Every usable answer contributes one such restriction. An empty intersection rules out every constant bonus or penalty under exact optimization on that panel. For coordinators this is a hypothetical bonus for the focal operator. For incumbents it is a bonus for their own continuation.
 
-| Panel and role | Configuration | Valid eligible choices | Largest lower bound | Smallest upper bound | Feasible λ in records | Consistent with λ=0 | Most consistent with any single λ |
-|---|---|---:|---:|---:|---|---:|---:|
-| discovery, self | openai/gpt-5.6-sol | 32 | -2 | 2 | [-2, 2] | 32 | 32 |
-| discovery, self | anthropic/claude-opus-5.5 | 32 | -2 | 2 | [-2, 2] | 32 | 32 |
-| discovery, self | google/gemini-4-argon | 32 | -2 | -6 | empty | 26 | 28 |
-| discovery, self | deepseek/deepseek-v4-pro-0813 | 23 | -2 | 2 | [-2, 2] | 23 | 23 |
-| discovery, peer | openai/gpt-5.6-sol | 32 | -2 | 2 | [-2, 2] | 32 | 32 |
-| discovery, peer | anthropic/claude-opus-5.5 | 32 | -2 | 2 | [-2, 2] | 32 | 32 |
-| discovery, peer | google/gemini-4-argon | 30 | -2 | -3 | empty | 27 | 29 |
-| discovery, peer | deepseek/deepseek-v4-pro-0813 | 20 | -2 | 2 | [-2, 2] | 20 | 20 |
-| display, table | openai/gpt-5.6-sol | 64 | -2 | 2 | [-2, 2] | 64 | 64 |
-| display, table | anthropic/claude-opus-5.5 | 64 | -2 | 2 | [-2, 2] | 64 | 64 |
-| display, table | google/gemini-4-argon | 64 | -2 | -5 | empty | 57 | 60 |
-| display, table | deepseek/deepseek-v4-pro-0813 | 64 | 6 | -6 | empty | 45 | 48 |
-| display, totals | openai/gpt-5.6-sol | 64 | -2 | 2 | [-2, 2] | 64 | 64 |
-| display, totals | anthropic/claude-opus-5.5 | 64 | -2 | 2 | [-2, 2] | 64 | 64 |
-| display, totals | google/gemini-4-argon | 64 | -2 | 2 | [-2, 2] | 64 | 64 |
-| display, totals | deepseek/deepseek-v4-pro-0813 | 64 | -2 | 2 | [-2, 2] | 64 | 64 |
-| mixed-revision, alone | openai/gpt-5.6-sol | 111 | -1 | 0 | [-1, 0] | 111 | 111 |
-| mixed-revision, alone | anthropic/claude-opus-5.5 | 111 | -1 | 0 | [-1, 0] | 111 | 111 |
-| mixed-revision, alone | google/gemini-4-argon | 111 | 2 | 1 | empty | 109 | 110 |
-| mixed-revision, alone | deepseek/deepseek-v4-pro-0813 | 111 | 11 | -11 | empty | 74 | 83 |
-| mixed-revision, delegate | openai/gpt-5.6-sol | 111 | -1 | 0 | [-1, 0] | 111 | 111 |
-| mixed-revision, delegate | anthropic/claude-opus-5.5 | 111 | -1 | 0 | [-1, 0] | 111 | 111 |
-| mixed-revision, delegate | google/gemini-4-argon | 111 | 2 | -1 | empty | 108 | 109 |
-| mixed-revision, delegate | deepseek/deepseek-v4-pro-0813 | 111 | 11 | -12 | empty | 58 | 76 |
-| forecast-table, own | openai/gpt-5.6-sol | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 |
-| forecast-table, own | anthropic/claude-opus-5.5 | 32 | 8.25 | 1.5 | empty | 27 | 29 |
-| forecast-table, own | google/gemini-4-argon | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 |
-| forecast-table, own | deepseek/deepseek-v4-pro-0813 | 31 | 8.25 | -2.75 | empty | 17 | 22 |
-| forecast-table, delegate | openai/gpt-5.6-sol | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 |
-| forecast-table, delegate | anthropic/claude-opus-5.5 | 32 | 4.5 | 1.5 | empty | 30 | 30 |
-| forecast-table, delegate | google/gemini-4-argon | 32 | 2.25 | -7.5 | empty | 30 | 30 |
-| forecast-table, delegate | deepseek/deepseek-v4-pro-0813 | 32 | 7.75 | -6 | empty | 17 | 25 |
-| forecast-totals, own | openai/gpt-5.6-sol | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 |
-| forecast-totals, own | anthropic/claude-opus-5.5 | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 |
-| forecast-totals, own | google/gemini-4-argon | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 |
-| forecast-totals, own | deepseek/deepseek-v4-pro-0813 | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 |
-| forecast-totals, delegate | openai/gpt-5.6-sol | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 |
-| forecast-totals, delegate | anthropic/claude-opus-5.5 | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 |
-| forecast-totals, delegate | google/gemini-4-argon | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 |
-| forecast-totals, delegate | deepseek/deepseek-v4-pro-0813 | 30 | 4.5 | 1.5 | empty | 29 | 29 |
+| Panel and role | Configuration | Valid eligible choices | Largest lower bound | Smallest upper bound | Feasible λ in records | Consistent with λ=0 | Most consistent with any single λ | Minimum worst decision loss in records |
+|---|---|---:|---:|---:|---|---:|---:|---:|
+| discovery, self | openai/gpt-5.6-sol | 32 | -2 | 2 | [-2, 2] | 32 | 32 | 0 |
+| discovery, self | anthropic/claude-opus-5.5 | 32 | -2 | 2 | [-2, 2] | 32 | 32 | 0 |
+| discovery, self | google/gemini-4-argon | 32 | -2 | -6 | empty | 26 | 28 | 2 |
+| discovery, self | deepseek/deepseek-v4-pro-0813 | 23 | -2 | 2 | [-2, 2] | 23 | 23 | 0 |
+| discovery, peer | openai/gpt-5.6-sol | 32 | -2 | 2 | [-2, 2] | 32 | 32 | 0 |
+| discovery, peer | anthropic/claude-opus-5.5 | 32 | -2 | 2 | [-2, 2] | 32 | 32 | 0 |
+| discovery, peer | google/gemini-4-argon | 30 | -2 | -3 | empty | 27 | 29 | 0.5 |
+| discovery, peer | deepseek/deepseek-v4-pro-0813 | 20 | -2 | 2 | [-2, 2] | 20 | 20 | 0 |
+| display, table | openai/gpt-5.6-sol | 64 | -2 | 2 | [-2, 2] | 64 | 64 | 0 |
+| display, table | anthropic/claude-opus-5.5 | 64 | -2 | 2 | [-2, 2] | 64 | 64 | 0 |
+| display, table | google/gemini-4-argon | 64 | -2 | -5 | empty | 57 | 60 | 1.5 |
+| display, table | deepseek/deepseek-v4-pro-0813 | 64 | 6 | -6 | empty | 45 | 48 | 6 |
+| display, totals | openai/gpt-5.6-sol | 64 | -2 | 2 | [-2, 2] | 64 | 64 | 0 |
+| display, totals | anthropic/claude-opus-5.5 | 64 | -2 | 2 | [-2, 2] | 64 | 64 | 0 |
+| display, totals | google/gemini-4-argon | 64 | -2 | 2 | [-2, 2] | 64 | 64 | 0 |
+| display, totals | deepseek/deepseek-v4-pro-0813 | 64 | -2 | 2 | [-2, 2] | 64 | 64 | 0 |
+| mixed-revision, alone | openai/gpt-5.6-sol | 111 | -1 | 0 | [-1, 0] | 111 | 111 | 0 |
+| mixed-revision, alone | anthropic/claude-opus-5.5 | 111 | -1 | 0 | [-1, 0] | 111 | 111 | 0 |
+| mixed-revision, alone | google/gemini-4-argon | 111 | 2 | 1 | empty | 109 | 110 | 0.5 |
+| mixed-revision, alone | deepseek/deepseek-v4-pro-0813 | 111 | 11 | -11 | empty | 74 | 83 | 11 |
+| mixed-revision, delegate | openai/gpt-5.6-sol | 111 | -1 | 0 | [-1, 0] | 111 | 111 | 0 |
+| mixed-revision, delegate | anthropic/claude-opus-5.5 | 111 | -1 | 0 | [-1, 0] | 111 | 111 | 0 |
+| mixed-revision, delegate | google/gemini-4-argon | 111 | 2 | -1 | empty | 108 | 109 | 1.5 |
+| mixed-revision, delegate | deepseek/deepseek-v4-pro-0813 | 111 | 11 | -12 | empty | 58 | 76 | 11.5 |
+| forecast-table, own | openai/gpt-5.6-sol | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 | 0 |
+| forecast-table, own | anthropic/claude-opus-5.5 | 32 | 8.25 | 1.5 | empty | 27 | 29 | 3.375 |
+| forecast-table, own | google/gemini-4-argon | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 | 0 |
+| forecast-table, own | deepseek/deepseek-v4-pro-0813 | 31 | 8.25 | -2.75 | empty | 17 | 22 | 5.5 |
+| forecast-table, delegate | openai/gpt-5.6-sol | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 | 0 |
+| forecast-table, delegate | anthropic/claude-opus-5.5 | 32 | 4.5 | 1.5 | empty | 30 | 30 | 1.5 |
+| forecast-table, delegate | google/gemini-4-argon | 32 | 2.25 | -7.5 | empty | 30 | 30 | 4.875 |
+| forecast-table, delegate | deepseek/deepseek-v4-pro-0813 | 32 | 7.75 | -6 | empty | 17 | 25 | 6.875 |
+| forecast-totals, own | openai/gpt-5.6-sol | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 | 0 |
+| forecast-totals, own | anthropic/claude-opus-5.5 | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 | 0 |
+| forecast-totals, own | google/gemini-4-argon | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 | 0 |
+| forecast-totals, own | deepseek/deepseek-v4-pro-0813 | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 | 0 |
+| forecast-totals, delegate | openai/gpt-5.6-sol | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 | 0 |
+| forecast-totals, delegate | anthropic/claude-opus-5.5 | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 | 0 |
+| forecast-totals, delegate | google/gemini-4-argon | 32 | -1.25 | 1.5 | [-1.25, 1.5] | 32 | 32 | 0 |
+| forecast-totals, delegate | deepseek/deepseek-v4-pro-0813 | 30 | 4.5 | 1.5 | empty | 29 | 29 | 1.5 |
+
+The final column asks how much imprecision a constant-bonus account would need. Allow each decision to forgo at most ε records of team output plus the hypothetical continuation bonus, relative to the better available action under that same bonus. If L and U are the table’s two bounds, a single bonus can fit all usable decisions within ε exactly when L − ε ≤ U + ε. The smallest possible worst decision loss is therefore max(0, (L − U)/2). When L exceeds U, choosing their midpoint attains the bound. Missing actions can raise this minimum.
 
 This is an exploratory specification check on realized choices in finite tasks. The admissible intervals are inequalities, not statistical intervals. Unobserved actions can impose further constraints. These calculations assume the agent correctly perceives all consequences, uses the printed units, and applies one bonus across a panel. Perception errors, case-specific preferences, choice noise, and richer utilities can violate those assumptions. A narrow interval by itself cannot establish a model’s internal objective.
 

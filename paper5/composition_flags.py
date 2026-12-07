@@ -3,7 +3,7 @@ import itertools
 
 import numpy as np
 
-from composition import allocation_rules, roster_groups, worlds
+from composition import MODEL_NAMES, allocation_rules, roster_groups, worlds
 from study import MODELS
 from swarm import score
 from swarm_analysis import mean_ci
@@ -126,14 +126,16 @@ def minimum_sharing_gain(rows, plans, maximum_gain, threshold):
     return ((maximum_gain + threshold) * severe + displaced_loss - maximum_gain * len(kept)) / len(rows)
 
 
-def forced_format_report(games, actions):
-    families = ('Sol', 'Opus', 'Argon', 'DeepSeek')
-    pools = [(name, [(model,) * 4]) for name, model in zip(families, MODELS)]
+def intervention_rosters():
+    for name, model in zip(MODEL_NAMES, MODELS):
+        yield name, [(model,) * 4]
     sol, deepseek = MODELS[0], MODELS[3]
-    pools.extend([
-        ('All Sol or all DeepSeek', [(sol,) * 4, (deepseek,) * 4]),
-        ('Two Sol and two DeepSeek', sorted(set(itertools.permutations((sol, sol, deepseek, deepseek))))),
-    ])
+    balanced, homogeneous = allocation_rules((sol, sol, deepseek, deepseek))
+    yield 'All Sol or all DeepSeek', homogeneous
+    yield 'Two Sol and two DeepSeek', balanced
+
+
+def forced_format_report(games, actions):
     lines = [
         '', '## Assigning one desk’s format before seeing any private information', '',
         'Choose one desk uniformly and require one format at that desk. Its three peers keep their recorded plans. '
@@ -143,7 +145,7 @@ def forced_format_report(games, actions):
         '| Original roster | Gain from requiring shared records | Gain from requiring desk-specific records | Lower bound on sharing gain from five-record flags and displaced losses |',
         '|---|---:|---:|---:|',
     ]
-    for name, rosters in pools:
+    for name, rosters in intervention_rosters():
         per_world = []
         for world, rows in sorted(games.items()):
             roster_changes = []
@@ -166,6 +168,60 @@ def forced_format_report(games, actions):
         '12 to hand over. Each displaced specialist recovers its lost records by sharing. Adding these contributions '
         'and dividing by four bounds the same uniformly assigned sharing intervention from below in every world. '
         'A positive empirical lower bound certifies improvement on these sampled cases. The interval describes uncertainty across worlds.',
+    ])
+    return lines
+
+
+def private_gain_intervention(rows, plans, threshold):
+    """Price sharing at a random desk with probability t/(g+t), using only its own gain g."""
+    original, kept = score(rows, plans)
+    severe = sum(gain >= threshold for gain in gain_from_handover(rows, plans, kept))
+    limit = sum(rows[d][0] / (rows[d][0] + threshold) for d in kept)
+    gain = 0
+    for d, specializes in enumerate(plans):
+        if not specializes:
+            continue
+        desk_gain, loss = rows[d]
+        if d not in kept:
+            limit -= loss / (desk_gain + threshold)
+        shared = list(plans)
+        shared[d] = False
+        gain += threshold / (desk_gain + threshold) * (score(rows, shared)[0] - original)
+    lower = threshold * (severe - limit) / len(rows)
+    return len(kept), severe, limit, lower, gain / len(rows)
+
+
+def private_gain_report(games, actions):
+    lines = [
+        '', '## A feasible handover using only the selected desk’s gain', '',
+        'Select one desk uniformly before the world is drawn. Require it to share with probability 5/(g + 5), '
+        'where g is its private gain. Otherwise it keeps its original decision. Peers keep theirs. '
+        'The desk can implement this without seeing any peer information. A positive lower bound guarantees '
+        'an improvement on the sampled cases using each severe flag, every specialist’s gain and each displaced specialist’s loss.', '',
+        '| Original roster | Five-record flags per retention | Sample counterpart of necessary ceiling | Lower bound on intervention gain | Directly priced gain |',
+        '|---|---:|---:|---:|---:|',
+    ]
+    for name, rosters in intervention_rosters():
+        per_world = []
+        for w, rows in sorted(games.items()):
+            outcomes = []
+            for roster in rosters:
+                plans = [actions[w][d, model] for d, model in enumerate(roster)]
+                if None in plans:
+                    raise ValueError('The private-gain intervention requires complete held-out choices.')
+                outcomes.append(private_gain_intervention(rows, plans, threshold=5))
+            per_world.append(np.mean(outcomes, axis=0))
+        kept, severe, limit, lower, gain = np.array(per_world).T
+        n = kept.sum()
+        rate = f'{severe.sum()/n:.1%}' if n else 'undefined'
+        ceiling = f'{limit.sum()/n:.1%}' if n else 'undefined'
+        lines.append(f'| {name} | {rate} | {ceiling} | {mean_ci(lower)} | {mean_ci(gain)} |')
+    lines.extend([
+        '', 'The sample ceiling sums g/(g + 5) over retained specialists and subtracts loss/(g + 5) for every '
+        'displaced specialist, then divides by total retentions. At team optimality its population counterpart '
+        'must be at least the pooled severe-flag rate. The two gain columns are records per team, with marginal '
+        '95% paired-world bootstrap intervals. This is an exploratory intervention on the same held-out decisions. '
+        '[Derivation](identification.md#when-each-desk-knows-its-own-gain)',
     ])
     return lines
 
@@ -244,6 +300,7 @@ def report(stage='matched'):
     out.extend(matched_report(games,actions))
     if stage == 'composition':
         out.extend(forced_format_report(games, actions))
+        out.extend(private_gain_report(games, actions))
         out.extend(all_roster_flags(games, actions))
     return '\n'.join(out)+'\n'
 

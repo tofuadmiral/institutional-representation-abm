@@ -70,6 +70,25 @@ class Economics(unittest.TestCase):
         self.assertEqual(forced_format_changes(rows, [False] * 4).tolist(), [0, 1])
         self.assertEqual(forced_format_changes(rows, [True, True, False, False]).tolist(), [-.5, -.5])
 
+    def test_private_gain_bound_and_handover_at_the_exact_optimum(self):
+        from composition_flags import private_gain_intervention
+        from swarm import POPULATION
+        rows = [(1, 1)] * 4
+        self.assertEqual(private_gain_intervention(rows, [True] * 4, 1), (2, 2, 0, .5, .5))
+        self.assertEqual(private_gain_intervention(rows, [True, True, False, False], 1), (2, 0, 1, -.25, -.25))
+        # Mask 172 is the independently solved unique policy for the eight private types.
+        total_severe = total_limit = total_gain = 0
+        for deal in itertools.permutations(range(len(POPULATION)), 4):
+            rows = [POPULATION[j] for j in deal]
+            plans = [bool(172 & (1 << j)) for j in deal]
+            _, severe, limit, lower, actual = private_gain_intervention(rows, plans, threshold=5)
+            self.assertLessEqual(lower, actual + 1e-12)
+            total_severe += severe
+            total_limit += limit
+            total_gain += actual
+        self.assertLessEqual(total_severe, total_limit)
+        self.assertLess(total_gain, 0)
+
     def test_labeled_optimum_under_each_capacity_matches_general_flag_formula(self):
         from fractions import Fraction
         from math import ceil

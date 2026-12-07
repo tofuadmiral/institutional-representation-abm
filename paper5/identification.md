@@ -46,6 +46,18 @@ For a retained specialist, Dᵢ ≤ gᵢ, since sharing forgoes its gain and can
 
 When E[|R|] > 0, the fraction E[Fₜ]/E[|R|] is at most G/(G+t). For example, where even the largest specialization gain is 12 records, at most 12/17 of retained desks can lose at least five records under a team-optimal policy. Counting displaced losses can lower this ceiling. A high incidence of small losses and a high incidence of losses comparable to the largest possible gain carry different information.
 
+### When each desk knows its own gain
+
+The agent can use its private gain gᵢ before it knows what any peer will do. Pick one desk uniformly in advance. At that desk require sharing with probability t/(gᵢ+t), independently of peer information, and otherwise follow its original policy. Every desk can implement this deviation with its original information. At a team optimum its expected change in output is at most zero. Using Dᵢ as above, this gives E[Σᵢ∈S Dᵢ/(gᵢ+t)] ≥ 0.
+
+Each retained desk contributes at most gᵢ/(gᵢ+t) to the sum. A severe flag lowers this upper bound by one, since −t/(gᵢ+t) = gᵢ/(gᵢ+t) − 1. A displaced specialist contributes exactly −ℓᵢ/(gᵢ+t). Consequently
+
+    E[Fₜ] + E[Σᵢ∈S without R ℓᵢ/(gᵢ+t)] ≤ E[Σᵢ∈R gᵢ/(gᵢ+t)].
+
+This gives the earlier bound by using gᵢ ≤ G in each term. It also has a finite-sample interpretation for any policy. In any world, subtract the right side’s realized sum from the left side’s realized sum and multiply by t/N. The result is a lower bound on the expected gain from the specified intervention in that world, averaging only the choice of desk and the coin it uses. A positive average of these bounds certifies a feasible improvement on the sampled worlds. The desk never needs to identify which choices will be flagged.
+
+In the 14 held-out worlds, 60.7% of retentions on homogeneous DeepSeek teams were costly by five or more records. Using all specialists’ gains and the displaced specialists’ losses gave a sample counterpart of the necessary ceiling of 10.2%. Even with no other individual handover values, the excess implies that the stated rule recovers at least 1.26 records per team across these worlds. Pricing every alternative gives 2.57 records. This finding concerns performance of the configuration under a shared payoff. Either a mistaken peer forecast or a personal stake can produce inefficient choices. [Held-out results by configuration](composition-holdout-flags.md#a-feasible-handover-using-only-the-selected-desks-gain)
+
 ### The universal severity ceiling is sharp
 
 Fix a maximum gain G and a loss threshold t, both positive. Allow positive real-valued team scores. For any a strictly between t/(G+t) and one, use high type (G,t). Choose low gain g and low loss ℓ positive and sufficiently small that a(G−g−ℓ) > (1−a)t and (1−a)ℓ > ag. Such a choice exists: first choose ℓ/g greater than a/(1−a), then reduce their common scale.
