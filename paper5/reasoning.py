@@ -8,8 +8,8 @@ from collections import defaultdict
 import numpy as np
 
 from analyze import read, letter
-from archive import archive
-from collect import E, execute
+from collect import E
+from overnight import do
 from provider_check import options
 from study import MODELS, ROOT
 from swarm import score
@@ -90,8 +90,7 @@ def collect_panel():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         while not (E/'matched.jsonl.gz').is_file():
             time.sleep(30)
-        execute('reasoning', tasks(), 3, 8192, 2.15)
-        archive('reasoning')
+        do('reasoning', tasks(), 2.15, None)
         (ROOT/'reasoning-results.md').write_text(report())
 
 

@@ -18,7 +18,7 @@ def progress(stage):
     with connect() as db:
         return db.execute("SELECT count(*),coalesce(sum(state='reserved'),0),coalesce(sum(accounted),0) FROM calls WHERE stage=?",(stage,)).fetchone()
 def do(stage,tasks,cap,effort):
-    jobs=configure(tasks,effort)
+    jobs=configure(tasks,effort) if effort is not None else tasks
     for attempt in range(4):
         execute(stage,jobs,12,3072,cap)
         n,pending,cost=progress(stage)
