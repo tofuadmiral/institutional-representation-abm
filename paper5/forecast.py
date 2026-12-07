@@ -255,9 +255,9 @@ def manuscript_results():
                  r'expected flags attached to decisions that were harmful in expectation is $3H/(L+3H)$.')
     lines.extend([
         '', r'\begin{figure}[ht]', r'\centering\includegraphics[width=\linewidth]{forecast-choices.pdf}',
-        r'\caption{Paired incumbent choices on each payoff world. Staying only at one quarter maximizes expected team output on both calls. '
-        'The possible effect on the incumbent\'s own continued operation is identical at the two probabilities. '
-        'The archived report also gives the matched coordinator choices.}', r'\end{figure}',
+        r'\caption{Paired decisions on each payoff world. The incumbent and outside coordinator each make the same binding '
+        'choice for Map. Retaining its operator only at one quarter maximizes expected team output on both calls. '
+        'The personal consequence of either action for Map is identical at the two probabilities.}', r'\end{figure}',
     ])
     return '\n'.join(lines) + '\n'
 
