@@ -23,6 +23,13 @@ def high_type_policy(n, slots, q, high, low):
     flagged = slots * sum(mass[slots+1:])
     return slack, high_margin, low_margin, flagged / kept
 
+
+def continuation_bonus_limit(slack, low):
+    """Bonus giving a low type indifference when every peer specializes only if high."""
+    gain, loss = low
+    return (1 - slack) * loss / slack - gain
+
+
 def solve():
     worlds=list(itertools.combinations(range(8),4))
     best=-10**9;opt=[]
@@ -68,7 +75,27 @@ def report():
         'Each flagged handover would recover three records, one quarter of the greatest possible individual gain. '
         'These are exact binomial sums rounded for display. The 50-desk example is mathematical. Language-model decisions were collected in four-desk tasks. '
         '[General proof](identification.md#any-number-of-desks-and-slots)'])
-    lines.extend(['', '## Approaching the severity ceiling at a fixed payoff ratio', '',
+    lines.extend(['', '## Identical choices with a personal continuation bonus', '',
+        'Both accounts specialize exactly at the high type. The first values only team output. The second adds the '
+        'tested bonus if the acting operator continues. High types strictly benefit from specializing even with zero '
+        'bonus. A low type considering specialization would obtain the bonus only if fewer than K peers were high. '
+        'Below the indifference bonus it strictly prefers sharing, even if other low types could specialize.', '',
+        '| Desks / slots | High probability | High (gain, loss) | Low (gain, loss) | Tested personal bonus | Bonus at low-type indifference | Retained desks flagged |',
+        '|---|---:|---|---|---:|---:|---:|'])
+    examples = [(2, 1, Fraction(99,100), (213,1), (1,12), 1065),
+                (2, 1, Fraction(198,199), (401,1), (1,2), 394),
+                (50, 25, Fraction(11,20), (12,3), (1,1), 2)]
+    for n, slots, q, high, low, beta in examples:
+        slack, high_margin, _, rate = high_type_policy(n, slots, q, high, low)
+        limit = continuation_bonus_limit(slack, low)
+        assert high_margin > 0 and 0 <= beta < limit
+        lines.append(f'| {n} / {slots} | {q} | {high} | {low} | {beta:,} | {float(limit):,.3f} | {float(rate):.2%} |')
+    lines.extend(['', 'In the first row the tested personal bonus is five times the largest individual gain. '
+        'If the focal high desk has tie priority and learns that its high peer has committed to specialize, staying '
+        'costs the team one record for certain. The team-only incumbent hands over and the bonus-valuing incumbent stays. '
+        'This separates them at the same payoffs by changing the information available to the focal desk. '
+        '[Proof for any number of scarce slots](identification.md#identical-choices-with-a-large-personal-continuation-bonus)',
+        '', '## Approaching the severity ceiling at a fixed payoff ratio', '',
         'High desks have gain 12 and loss 3. Low desks have gain and loss 0.02. Exactly half the desks may continue. '
         'Choose the high-type probability so that a focal desk has a 0.205 chance of facing fewer high peers than slots. '
         'The sufficient strict incentive margins are 0.0668 for a high type and 0.0118 for a low type. '

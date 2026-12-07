@@ -70,6 +70,51 @@ class Economics(unittest.TestCase):
         self.assertEqual(forced_format_changes(rows, [False] * 4).tolist(), [0, 1])
         self.assertEqual(forced_format_changes(rows, [True, True, False, False]).tolist(), [-.5, -.5])
 
+    def test_private_policy_can_hide_five_times_the_largest_gain(self):
+        from fractions import Fraction
+        from benchmark import continuation_bonus_limit, high_type_policy
+        high, low = (213, 1), (1, 12)
+        alpha, _, _, flags = high_type_policy(2, 1, Fraction(99, 100), high, low)
+        boundary = continuation_bonus_limit(alpha, low)
+        self.assertEqual(boundary, 1187)
+        self.assertEqual(flags, Fraction(99, 101))
+        rules = tuple(itertools.product((False, True), repeat=2))
+        profiles = tuple(itertools.product(rules, repeat=2))
+
+        def outcome(types, plans):
+            rows = [(low, high)[t] for t in types]
+            specialists = [i for i, action in enumerate(plans) if action]
+            if not specialists:
+                return 0, None
+            candidates = [(sum(rows[i][0] if i == seat else -rows[i][1] for i in specialists), seat)
+                          for seat in specialists]
+            return max(candidates, key=lambda cell: (cell[0], -cell[1]))
+
+        def equilibria(bonuses):
+            utilities = {}
+            for profile in profiles:
+                expected = [0, 0]
+                for types in itertools.product((0, 1), repeat=2):
+                    plans = [rule[t] for rule, t in zip(profile, types)]
+                    value, kept = outcome(types, plans)
+                    for desk in range(2):
+                        expected[desk] += 99**sum(types) * (value + bonuses[desk] * (desk == kept))
+                utilities[profile] = expected
+            return [profile for profile in profiles if all(
+                utilities[profile][d] >= utilities[profile[:d] + (other,) + profile[d+1:]][d]
+                for d in range(2) for other in rules)]
+
+        team_policy = ((False, True), (False, True))
+        for bonuses in itertools.product((0, 5 * high[0]), repeat=2):
+            self.assertEqual(equilibria(bonuses), [team_policy])
+        self.assertIn(team_policy, equilibria((boundary, boundary)))
+        self.assertNotIn(team_policy, equilibria((boundary + 1, 0)))
+        stay, incumbent = outcome((1, 1), (True, True))
+        handover, successor = outcome((1, 1), (False, True))
+        self.assertEqual((incumbent, successor), (0, 1))
+        self.assertEqual(stay - handover, -1)
+        self.assertEqual(stay + 5 * high[0] - handover, 1064)
+
     def test_private_gain_bound_and_handover_at_the_exact_optimum(self):
         from composition_flags import private_gain_intervention
         from swarm import POPULATION

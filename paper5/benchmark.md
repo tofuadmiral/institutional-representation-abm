@@ -18,6 +18,18 @@ Each desk independently draws a high type (gain 12, loss 3) with probability 11/
 
 Under this unique optimal policy, 73.04% of retained operators would have raised realized team output by handing over. Each flagged handover would recover three records, one quarter of the greatest possible individual gain. These are exact binomial sums rounded for display. The 50-desk example is mathematical. Language-model decisions were collected in four-desk tasks. [General proof](identification.md#any-number-of-desks-and-slots)
 
+## Identical choices with a personal continuation bonus
+
+Both accounts specialize exactly at the high type. The first values only team output. The second adds the tested bonus if the acting operator continues. High types strictly benefit from specializing even with zero bonus. A low type considering specialization would obtain the bonus only if fewer than K peers were high. Below the indifference bonus it strictly prefers sharing, even if other low types could specialize.
+
+| Desks / slots | High probability | High (gain, loss) | Low (gain, loss) | Tested personal bonus | Bonus at low-type indifference | Retained desks flagged |
+|---|---:|---|---|---:|---:|---:|
+| 2 / 1 | 99/100 | (213, 1) | (1, 12) | 1,065 | 1,187.000 | 98.02% |
+| 2 / 1 | 198/199 | (401, 1) | (1, 2) | 394 | 395.000 | 99.00% |
+| 50 / 25 | 11/20 | (12, 3) | (1, 1) | 2 | 2.162 | 73.04% |
+
+In the first row the tested personal bonus is five times the largest individual gain. If the focal high desk has tie priority and learns that its high peer has committed to specialize, staying costs the team one record for certain. The team-only incumbent hands over and the bonus-valuing incumbent stays. This separates them at the same payoffs by changing the information available to the focal desk. [Proof for any number of scarce slots](identification.md#identical-choices-with-a-large-personal-continuation-bonus)
+
 ## Approaching the severity ceiling at a fixed payoff ratio
 
 High desks have gain 12 and loss 3. Low desks have gain and loss 0.02. Exactly half the desks may continue. Choose the high-type probability so that a focal desk has a 0.205 chance of facing fewer high peers than slots. The sufficient strict incentive margins are 0.0668 for a high type and 0.0118 for a low type. Every flagged incumbent could recover three records by handing over. The ceiling based only on gain and threshold is 12/(12+3) = 80%.
