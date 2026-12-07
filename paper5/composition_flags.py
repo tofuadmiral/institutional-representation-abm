@@ -118,6 +118,14 @@ def forced_format_changes(rows, plans):
     return np.array(changes)
 
 
+def minimum_sharing_gain(rows, plans, maximum_gain, threshold):
+    """Lower bound on the gain from forcing one uniformly chosen desk to share."""
+    _, kept = score(rows, plans)
+    severe = sum(gain >= threshold for gain in gain_from_handover(rows, plans, kept))
+    displaced_loss = sum(rows[d][1] for d, specializes in enumerate(plans) if specializes and d not in kept)
+    return ((maximum_gain + threshold) * severe + displaced_loss - maximum_gain * len(kept)) / len(rows)
+
+
 def forced_format_report(games, actions):
     families = ('Sol', 'Opus', 'Argon', 'DeepSeek')
     pools = [(name, [(model,) * 4]) for name, model in zip(families, MODELS)]
@@ -132,8 +140,8 @@ def forced_format_report(games, actions):
         'This feasible decision uses neither the selected desk’s private values nor its peers’ identities or decisions. '
         'A positive difference means that assigning the indicated format in advance improves average output. '
         'A team-optimal policy under the true distribution cannot admit such an improvement in expectation.', '',
-        '| Original roster | Gain from requiring shared records | Gain from requiring desk-specific records |',
-        '|---|---:|---:|',
+        '| Original roster | Gain from requiring shared records | Gain from requiring desk-specific records | Lower bound on sharing gain from five-record flags and displaced losses |',
+        '|---|---:|---:|---:|',
     ]
     for name, rosters in pools:
         per_world = []
@@ -143,14 +151,21 @@ def forced_format_report(games, actions):
                 plans = [actions[world][d, model] for d, model in enumerate(roster)]
                 if any(plan is None for plan in plans):
                     raise ValueError('Held-out comparison requires a complete set of private choices.')
-                roster_changes.append(forced_format_changes(rows, plans))
+                shared, specific = forced_format_changes(rows, plans)
+                lower = minimum_sharing_gain(rows, plans, maximum_gain=12, threshold=5)
+                roster_changes.append((shared, specific, lower))
             per_world.append(np.mean(roster_changes, axis=0))
-        shared, specific = np.array(per_world).T
-        lines.append(f'| {name} | {mean_ci(shared)} | {mean_ci(specific)} |')
+        shared, specific, lower = np.array(per_world).T
+        lines.append(f'| {name} | {mean_ci(shared)} | {mean_ci(specific)} | {mean_ci(lower)} |')
     lines.extend([
         '', f'Entries are records per team above the original roster output, averaged over all four possible selected desks in each of {len(games)} worlds. '
         'Brackets give marginal 95% world-bootstrap intervals for this exploratory comparison. '
         'Any gain prices a change to one desk in the existing roster. Several desk changes can compete for the same slot.',
+        '', 'The final column uses the design maximum gain of 12 records. Each retained operator whose handover '
+        'recovers at least five records contributes at least five. Each remaining retained operator can cost at most '
+        '12 to hand over. Each displaced specialist recovers its lost records by sharing. Adding these contributions '
+        'and dividing by four bounds the same uniformly assigned sharing intervention from below in every world. '
+        'A positive empirical lower bound certifies improvement on these sampled cases. The interval describes uncertainty across worlds.',
     ])
     return lines
 

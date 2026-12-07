@@ -39,16 +39,18 @@ The independent sampling units are the 14 generated worlds. The 336 desk–assig
 
 Choose one desk uniformly and require one format at that desk. Its three peers keep their recorded plans. This feasible decision uses neither the selected desk’s private values nor its peers’ identities or decisions. A positive difference means that assigning the indicated format in advance improves average output. A team-optimal policy under the true distribution cannot admit such an improvement in expectation.
 
-| Original roster | Gain from requiring shared records | Gain from requiring desk-specific records |
-|---|---:|---:|
-| Sol | -0.79 [-1.59, -0.14] | +6.12 [+4.61, +7.32] |
-| Opus | -1.29 [-2.98, +0.50] | +0.38 [-1.52, +2.38] |
-| Argon | -2.36 [-3.32, -1.41] | +3.27 [+1.29, +5.07] |
-| DeepSeek | +5.70 [+4.04, +7.30] | -0.77 [-1.43, -0.21] |
-| All Sol or all DeepSeek | +2.46 [+1.49, +3.42] | +2.68 [+1.90, +3.37] |
-| Two Sol and two DeepSeek | -2.31 [-3.21, -1.33] | -1.03 [-1.97, -0.07] |
+| Original roster | Gain from requiring shared records | Gain from requiring desk-specific records | Lower bound on sharing gain from five-record flags and displaced losses |
+|---|---:|---:|---:|
+| Sol | -0.79 [-1.59, -0.14] | +6.12 [+4.61, +7.32] | -1.07 [-2.14, -0.21] |
+| Opus | -1.29 [-2.98, +0.50] | +0.38 [-1.52, +2.38] | -3.41 [-4.66, -2.12] |
+| Argon | -2.36 [-3.32, -1.41] | +3.27 [+1.29, +5.07] | -3.00 [-4.07, -1.93] |
+| DeepSeek | +5.70 [+4.04, +7.30] | -0.77 [-1.43, -0.21] | +1.86 [-0.50, +4.14] |
+| All Sol or all DeepSeek | +2.46 [+1.49, +3.42] | +2.68 [+1.90, +3.37] | +0.39 [-1.01, +1.79] |
+| Two Sol and two DeepSeek | -2.31 [-3.21, -1.33] | -1.03 [-1.97, -0.07] | -4.92 [-5.43, -4.40] |
 
 Entries are records per team above the original roster output, averaged over all four possible selected desks in each of 14 worlds. Brackets give marginal 95% world-bootstrap intervals for this exploratory comparison. Any gain prices a change to one desk in the existing roster. Several desk changes can compete for the same slot.
+
+The final column uses the design maximum gain of 12 records. Each retained operator whose handover recovers at least five records contributes at least five. Each remaining retained operator can cost at most 12 to hand over. Each displaced specialist recovers its lost records by sharing. Adding these contributions and dividing by four bounds the same uniformly assigned sharing intervention from below in every world. A positive empirical lower bound certifies improvement on these sampled cases. The interval describes uncertainty across worlds.
 
 ## Costly retention across all four configurations
 

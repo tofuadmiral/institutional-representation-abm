@@ -45,6 +45,8 @@ Each world provides two fresh calls with the same payoffs, role and display. Sta
 | deepseek/deepseek-v4-pro-0813 | delegate | table | 2 | 5 | 1 | 0 | 0 |
 | deepseek/deepseek-v4-pro-0813 | delegate | totals | 5 | 1 | 0 | 0 | 2 |
 
+For a specified model, role and display with the team-optimal pair in all 8 assigned worlds, a one-sided 95% upper confidence limit on the mean probability of at least one error per world is 31.2%. If independent worlds have error probabilities pᵢ, the probability of zero pair errors is the product of (1−pᵢ), at most (1−mean(pᵢ)) raised to the number of worlds. This limit counts worlds with both decisions observed, requires no missing worlds in that cell, and applies pointwise at a fixed block count.
+
 ## Whose position depends on the costly choice?
 
 In the high-probability condition, staying costs expected team records. Two fresh calls per world assign the same binding decision to the incumbent and the outside coordinator. The role difference is the incumbent-only minus coordinator-only share. It conditions on complete pairs in this table. All-assigned missingness bounds appear above.
