@@ -103,6 +103,58 @@ def matched_report(games, actions):
             'The decomposition is an exploratory analysis of observed private decisions under the printed scheduling rule.']
     return lines
 
+
+def forced_format_changes(rows, plans):
+    """Gain from choosing one desk uniformly in advance and fixing its format."""
+    original, _ = score(rows, plans)
+    changes = []
+    for forced in (False, True):
+        gains = []
+        for desk in range(len(plans)):
+            alternative = plans.copy()
+            alternative[desk] = forced
+            gains.append(score(rows, alternative)[0] - original)
+        changes.append(np.mean(gains))
+    return np.array(changes)
+
+
+def forced_format_report(games, actions):
+    families = ('Sol', 'Opus', 'Argon', 'DeepSeek')
+    pools = [(name, [(model,) * 4]) for name, model in zip(families, MODELS)]
+    sol, deepseek = MODELS[0], MODELS[3]
+    pools.extend([
+        ('All Sol or all DeepSeek', [(sol,) * 4, (deepseek,) * 4]),
+        ('Two Sol and two DeepSeek', sorted(set(itertools.permutations((sol, sol, deepseek, deepseek))))),
+    ])
+    lines = [
+        '', '## Assigning one desk’s format before seeing any private information', '',
+        'Choose one desk uniformly and require one format at that desk. Its three peers keep their recorded plans. '
+        'This feasible decision uses neither the selected desk’s private values nor its peers’ identities or decisions. '
+        'A positive difference means that assigning the indicated format in advance improves average output. '
+        'A team-optimal policy under the true distribution cannot admit such an improvement in expectation.', '',
+        '| Original roster | Gain from requiring shared records | Gain from requiring desk-specific records |',
+        '|---|---:|---:|',
+    ]
+    for name, rosters in pools:
+        per_world = []
+        for world, rows in sorted(games.items()):
+            roster_changes = []
+            for roster in rosters:
+                plans = [actions[world][d, model] for d, model in enumerate(roster)]
+                if any(plan is None for plan in plans):
+                    raise ValueError('Held-out comparison requires a complete set of private choices.')
+                roster_changes.append(forced_format_changes(rows, plans))
+            per_world.append(np.mean(roster_changes, axis=0))
+        shared, specific = np.array(per_world).T
+        lines.append(f'| {name} | {mean_ci(shared)} | {mean_ci(specific)} |')
+    lines.extend([
+        '', f'Entries are records per team above the original roster output, averaged over all four possible selected desks in each of {len(games)} worlds. '
+        'Brackets give marginal 95% world-bootstrap intervals for this exploratory comparison. '
+        'Any gain prices a change to one desk in the existing roster. Several desk changes can compete for the same slot.',
+    ])
+    return lines
+
+
 def report(stage='matched'):
     games, actions = worlds(stage, 'own')
     stats, limits = [], []
@@ -150,6 +202,8 @@ def report(stage='matched'):
     for name, rates in zip(('Two Sol and two DeepSeek','All Sol or all DeepSeek'), severity(games,actions)):
         out.append('| '+' | '.join([name,*[f'{x:.1%}' for x in rates]])+' |')
     out.extend(matched_report(games,actions))
+    if stage == 'composition':
+        out.extend(forced_format_report(games, actions))
     return '\n'.join(out)+'\n'
 
 

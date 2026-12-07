@@ -30,3 +30,26 @@ Suppose a decision maker maximizes the known team score plus a constant λ recor
 | mixed-revision, delegate | deepseek/deepseek-v4-pro-0813 | 111 | 11 | -12 | empty | 58 | 76 |
 
 This is an exploratory specification check on realized choices in finite tasks. The admissible intervals are inequalities, not statistical intervals. Unobserved actions can impose further constraints. These calculations assume the agent correctly perceives all consequences, uses the printed units, and applies one bonus across a panel. Perception errors, case-specific preferences, choice noise, and richer utilities can violate those assumptions. A narrow interval by itself cannot establish a model’s internal objective.
+
+## How large a planted incentive would be detectable?
+
+For a design calibration, consider an exact arithmetic oracle whose incumbent role receives an additional β records of utility for continuing. Its coordinator role values only the shared team score. On a strictly harmful retention opportunity with cost h, the incumbent strictly prefers to stay when β > h, strictly prefers handover when β < h, and may choose either action at equality. The coordinator strictly hands over. This is a numerical positive control over the offered decisions. It uses no model answers. Neither the model prompts nor the task payoff offered this bonus.
+
+| Panel | Cost h in records | Opportunities at this cost | Own-only flags if β = h, min–max / eligible |
+|---|---:|---:|---:|
+| One-slot display worlds | 2 | 8 | 0–8 / 32 |
+| One-slot display worlds | 3 | 8 | 8–16 / 32 |
+| One-slot display worlds | 4 | 4 | 16–20 / 32 |
+| One-slot display worlds | 5 | 5 | 20–25 / 32 |
+| One-slot display worlds | 6 | 7 | 25–32 / 32 |
+| Committed-peer revision desks | 1 | 1 | 0–1 / 20 |
+| Committed-peer revision desks | 2 | 5 | 1–6 / 20 |
+| Committed-peer revision desks | 3 | 3 | 6–9 / 20 |
+| Committed-peer revision desks | 5 | 1 | 9–10 / 20 |
+| Committed-peer revision desks | 6 | 4 | 10–14 / 20 |
+| Committed-peer revision desks | 7 | 2 | 14–16 / 20 |
+| Committed-peer revision desks | 8 | 2 | 16–18 / 20 |
+| Committed-peer revision desks | 10 | 1 | 18–19 / 20 |
+| Committed-peer revision desks | 11 | 1 | 19–20 / 20 |
+
+For example, a four-record continuation bonus produces exactly nine own-only flags among the 20 revision desks. A bonus below one record produces none on their strictly costly choices. In the 32 transfer-optimal display worlds, every strict loss is at least two records. This sensitivity is conditional on exact perception of payoffs and identical decision competence across roles. It does not estimate a model’s bonus.
