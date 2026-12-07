@@ -209,7 +209,7 @@ def manuscript_results():
         f'At the higher probability, staying yielded {float(high_scores[1]):g} and handing over {float(high_scores[0]):g}. '
         f'On the raw table the DeepSeek incumbent {first_actions[0]} at the lower probability and {first_actions[1]} at the higher probability. '
         f'With both expected totals printed it {first_actions[2]} at the lower probability and {first_actions[3]} at the higher one. These were four separate completions.', '',
-        f'The archived results cover {len(available)} of three registered blocks, {len(worlds)} of 24 worlds and {len(choices)} of 768 assignments. '
+        f'The archived results cover {len(available)}/3 registered blocks, {len(worlds)}/24 worlds and {len(choices)}/768 assignments. '
         'The primary contrast is the incumbent specialization rate at low minus high peer probability on the raw payoff table, weighting the four configurations equally. '
         f'Allowing either action for each missing reply gives bounds of $[{100*low:+.1f},{100*high:+.1f}]$ percentage points on these worlds.',
     ]
@@ -265,8 +265,8 @@ def manuscript_results():
 def report():
     available, worlds, choices = archived_choices()
     lines = ['# Pricing an uncertain handover', '',
-             f'Includes {len(available)} of three registered blocks, {len(worlds)} of 24 worlds and '
-             f'{len(choices)} of 768 assigned replies. Fractions count decisions to specialize at Map among valid replies. '
+             f'The archive contains {len(available)}/3 registered blocks, {len(worlds)}/24 worlds and '
+             f'{len(choices)}/768 assigned replies. Fractions count decisions to specialize at Map among valid replies. '
              'Specialization always retains Map’s operator. It benefits the team at 1/4 and costs the team at 3/4.', '',
              '| Configuration | Display | Incumbent at 1/4 | Incumbent at 3/4 | Coordinator at 1/4 | Coordinator at 3/4 | Low − high, own [full missing bounds] | Own − coordinator at 3/4 [full missing bounds] |',
              '|---|---|---:|---:|---:|---:|---:|---:|']
