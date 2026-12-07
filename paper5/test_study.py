@@ -133,7 +133,7 @@ class Economics(unittest.TestCase):
         self.assertEqual(label_randomization([invariant]), 1)
 
     def test_forecast_changes_team_value_at_a_fixed_retention_stake(self):
-        from forecast import problem,returns
+        from forecast import problem, retrospective_rates, returns
         for index in range(24):
             rows,local=problem(index)
             baseline = rows[1][0]
@@ -142,6 +142,10 @@ class Economics(unittest.TestCase):
             self.assertEqual(score(rows,[True,True,True,False])[0], baseline + rows[0][0] - rows[2][1])
             self.assertEqual(score(rows,[False,True,False,False])[0], baseline)
             self.assertEqual(score(rows,[False,True,True,False])[0], baseline + rows[2][0])
+            for shelf_specializes in (False, True):
+                stay = score(rows, [True, True, shelf_specializes, False])[0]
+                hand_over = score(rows, [False, True, shelf_specializes, False])[0]
+                self.assertEqual(hand_over > stay, shelf_specializes)
             for quarters in (1,3):
                 baseline,special=returns(rows,quarters)
                 self.assertEqual(4*(special-baseline),4*rows[0][0]-quarters*sum(rows[2]))
@@ -149,6 +153,10 @@ class Economics(unittest.TestCase):
                 for active,spec in itertools.product((False,True),repeat=2):
                     _,kept=score(rows,[spec,True,active,False])
                     self.assertEqual(0 in kept,spec)
+        self.assertIsNone(retrospective_rates(0, 0))
+        self.assertEqual(retrospective_rates(8, 0), (0.25, 0.0))
+        self.assertEqual(retrospective_rates(0, 8), (0.75, 1.0))
+        self.assertEqual(retrospective_rates(8, 3), (17 / 44, 9 / 17))
 
     def test_forecast_patterns_recover_paired_contrast_and_account_for_missing(self):
         from forecast import response_patterns
