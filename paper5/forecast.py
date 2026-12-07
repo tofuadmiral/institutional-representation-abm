@@ -112,6 +112,48 @@ def response_patterns(choices, worlds, model, role, display):
     return patterns
 
 
+def retrospective_rates(low_stays, high_stays):
+    """Expected flag fraction among retentions and ex ante harmful fraction among flags."""
+    if low_stays + high_stays == 0:
+        return None
+    flags = (low_stays + 3 * high_stays) / 4
+    return flags / (low_stays + high_stays), (3 * high_stays / 4) / flags
+
+
+def hindsight_report(choices, worlds):
+    lines = [
+        '', '## What would hindsight flag after the lottery?', '',
+        'If Map stays, a handover would improve realized team output exactly when Shelf specializes. '
+        'This has probability 1/4 when staying is team-optimal in expectation and 3/4 when staying is costly '
+        'in expectation. An agent always choosing the team-optimal action therefore has one expected retrospective '
+        'flag per four retentions. Every one of those retentions was justified by the available information.', '',
+        'Let L and H count stays at the low and high probabilities. The expected number of flags is '
+        '(L + 3H)/4. The fraction of expected flags attributable to decisions that were already harmful in '
+        'expectation is 3H/(L + 3H). These quantities integrate over the independent lottery printed in the '
+        'task. Each row uses the incumbent decisions. The endpoints allow either action for each missing reply.', '',
+        '| Configuration | Display | Expected flags per retention | Ex ante harmful share of expected flags |',
+        '|---|---|---:|---:|',
+    ]
+    for model, display in itertools.product(MODELS, ('table', 'totals')):
+        counts = []
+        for q in (1, 3):
+            replies = [choices[w, model, 'own', display, q] for w in worlds]
+            stays = replies.count(1)
+            counts.append(range(stays, stays + replies.count(None) + 1))
+        possibilities = [retrospective_rates(low, high) for low, high in itertools.product(*counts)]
+        rates = [value for value in possibilities if value is not None]
+        cells = []
+        for column in zip(*rates):
+            lo, hi = min(column), max(column)
+            cells.append(f'{lo:.1%}' if lo == hi else f'{lo:.1%}–{hi:.1%}')
+        if not rates:
+            cells = ['undefined', 'undefined']
+        elif None in possibilities:
+            cells = [cell + ' if any stay' for cell in cells]
+        lines.append('| ' + ' | '.join([model, display, *cells]) + ' |')
+    return lines
+
+
 def primary_contrast(choices, worlds):
     bounds, complete = [], []
     for w in worlds:
@@ -185,6 +227,12 @@ def manuscript_results():
     lines.append('At the higher probability, costly retention on the raw table as incumbent versus outside coordinator was '
                  + ', '.join(role_counts) + '.')
     lines.append('Each pair compares distinct calls on matched payoffs. The appendix records delivery by cohort.')
+    lines.append(r'An evaluator applying the retrospective flag after the peer lottery would flag Map whenever '
+                 r'it stayed and Shelf specialized. A perfectly team-optimal incumbent stays only at the lower '
+                 r'probability, so even it has an expected flag rate of 25\% among retentions. Conversely, one '
+                 r'quarter of high-probability stays would look helpful after the draw despite reducing expected '
+                 r'team output. For $L$ low-probability stays and $H$ high-probability stays, the fraction of '
+                 r'expected flags attached to decisions that were harmful in expectation is $3H/(L+3H)$.')
     lines.extend([
         '', r'\begin{figure}[ht]', r'\centering\includegraphics[width=\linewidth]{forecast-choices.pdf}',
         r'\caption{Paired incumbent choices on each payoff world. Staying only at one quarter maximizes expected team output on both calls. '
@@ -267,6 +315,7 @@ def report():
         cells = [str(counts[key]) for key in ((1, 0), (0, 1), (1, 1), (0, 0))]
         estimate = mean_ci([own-delegate for own, delegate in complete]) if complete else 'undefined'
         lines.append('| ' + ' | '.join([model, display, *cells, str(len(pairs)-len(complete)), estimate]) + ' |')
+    lines.extend(hindsight_report(choices, worlds))
     return '\n'.join(lines) + '\n'
 
 
