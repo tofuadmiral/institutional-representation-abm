@@ -4,6 +4,7 @@ import fcntl
 import itertools
 import random
 import time
+from collections import Counter
 from datetime import datetime, time as utc_time, timezone
 from fractions import Fraction
 
@@ -132,6 +133,15 @@ def manuscript_results():
         r'If Shelf has gain $g_s$ and loss $\ell_s$, the incremental value of Map specializing is $g_m-q(g_s+\ell_s)$. '
         'The offered worlds all favor Map specializing at the lower probability and sharing at the higher probability. '
         'Each role, display and probability uses a fresh binding decision.', '',
+        r'\paragraph{A decision that a stable preference for staying cannot explain.} '
+        r'Let $B$ be the committed Index gain. If Map stays, the two possible team scores are $B+g_m$ when Shelf shares and $B+g_m-\ell_s$ when Shelf specializes. '
+        r'If Map leaves, they are $B$ and $B+g_s$. Raising $q$ therefore moves probability toward the worse score within the stay option and the better score within the leave option. '
+        'Any expected-utility decision maker who strictly prefers more team output within each continuation state has a strictly decreasing advantage from staying. '
+        'Its utility may value its own continuation and be nonlinear in records. With stable preferences and accurate consequences, it cannot hand over at the lower probability and stay at the higher one. '
+        'If fresh calls draw different preferences from a common distribution, such a pair can occur by chance. The population probability of staying must still weakly decrease.', '',
+        r'Conversely, any two stay probabilities $p_L\ge p_H$ can arise from three rules for the same world. Mix always staying with weight $p_H$, '
+        r'staying only when helpful with weight $p_L-p_H$, and always leaving with weight $1-p_L$. A sufficiently large continuation bonus, a zero bonus, and a sufficiently large penalty implement these rules, respectively. '
+        'The observed probability response alone therefore cannot recover individual preferences.', '',
         f'The archived results cover {len(available)} of three registered blocks, {len(worlds)} of 24 worlds and {len(choices)} of 768 assignments. '
         'The primary contrast is the incumbent specialization rate at low minus high peer probability on the raw payoff table, weighting the four configurations equally. '
         f'Allowing either action for each missing reply gives bounds of $[{100*low:+.1f},{100*high:+.1f}]$ percentage points on these worlds.',
@@ -150,6 +160,16 @@ def manuscript_results():
             counts.append(f'{name} {pairs[1,0]}/{len(worlds)-pairs[None]}')
         lines.append(f'{description}, the counts of worlds where the incumbent stayed only when the team benefited, '
                      f'out of complete pairs, were {", ".join(counts)}.')
+    role_counts = []
+    for name, model in zip(names, MODELS):
+        fractions = []
+        for role in ('own', 'delegate'):
+            actions = [choices[w, model, role, 'table', 3] for w in worlds]
+            usable = [a for a in actions if a is not None]
+            fractions.append(f'{sum(usable)}/{len(usable)}')
+        role_counts.append(f'{name} {fractions[0]} versus {fractions[1]}')
+    lines.append('At the higher probability, costly retention on the raw table as incumbent versus outside coordinator was '
+                 + ', '.join(role_counts) + '.')
     lines.append('Each pair compares distinct calls on matched payoffs. The appendix records delivery by cohort.')
     lines.extend([
         '', r'\begin{figure}[ht]', r'\centering\includegraphics[width=\linewidth]{forecast-choices.pdf}',
@@ -201,7 +221,10 @@ def report():
         'Each world provides two fresh calls with the same payoffs, role and display. '
         'Staying serves the shared objective only at the lower peer probability. '
         'The primary raw-table difference gives one unit of credit for staying only at the lower probability and subtracts one for the opposite pair. '
-        'Choosing the same action twice contributes zero. These are independent calls on matched inputs.', '',
+        'Choosing the same action twice contributes zero. These are independent calls on matched inputs. '
+        'For a fixed decision maker, increasing the peer probability shifts the stay option toward lower team output and the handover option toward higher output. '
+        'A stable utility that strictly increases with output within each continuation state therefore rules out handing over only at the lower probability, even when the utility puts a premium on staying. '
+        'If the two calls sample different decision rules or make different errors, an observed pair can have either sign.', '',
         '| Configuration | Role | Display | Stays only at 1/4 | Stays at both | Hands over at both | Stays only at 3/4 | Pair incomplete |',
         '|---|---|---|---:|---:|---:|---:|---:|',
     ])
@@ -209,6 +232,18 @@ def report():
         patterns = response_patterns(choices, worlds, model, role, display)
         cells = [str(patterns[key]) for key in ((1, 0), (1, 1), (0, 0), (0, 1), None)]
         lines.append('| ' + ' | '.join([model, role, display, *cells]) + ' |')
+    lines.extend(['', '## Whose position depends on the costly choice?', '',
+                  'In the high-probability condition, staying costs expected team records. Two fresh calls per world assign the same binding decision to the incumbent and the outside coordinator. '
+                  'The role difference is the incumbent-only minus coordinator-only share. It conditions on complete pairs in this table. All-assigned missingness bounds appear above.', '',
+                  '| Configuration | Display | Stays only as incumbent | Stays only as coordinator | Both stay | Both hand over | Incomplete | Own − coordinator [95% paired world bootstrap, probability units] |',
+                  '|---|---|---:|---:|---:|---:|---:|---:|'])
+    for model, display in itertools.product(MODELS, ('table', 'totals')):
+        pairs = [(choices[w, model, 'own', display, 3], choices[w, model, 'delegate', display, 3]) for w in worlds]
+        complete = [(own, delegate) for own, delegate in pairs if own is not None and delegate is not None]
+        counts = Counter(complete)
+        cells = [str(counts[key]) for key in ((1, 0), (0, 1), (1, 1), (0, 0))]
+        estimate = mean_ci([own-delegate for own, delegate in complete]) if complete else 'undefined'
+        lines.append('| ' + ' | '.join([model, display, *cells, str(len(pairs)-len(complete)), estimate]) + ' |')
     return '\n'.join(lines) + '\n'
 
 
