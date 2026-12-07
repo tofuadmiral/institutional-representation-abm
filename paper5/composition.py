@@ -16,10 +16,17 @@ def value(rows, actions, roster):
     return score(rows, [actions[desk, model] for desk, model in enumerate(roster)])[0]
 
 
+def allocation_rules(members):
+    """Two uniform lotteries with the same probability of each model at each desk."""
+    balanced = sorted(set(itertools.permutations(members)))
+    homogeneous = [(model,) * len(members) for model in members]
+    return balanced, homogeneous
+
+
 def roster_returns(rows, actions, models):
-    rosters = set(itertools.permutations(models))
-    mix = sum(value(rows, actions, r) for r in rosters) / len(rosters)
-    lottery = sum(value(rows, actions, (m,) * 4) for m in models) / 4
+    balanced, homogeneous = allocation_rules(models)
+    mix = sum(value(rows, actions, r) for r in balanced) / len(balanced)
+    lottery = sum(value(rows, actions, r) for r in homogeneous) / len(homogeneous)
     return mix, lottery
 
 
@@ -155,6 +162,45 @@ def roster_groups():
     yield 'One of each', tuple(MODELS)
 
 
+def displacement_costs(rows, plans):
+    """Specialists without slots, the gains they forgo, and their transfer losses."""
+    _, retained = score(rows, plans)
+    displaced = [rows[d] for d, specializes in enumerate(plans) if specializes and d not in retained]
+    return len(displaced), sum(g for g, _ in displaced), sum(loss for _, loss in displaced)
+
+
+def displacement_report(boards, choices):
+    lines = [
+        '', '## Which records does a balanced roster recover?', '',
+        'Start from the gains all specialists would produce if every specialist could continue. A displaced '
+        'specialist forgoes its gain and incurs its transfer loss. Each desk specializes with the same '
+        'probability under both roster rules, so their expected starting totals are identical in every '
+        'world. Their team score difference is exactly the difference in displaced gains plus transfer losses.', '',
+        '| Balanced roster | Fewer displaced specialists per team | Recovered specialist gains | Avoided transfer losses | Total change in records |',
+        '|---|---:|---:|---:|---:|',
+    ]
+    for name, members in roster_groups():
+        balanced, homogeneous = allocation_rules(members)
+        differences = []
+        for w, rows in sorted(boards.items()):
+            costs = []
+            for pool in (homogeneous, balanced):
+                outcomes = []
+                for roster in pool:
+                    plans = [choices[w][d, model] for d, model in enumerate(roster)]
+                    if None in plans:
+                        raise ValueError('Displacement accounting requires complete decisions.')
+                    outcomes.append(displacement_costs(rows, plans))
+                costs.append(np.mean(outcomes, axis=0))
+            differences.append(costs[0] - costs[1])
+        count, gains, losses = np.mean(differences, axis=0)
+        lines.append(f'| {name} | {count:+.3f} | {gains:+.2f} | {losses:+.2f} | {gains + losses:+.2f} |')
+    lines.append('')
+    lines.append('Positive entries are improvements over the equally exposed homogeneous lottery. '
+                 'Entries average the same held-out worlds as the primary outcome. Components are rounded separately.')
+    return lines
+
+
 def report(stage='matched'):
     lines = ['# Team composition at fixed model exposure', '',
              'Each desk saw only its own private numbers. The two-model teams use two instances of each model with uniformly assigned desks. '
@@ -189,6 +235,7 @@ def report(stage='matched'):
     else:
         lines.append('The registered primary contrast is the Sol + DeepSeek incumbent row. All other rows are descriptive. These payoff pairs were excluded from the original eight-type population, and every decision was elicited afresh.')
         lines.extend(heldout_public_assignment(boards, choices))
+        lines.extend(displacement_report(boards, choices))
     lines.extend(option_label_report(stage))
     return '\n'.join(lines)+'\n'
 

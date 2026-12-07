@@ -201,11 +201,15 @@ class Economics(unittest.TestCase):
         self.assertEqual(counts[1,1,1,0].sum(),6)
 
     def test_handover_cutoff_prices_every_tied_optimal_allocation(self):
+        from composition import displacement_costs
         from composition_flags import forced_format_changes, gain_from_handover, minimum_sharing_gain
         rows=[(9,10),(6,13),(4,3),(9,13)]
         for plans in itertools.product((False,True),repeat=4):
             specialists=[d for d,chosen in enumerate(plans) if chosen]
             value,_=score(rows,plans)
+            displaced, lost_gains, losses = displacement_costs(rows, plans)
+            self.assertEqual(displaced, max(0, len(specialists) - 2))
+            self.assertEqual(value, sum(rows[d][0] for d in specialists) - lost_gains - losses)
             flags=[]
             for kept in itertools.combinations(specialists,min(2,len(specialists))):
                 achieved=sum(rows[d][0] if d in kept else -rows[d][1] for d in specialists)

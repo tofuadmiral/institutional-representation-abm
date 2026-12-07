@@ -15,6 +15,8 @@ Includes 1 of three registered blocks, 8 of 24 worlds and 256 of 768 assigned re
 
 The prespecified low-minus-high contrast on the original table has missingness bounds [+62.5%, +65.6%] across these assigned worlds. On 7 complete worlds the difference in probability units is +0.64 [+0.54, +0.71] with a marginal paired world-bootstrap interval. A constant empirical contrast can yield a point interval under resampling.
 
+As a supplementary fixed-sample check, the two-sided 95% Hoeffding interval on all 8 worlds is [-33.5%, +100.0%]. Each world contributes one average of the four configuration contrasts, between −1 and +1. For n independent worlds, Hoeffding’s inequality bounds the distance of their complete sample mean from its expectation by sqrt(2 log(40)/n) with at least 95% probability. Subtract that radius from the lower assigned-world bound and add it to the upper bound, then intersect with [−1, 1]. This interval contains the complete-data Hoeffding interval for every completion of the missing choices. It requires no independence among configurations within the same world or between missingness and choice. Its confidence level applies at a fixed block count.
+
 | Configuration | Raw-table low − high, incumbent [95% paired world bootstrap] | Complete worlds | Change in optimal actions with totals, incumbent [full missingness bounds] |
 |---|---:|---:|---:|
 | openai/gpt-5.6-sol | +1.00 [+1.00, +1.00] | 8/8 | [+0.0%, +0.0%] |

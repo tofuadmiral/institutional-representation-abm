@@ -45,6 +45,22 @@ Balanced minus public assignment averaged -1.55 [-2.45, -0.73] records per team 
 
 The primary balanced-minus-homogeneous contrast was positive in 13 worlds and negative in 1. The mean after omitting any one world ranges from 8.06 to 9.38 records. The supplementary exact two-sided sign test gives p = 0.00183 for equal chances of either sign among worlds with a nonzero difference. This test concerns the direction of the difference. The preregistered primary estimand is its mean.
 
+## Which records does a balanced roster recover?
+
+Start from the gains all specialists would produce if every specialist could continue. A displaced specialist forgoes its gain and incurs its transfer loss. Each desk specializes with the same probability under both roster rules, so their expected starting totals are identical in every world. Their team score difference is exactly the difference in displaced gains plus transfer losses.
+
+| Balanced roster | Fewer displaced specialists per team | Recovered specialist gains | Avoided transfer losses | Total change in records |
+|---|---:|---:|---:|---:|
+| Sol + Opus | +0.131 | +1.00 | +0.61 | +1.61 |
+| Sol + Argon | -0.012 | -0.11 | -0.04 | -0.14 |
+| Sol + DeepSeek | +0.643 | +4.02 | +4.64 | +8.67 |
+| Opus + Argon | +0.024 | +0.07 | +0.20 | +0.27 |
+| Opus + DeepSeek | +0.190 | +1.27 | +1.77 | +3.05 |
+| Argon + DeepSeek | +0.393 | +2.27 | +3.23 | +5.50 |
+| One of each | +0.318 | +2.00 | +2.32 | +4.32 |
+
+Positive entries are improvements over the equally exposed homogeneous lottery. Entries average the same held-out worlds as the primary outcome. Components are rounded separately.
+
 ## Does the option letter account for the model contrast?
 
 The generator independently assigned A or B to the desk-specific format at each desk. Every model answering a given desk saw the same assignment. The following supplementary counts use the private incumbent prompts.

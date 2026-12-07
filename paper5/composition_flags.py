@@ -3,7 +3,7 @@ import itertools
 
 import numpy as np
 
-from composition import roster_groups, worlds
+from composition import allocation_rules, roster_groups, worlds
 from study import MODELS
 from swarm import score
 from swarm_analysis import mean_ci
@@ -183,10 +183,8 @@ def all_roster_flags(games, actions):
         '|---|---:|---:|---:|---:|',
     ]
     for name, members in roster_groups():
-        balanced = sorted(set(itertools.permutations(members)))
-        homogeneous = [(model,) * 4 for model in dict.fromkeys(members)]
         summaries = []
-        for pool in (balanced, homogeneous):
+        for pool in allocation_rules(members):
             outcomes = [retained_and_flagged(rows, actions[w], roster)
                         for w, rows in games.items() for roster in pool]
             kept, flags = np.mean(outcomes, axis=0)
