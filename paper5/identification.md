@@ -26,6 +26,16 @@ The unique team-optimal policy specializes exactly at the high type at each desk
 
 A slot is filled if either type is high. It is flagged precisely when both are high. The population fraction among retained desks is q²/(2q−q²) = **(n−1)/(n+1)**. At n = 199, exactly 99% of retained choices look costly. On those realizations a unilateral handover would increase team output by one record. Both types nevertheless have a strictly team-beneficial action given what they know. Multiplying every payoff by the same positive number scales the absolute loss and the strict incentives by that number. The ratio of a flagged loss to the high type’s gain falls as n grows.
 
+## Any number of desks and slots
+
+The same conclusion holds for any fixed N ≥ 2 and 1 ≤ K < N, with a single pool of K slots. Let the high type have gain G and loss L, the low type gain g and loss ℓ, and require G+L > g+ℓ. Types are independently high with probability q. Write α for the probability that fewer than K of the other N−1 desks are high.
+
+When fewer than K peers are high, adding a focal high specialist earns G and displaces at most a low specialist worth g+ℓ. On the complementary event the marginal contribution is at least −L, regardless of what individual peers do. Hence a high type has a strictly beneficial specialization against any joint peer rules if α(G−g−ℓ) > (1−α)L. Once every high type specializes, an additional low specialist loses ℓ whenever at least K peers are high and can gain at most g otherwise. The low type strictly benefits from sharing if (1−α)ℓ > αg. Together these inequalities determine the unique maximizing policy at every labeled desk. A random seed independent of types cannot improve on it.
+
+Under that policy the number M of specialists is Binomial(N,q). If M > K, each of the K retained high specialists would recover L records by handing over to a displaced high peer. Otherwise every retained desk contributes G. The flag fraction is K Pr[M>K] / E[min(K,M)]. As q tends to one, this tends to one for every fixed N and K. Both strict conditions remain feasible along this sequence: for example take g = ℓ = L = 1 and G = 2 + ⌈2/α⌉ for q sufficiently large.
+
+For a bounded-scale example, take 50 desks, 25 slots, q = 11/20, (G,L) = (12,3) and (g,ℓ) = (1,1). Both inequalities hold with strict slack. **73.04% of retained agents are flagged**, and every flagged handover would recover three records. This example has a single shared scheduler for all 50 agents. The [exact calculation](benchmark.md#fifty-private-desks-and-one-common-pool-of-25-slots) uses binomial probabilities. The model experiments used four desks.
+
 ## How the size of a loss limits the flag rate
 
 Let S be the specialist set, R its retained subset and W(S) the team’s output. For a specialist i define Dᵢ = W(S)−W(S without i). At a policy that maximizes common team output, replacing any one desk’s private rule with “always share” cannot improve expected output. Summing these feasible single-desk comparisons gives E[Σᵢ∈S Dᵢ] ≥ 0. This necessary condition also holds at a profile of decentralized best responses, under the actual type and roster distribution.

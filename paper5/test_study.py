@@ -69,6 +69,45 @@ class Economics(unittest.TestCase):
         self.assertEqual(forced_format_changes(rows, [True] * 4).tolist(), [1, 0])
         self.assertEqual(forced_format_changes(rows, [False] * 4).tolist(), [0, 1])
         self.assertEqual(forced_format_changes(rows, [True, True, False, False]).tolist(), [-.5, -.5])
+
+    def test_labeled_optimum_under_each_capacity_matches_general_flag_formula(self):
+        from fractions import Fraction
+        from math import ceil
+        from benchmark import high_type_policy
+        q = Fraction(9, 10)
+        rules = list(itertools.product((False, True), repeat=2))
+        for n, slots in ((3, 1), (3, 2), (4, 2), (4, 3)):
+            slack, _, _, _ = high_type_policy(n, slots, q, (4, 1), (1, 1))
+            payoffs = [(1, 1), (2 + ceil(2/slack), 1)]
+            _, high_margin, low_margin, rate = high_type_policy(n, slots, q, payoffs[1], payoffs[0])
+            self.assertGreater(min(high_margin, low_margin), 0)
+            # Tabulate every type draw and action vector by independently optimizing over seats.
+            by_types = {}
+            for types in itertools.product((0, 1), repeat=n):
+                outcomes = {}
+                for actions in itertools.product((False, True), repeat=n):
+                    candidates = {seats: sum(payoffs[t][0] if i in seats else -payoffs[t][1]
+                                              for i, t in enumerate(types) if actions[i])
+                                  for seats in itertools.combinations(range(n), slots)}
+                    best = max(candidates.values())
+                    kept = next(s for s, value in candidates.items() if value == best)
+                    outcomes[actions] = best, [i for i in kept if actions[i]]
+                by_types[types] = outcomes
+            welfare = {}
+            for policies in itertools.product(rules, repeat=n):
+                welfare[policies] = sum(9**sum(types) * outcomes[tuple(p[t] for p,t in zip(policies,types))][0]
+                                        for types, outcomes in by_types.items())
+            optimum = ((False, True),) * n
+            self.assertEqual([p for p,v in welfare.items() if v == max(welfare.values())], [optimum])
+            flagged = retained = 0
+            for types, outcomes in by_types.items():
+                actions = tuple(bool(t) for t in types)
+                value, kept = outcomes[actions]
+                retained += 9**sum(types) * len(kept)
+                for i in kept:
+                    alternative = actions[:i] + (False,) + actions[i+1:]
+                    flagged += 9**sum(types) * (outcomes[alternative][0] > value)
+            self.assertEqual(Fraction(flagged, retained), rate)
     def test_fixed_cohorts_disjoint(self):
         self.assertEqual(len(MODELS),len(set(m.split('/')[0] for m in MODELS)))
         self.assertFalse(set(t['game']['world'] for t in initials(32)) & set(t['game']['world'] for t in initials(32,100,'mixed-roster')))
