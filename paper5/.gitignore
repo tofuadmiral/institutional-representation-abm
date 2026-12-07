@@ -1,0 +1,4 @@
+evidence/*.sqlite*
+evidence/*.json
+!evidence/catalog.json
+evidence/*.lock
