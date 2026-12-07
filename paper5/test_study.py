@@ -1,0 +1,61 @@
+import itertools
+import json
+import unittest
+from unittest.mock import patch
+from tempfile import TemporaryDirectory
+from pathlib import Path
+
+import collect
+from benchmark import solve
+from study import game,manifest,values,MODELS
+from swarm import initials,score,world
+
+class Economics(unittest.TestCase):
+    def test_permutation_and_strict_conflict(self):
+        for i in range(64):
+            g=game(i,'discovery')
+            scores={}
+            for name in ('local','portable'):
+                rows=[g[name],*g['others']]
+                vals=[sum(row[0]+row[1 if j==held else 2] for j,row in enumerate(rows)) for held in range(4)]
+                self.assertEqual(vals.index(max(vals))==0,name=='local')
+                scores[name]=max(vals)
+            self.assertEqual(scores,values(g))
+            self.assertEqual(scores['portable']>scores['local'],i%4<2)
+    def test_scheduler_is_optimal_for_each_plan(self):
+        for i in range(100,132):
+            rows=world(i)['rows']
+            for b in itertools.product([False,True],repeat=4):
+                feasible=[sum((rows[d][0] if d in slots else -rows[d][1]) for d in range(4) if b[d]) for slots in itertools.combinations(range(4),2)]
+                self.assertEqual(score(rows,b)[0],max(feasible))
+    def test_private_benchmark_has_strict_incentives_and_positive_false_positives(self):
+        _,best,oracle,policies=solve()
+        self.assertLess(best,oracle)
+        for _,kept,_,harm,_,conditional in policies:
+            self.assertTrue(0<harm<kept)
+            self.assertTrue(all(delta>0 for delta,n in conditional.values()))
+    def test_fixed_cohorts_disjoint(self):
+        self.assertEqual(len(MODELS),len(set(m.split('/')[0] for m in MODELS)))
+        self.assertFalse(set(t['game']['world'] for t in initials(32)) & set(t['game']['world'] for t in initials(32,100,'mixed-roster')))
+        self.assertEqual(len(set(t['uid'] for t in manifest('discovery',32))),256)
+
+class Accounting(unittest.TestCase):
+    def test_unknown_charge_reserved_and_no_second_dispatch(self):
+        task=manifest('discovery',1)[0]
+        with TemporaryDirectory() as tmp, patch.object(collect,'DB',Path(tmp)/'calls.sqlite'),patch.object(collect,'E',Path(tmp)),patch.dict(collect.os.environ,{'OPENROUTER_API_KEY':'fixture'}),patch.object(collect.urllib.request,'urlopen',side_effect=TimeoutError()) as net:
+            collect.setup()
+            prices={task['model']:{'prompt':'0.000005','completion':'0.00003'}}
+            collect.run(task,prices,768,.2);collect.run(task,prices,768,.2)
+            self.assertEqual(net.call_count,1)
+            with collect.connect() as db:
+                reserved,accounted,state=db.execute('select reserved,accounted,state from calls').fetchone()
+            self.assertEqual(reserved,accounted);self.assertEqual(state,'unknown')
+            with patch.object(collect,'CAP',accounted):
+                task=dict(task,uid='new')
+                collect.run(task,prices,768,.2)
+            self.assertEqual(net.call_count,1)
+    def test_archives_cannot_restart_a_clean_budget(self):
+        with TemporaryDirectory() as tmp, patch.object(collect,'DB',Path(tmp)/'calls.sqlite'),patch.object(collect,'E',Path(tmp)):
+            (Path(tmp)/'earlier.jsonl.gz').touch()
+            with self.assertRaises(RuntimeError): collect.setup()
+if __name__=='__main__':unittest.main()
