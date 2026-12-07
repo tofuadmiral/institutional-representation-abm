@@ -59,7 +59,7 @@ Start from the gains all specialists would produce if every specialist could con
 | Argon + DeepSeek | +0.393 | +2.27 | +3.23 | +5.50 |
 | One of each | +0.318 | +2.00 | +2.32 | +4.32 |
 
-Positive entries are improvements over the equally exposed homogeneous lottery. Entries average the same held-out worlds as the primary outcome. Components are rounded separately.
+Positive entries are improvements over the equally exposed homogeneous lottery. Entries average the same held-out worlds as the primary outcome. The gain and loss columns use the announced desk order to break priority ties. A different optimal tie-break can change their split while preserving their sum. Components are rounded separately.
 
 ## Does the option letter account for the model contrast?
 
