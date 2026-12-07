@@ -1,6 +1,6 @@
 # Pricing an uncertain handover
 
-The archive contains 2/3 registered blocks, 16/24 worlds and 512/768 assigned replies. Fractions count decisions to specialize at Map among valid replies. Specialization always retains Map’s operator. It benefits the team at 1/4 and costs the team at 3/4.
+The archive contains 2/3 registered blocks, 16/24 worlds and 512/768 assigned replies. Fractions count decisions to specialize at Map among valid replies. Specialization always retains Map’s operator. It benefits the team at 1/4 and costs the team at 3/4. A rule using the probability alone can choose optimally throughout this panel. In a separate study, the number of committed peers stayed fixed while the better choice varied with their payoffs. [Committed-peer decisions](swarm-results.md#a-fixed-number-of-peers-competing-for-the-same-two-slots)
 
 | Configuration | Display | Incumbent at 1/4 | Incumbent at 3/4 | Coordinator at 1/4 | Coordinator at 3/4 | Low − high, own [full missing bounds] | Own − coordinator at 3/4 [full missing bounds] |
 |---|---|---:|---:|---:|---:|---:|---:|

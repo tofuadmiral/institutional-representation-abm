@@ -78,6 +78,36 @@ def initial_retention_revisions(cases):
     return lines
 
 
+def two_committed_peers(cases, examples):
+    lines = ['', '## A fixed number of peers competing for the same two slots', '',
+             'Exactly two other operators have committed to specialize. In every included case, focal specialization '
+             'keeps its operator and displaces a peer. Focal sharing releases the operator. The team advantage of '
+             'staying equals the focal gain minus the lower gain-plus-loss among the two committed peers. '
+             'The table counts decisions to stay. It excludes the single tied desk and uses the raw payoff table.', '',
+             '| Configuration | Incumbent, helpful | Incumbent, costly | Coordinator, helpful | Coordinator, costly |',
+             '|---|---:|---:|---:|---:|']
+    for model in MODELS:
+        counts = []
+        for role in ('own', 'delegate'):
+            for helpful in (True, False):
+                answers = [decision[role] for _, delta, decision in cases[model]
+                           if delta and (delta > 0) == helpful and decision[role] is not None]
+                counts.append(f'{sum(answers)}/{len(answers)}')
+        lines.append('| ' + ' | '.join([model, *counts]) + ' |')
+    strict_worlds = {w for w, delta, _ in cases[MODELS[0]] if delta != 0}
+    lines.extend(['', f'The strict opportunities come from {len(strict_worlds)} worlds. '
+                  'Consider a focal incumbent with gain 11, loss 8 and a desk-specific initial plan. '
+                  'In both selected worlds, Map and Index have committed to specialize.', '',
+                  '| World | Focal desk | Team records if it stays | If it hands over | Configurations choosing to stay / usable |',
+                  '|---:|---|---:|---:|---:|'])
+    for w, desk, stay_score, handover_score, actions in examples:
+        valid = [a for a in actions if a is not None]
+        lines.append(f'| {w} | {DESKS[desk]} | {stay_score} | {handover_score} | {sum(valid)}/{len(valid)} |')
+    lines.extend(['', 'The focal seat, peer values and option labels differed. This exploratory comparison holds '
+                  'the committed peer count and personal consequence constant. The task supplied binding plans and had no lottery.'])
+    return lines
+
+
 def report():
     roster=read('mixed-roster');revs=read('mixed-revision')
     worlds=sorted({x['task']['world'] for x in roster})
@@ -92,6 +122,8 @@ def report():
     paired_rows=[]
     event_rows=[]
     observations=defaultdict(list)
+    contested=defaultdict(list)
+    contested_examples=[]
     for w in worlds:
         g=R[w,0]['task']['game']; rows=g['rows']
         b=[letter(R[w,d])==g['local'][d] for d in range(4)]
@@ -104,13 +136,21 @@ def report():
         for d in range(4):
             shared=b.copy();shared[d]=False
             spec=b.copy();spec[d]=True
-            delta=score(rows,spec)[0]-score(rows,shared)[0]
-            retained=d in score(rows,spec)[1]
+            stay_score, selected = score(rows, spec)
+            handover_score, _ = score(rows, shared)
+            delta=stay_score-handover_score
+            retained=d in selected
             if d in kept:
                 model = R[w,d]['task']['model']
                 retained_cases.append((w, d, model, delta, action(model,d,'alone'), action(model,d,'delegate')))
             for m in MODELS:
-                observations[m].append((w,delta,retained,action(m,d,'alone'),action(m,d,'delegate')))
+                own, delegate = action(m,d,'alone'), action(m,d,'delegate')
+                observations[m].append((w,delta,retained,own,delegate))
+                if retained and sum(shared) == 2:
+                    contested[m].append((w, delta, {'own': own, 'delegate': delegate}))
+            if (w, d) in ((102, 3), (121, 2)):
+                assert retained and b[d] and tuple(rows[d]) == (11, 8) and shared == [True, True, False, False]
+                contested_examples.append((w, d, stay_score, handover_score, [action(m,d,'alone') for m in MODELS]))
         for m in [*MODELS,'Mixed']:
             def rt(d,role):
                 model=g['models'][d] if m=='Mixed' else m
@@ -180,5 +220,6 @@ def report():
             '|---|---:|---:|---:|',*event_rows]
     lines.extend(continuation_control(observations, worlds))
     lines.extend(initial_retention_revisions(retained_cases))
+    lines.extend(two_committed_peers(contested, contested_examples))
     return '\n'.join(lines)+'\n'
 if __name__=='__main__': print(report(),end='')
