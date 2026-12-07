@@ -125,6 +125,12 @@ def primary_contrast(choices, worlds):
 def manuscript_results():
     available, worlds, choices = archived_choices()
     (low, high), complete = primary_contrast(choices, worlds)
+    first = worlds[0]
+    rows, _ = problem(first)
+    low_scores, high_scores = (returns(rows, q) for q in (1, 3))
+    action_name = {0: 'handed over', 1: 'stayed', None: 'gave no usable decision'}
+    first_actions = [action_name[choices[first, MODELS[3], 'own', display, q]]
+                     for display, q in itertools.product(('table','totals'), (1,3))]
     lines = [
         r'\section{Known peer uncertainty at a fixed personal stake}',
         'Map decides whether to specialize before an independent lottery binds the plan at Shelf. '
@@ -136,12 +142,16 @@ def manuscript_results():
         r'\paragraph{A decision that a stable preference for staying cannot explain.} '
         r'Let $B$ be the committed Index gain. If Map stays, the two possible team scores are $B+g_m$ when Shelf shares and $B+g_m-\ell_s$ when Shelf specializes. '
         r'If Map leaves, they are $B$ and $B+g_s$. Raising $q$ therefore moves probability toward the worse score within the stay option and the better score within the leave option. '
-        'Any expected-utility decision maker who strictly prefers more team output within each continuation state has a strictly decreasing advantage from staying. '
+        r'For any fixed utility $u(W,r)$ of team output $W$ and focal continuation $r$, strictly increasing in $W$ at each $r$, the expected-utility advantage from staying is strictly decreasing in $q$. '
         'Its utility may value its own continuation and be nonlinear in records. With stable preferences and accurate consequences, it cannot hand over at the lower probability and stay at the higher one. '
         'If fresh calls draw different preferences from a common distribution, such a pair can occur by chance. The population probability of staying must still weakly decrease.', '',
         r'Conversely, any two stay probabilities $p_L\ge p_H$ can arise from three rules for the same world. Mix always staying with weight $p_H$, '
         r'staying only when helpful with weight $p_L-p_H$, and always leaving with weight $1-p_L$. A sufficiently large continuation bonus, a zero bonus, and a sufficiently large penalty implement these rules, respectively. '
         'The observed probability response alone therefore cannot recover individual preferences.', '',
+        f'In the first archived lottery world, staying at the lower probability yielded {float(low_scores[1]):g} expected team records above baseline and handing over yielded {float(low_scores[0]):g}. '
+        f'At the higher probability, staying yielded {float(high_scores[1]):g} and handing over {float(high_scores[0]):g}. '
+        f'On the raw table the DeepSeek incumbent {first_actions[0]} at the lower probability and {first_actions[1]} at the higher probability. '
+        f'With both expected totals printed it {first_actions[2]} at the lower probability and {first_actions[3]} at the higher one. These were four separate completions.', '',
         f'The archived results cover {len(available)} of three registered blocks, {len(worlds)} of 24 worlds and {len(choices)} of 768 assignments. '
         'The primary contrast is the incumbent specialization rate at low minus high peer probability on the raw payoff table, weighting the four configurations equally. '
         f'Allowing either action for each missing reply gives bounds of $[{100*low:+.1f},{100*high:+.1f}]$ percentage points on these worlds.',
