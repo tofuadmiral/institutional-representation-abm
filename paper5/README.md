@@ -21,7 +21,7 @@ Four desks share an objective and a limited number of places on the next shift. 
 | [Matched private design](matched-protocol.md) and [exploratory team replay](composition-exploration.md) | Do the four models use the same private evidence differently, and how do their decisions combine? |
 | [Fixed-bonus check](revealed.md) and [beliefs about peers](peer-beliefs.md) | Which choices can a constant continuation bonus or a common belief about other specialists rationalize? |
 | [Known-probability protocol](forecast-protocol.md) | When personal continuation is held fixed, does the decision reverse as the risk of displacing a peer changes? |
-| [Private operating-mode protocol](private-mode-protocol.md) | Does DeepSeek's private format choice change at a common output cap? |
+| [Private operating-mode protocol](private-mode-protocol.md) and [results](private-mode-results.md) | Does DeepSeek's private format choice change at a common output cap? |
 
 In held-out world 2, DeepSeek’s Map decision specialized under both rosters. Handing over would have increased output from 9 to 14 in the all-DeepSeek roster and reduced it from 20 to 10 in the balanced roster. At a stricter threshold of at least five records lost, 51.5% of retained incumbents were flagged under the homogeneous lottery and 4.6% under the balanced assignment. [Worked case and tie analysis](composition-theory.md) · [Loss thresholds](composition-holdout-flags.md)
 
@@ -44,7 +44,7 @@ The primary comparison uses one high-capability model per family. The serving si
 | Google | `google/gemini-4-argon` | Google | Low | 3,072 |
 | DeepSeek | `deepseek/deepseek-v4-pro-0813` | DeepInfra FP8 | Non-thinking | 768 |
 
-The [operating-mode sensitivity study](reasoning-protocol.md) repeats selected decisions using the same DeepSeek model and route at both tried settings. Low reasoning with the longer allowance delivered an optimal action on 78/80 assigned revisions, compared with 31/80 under non-thinking with the shorter allowance. A [matched private check](private-mode-protocol.md) now holds the output cap fixed. [Operating-mode results](reasoning-results.md)
+The [operating-mode sensitivity study](reasoning-protocol.md) repeats selected decisions using the same DeepSeek model and route at both tried settings. Low reasoning with the longer allowance delivered an optimal action on 78/80 assigned revisions, compared with 31/80 under non-thinking with the shorter allowance. On the same 56 private desks with all four endpoints at low reasoning and 3,072 tokens, Sol, Opus and Argon specialized on 5/56, 27/56 and 14/56. DeepSeek returned one usable answer, which chose shared records. All 55 other replies reached the output limit. With thinking disabled at the same cap it specialized on 54/56. With low reasoning and 8,192 tokens it specialized on four of 25 valid replies, or at most 35/56 even if every missing answer specialized. Changing between these latter two packages reduced the balanced-roster advantage by at least 7.05 records on the same worlds under every completion of the missing choices. [Revision results](reasoning-results.md) · [Private model comparison and bounds](private-mode-results.md)
 
 ## Reproduce the results offline
 
