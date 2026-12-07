@@ -14,10 +14,11 @@ Each admission appears once. Known charges use returned OpenRouter usage. Accoun
 | mixed-roster | 128 | 125 | 3 | 0.738669 | 0.754847 |
 | native-check | 16 | 0 | 16 | 0.000000 | 0.338850 |
 | pilot | 12 | 8 | 0 | 0.045786 | 0.045787 |
+| private-modes | 168 | 82 | 0 | 1.539593 | 1.539689 |
 | reasoning | 160 | 157 | 3 | 0.406622 | 0.462417 |
 | roster | 128 | 96 | 0 | 1.064695 | 1.064708 |
 | site-check | 16 | 13 | 0 | 0.157924 | 0.157930 |
 | site-smoke | 1 | 1 | 0 | 0.000358 | 0.000358 |
-| **Total archived** | **3657** | **3550** | **45** | **15.565177** | **16.679756** |
+| **Total archived** | **3825** | **3632** | **45** | **17.104769** | **18.219445** |
 
 Technical routing checks and the two preliminary format pilots are included in the cost ceiling. The substantive comparisons use one model per family.

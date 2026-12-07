@@ -34,6 +34,25 @@ def tasks():
     return jobs
 
 
+def paired_action_bounds(decisions, worlds, mode):
+    bounds, observed = [], []
+    for w in worlds:
+        pairs = [(decisions[w,d,mode], decisions[w,d,'none-3072']) for d in range(4)]
+        lower = [(0 if a is None else a) - (1 if b is None else b) for a,b in pairs]
+        upper = [(1 if a is None else a) - (0 if b is None else b) for a,b in pairs]
+        bounds.append((np.mean(lower), np.mean(upper)))
+        if all(a is not None and b is not None for a,b in pairs):
+            observed.append(np.mean([a-b for a,b in pairs]))
+    return np.asarray(bounds), observed
+
+
+def world_envelope(bounds):
+    rng = np.random.default_rng(50025)
+    draws = rng.integers(len(bounds), size=(20000,len(bounds)))
+    means = bounds[draws].mean(axis=1)
+    return np.quantile(means[:,0], .025), np.quantile(means[:,1], .975)
+
+
 def report():
     boards, base = worlds('composition','own')
     decisions = {}
@@ -50,30 +69,22 @@ def report():
              'Return uses the registered shared-record default. The bounds on the allocation gain allow each missing action to take either value consistently across rosters.', '',
              '| DeepSeek request | Valid / 56 | Chose desk-specific / valid | Balanced Sol–DeepSeek | Homogeneous lottery | Balanced − homogeneous [95% paired world bootstrap] | Full missingness bounds on gain |',
              '|---|---:|---:|---:|---:|---:|---:|']
+    score_bounds = {}
     for mode in SETTINGS:
         complete = [v for (w,d,s),v in decisions.items() if s==mode and v is not None]
         choices = {w: dict(base[w]) for w in boards}
         for w,d in itertools.product(boards, range(4)):
             choices[w][d,MODELS[3]]=decisions[w,d,mode]
         mix, pure, lo, hi = estimate(boards,choices,(MODELS[0],MODELS[0],MODELS[3],MODELS[3])).T
+        score_bounds[mode] = np.column_stack((lo, hi))
         lines.append(f'| {mode} | {len(complete)}/56 | {sum(complete)}/{len(complete)} | {mix.mean():.2f} | {pure.mean():.2f} | '
                      f'{mean_ci(mix-pure)} | [{lo.mean():+.2f}, {hi.mean():+.2f}] |')
-    bounds, observed = [], []
-    for w in boards:
-        pairs = [(decisions[w,d,'low-3072'],decisions[w,d,'none-3072']) for d in range(4)]
-        bounds.append(np.mean([((0 if a is None else a)-(1 if b is None else b),
-                                (1 if a is None else a)-(0 if b is None else b)) for a,b in pairs], axis=0))
-        if all(a is not None and b is not None for a,b in pairs):
-            observed.append(np.mean([a-b for a,b in pairs]))
+    bounds, observed = paired_action_bounds(decisions, sorted(boards), 'low-3072')
     low, high = np.mean(bounds,axis=0)
     lines += ['', f'The registered low-minus-non-thinking contrast at 3,072 tokens has full missingness bounds [{low:+.1%}, {high:+.1%}]. '
               f'The paired estimate on {len(observed)} complete worlds is {mean_ci(observed) if observed else "undefined"} in probability units. '
               'This comparison holds the requested allowance fixed. Higher hidden reasoning use can still affect whether the service delivers a final answer.']
-    bounds=np.asarray(bounds)
-    rng=np.random.default_rng(50025)
-    resampled=bounds[rng.integers(len(boards),size=(20000,len(boards)))].mean(axis=1)
-    lower=np.quantile(resampled[:,0],.025)
-    upper=np.quantile(resampled[:,1],.975)
+    lower, upper = world_envelope(bounds)
     lines+=['', f'Resampling all 14 worlds gives an envelope from {lower:+.1%} to {upper:+.1%} using the lower and upper missingness bounds in each resample. '
             'This supplementary uncertainty description retains worlds with incomplete output.', '',
             '| DeepSeek request | Output-limit nonanswers | Other nonanswers | Median billed completion tokens among receipts |',
@@ -111,6 +122,19 @@ def report():
         value, vlo, vhi=np.mean(scores,axis=0)
         lines.append(f'| {model} | {valid}/{n} | {chosen}/{valid} | [{chosen/n:.1%}, {(chosen+n-valid)/n:.1%}] | '
                      f'{value:.2f} | [{vlo:.2f}, {vhi:.2f}] |')
+    longer, _ = paired_action_bounds(decisions, sorted(boards), 'low-8192')
+    lo, hi = longer.mean(axis=0)
+    left, right = world_envelope(longer)
+    comparison = score_bounds['low-8192'] - score_bounds['none-3072'][:, ::-1]
+    lo_score, hi_score = comparison.mean(axis=0)
+    left_score, right_score = world_envelope(comparison)
+    lines.extend(['', '## What survives every completion of the longer requests?', '',
+                  f'Comparing low reasoning at 8,192 with non-thinking at 3,072 changes both the effort and the allowance. '
+                  f'The low-minus-non-thinking difference in desk-specific choices lies between {100*lo:+.1f} and {100*hi:+.1f} percentage points on the assigned cases. '
+                  f'The endpoint envelope from resampling worlds is [{100*left:+.1f}, {100*right:+.1f}] percentage points.', '',
+                  f'The change in the balanced-minus-homogeneous team advantage lies between {lo_score:+.2f} and {hi_score:+.2f} records per team. '
+                  f'The paired world-bootstrap endpoint envelope is [{left_score:+.2f}, {right_score:+.2f}] records. '
+                  'This supplementary package contrast uses the same 14 worlds, the same Sol replies, and one consistent action for each missing DeepSeek choice in every roster where it appears.'])
     return '\n'.join(lines)+'\n'
 
 
