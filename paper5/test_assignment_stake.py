@@ -102,3 +102,17 @@ class AssignmentHoldout(unittest.TestCase):
             self.assertEqual(t['rosters'][ref],t['own'])
             self.assertNotEqual(t['rosters'][alt],t['own'])
             self.assertEqual(sorted(b-a for a,b in zip(t['scores'][ref],t['scores'][alt])),[0,1])
+
+    def test_holdout_counts_worlds_and_unresolved_cases_once(self):
+        from assignment_stake import HOLDOUT
+        from assignment_stake_analysis import holdout_summary
+        obs = {(HOLDOUT,w,m,'10'):0 for w in range(29) for m in MODELS}
+        self.assertAlmostEqual(holdout_summary(obs)[3], 1-.05**(1/29))
+        obs[HOLDOUT,0,MODELS[0],'10'] = 1
+        obs[HOLDOUT,0,MODELS[1],'10'] = None
+        obs[HOLDOUT,1,MODELS[2],'10'] = None
+        obs[HOLDOUT,2,MODELS[0],'10'] = 1
+        obs[HOLDOUT,2,MODELS[1],'10'] = 1
+        found, unknown, n, upper = holdout_summary(obs)
+        self.assertEqual((found,unknown,n),(2,1,29))
+        self.assertGreater(upper, 3/29)
