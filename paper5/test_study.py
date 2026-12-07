@@ -83,6 +83,18 @@ class Economics(unittest.TestCase):
                 mixed,pure=roster_returns(rows,actions,roster)
                 self.assertGreaterEqual(mixed+1e-12,pure)
 
+    def test_matched_operator_comparison_reproduces_marginal_flag_counts(self):
+        from composition_flags import matched_retention,metrics
+        a,b=MODELS[0],MODELS[3]
+        rows=[(10,13),(10,4),(12,7),(6,9)]
+        actions={(d,m):m==b for d,m in itertools.product(range(4),(a,b))}
+        counts=matched_retention({0:rows},{0:actions})[0]
+        self.assertEqual(counts.sum(),24)
+        expected=metrics(rows,actions)
+        self.assertAlmostEqual(counts[:,:,:,1].sum()/6,expected[0,1])
+        self.assertAlmostEqual(counts[:,:,1,:].sum()/6,expected[1,1])
+        self.assertEqual(counts[1,1,1,0].sum(),6)
+
     def test_handover_cutoff_prices_every_tied_optimal_allocation(self):
         from composition_flags import gain_from_handover
         rows=[(9,10),(6,13),(4,3),(9,13)]

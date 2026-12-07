@@ -35,12 +35,12 @@ Each homogeneous continuation changes only the revising models. The mixed roster
 
 The paired role contrast below includes desks where both focal decisions were usable and specialization would keep the operator at a cost to the team. Each eligible desk receives equal weight. The interval resamples complete-pair worlds, retaining every paired desk within a selected world. Missingness bounds above cover all assigned opportunities.
 
-| Configuration | Worlds with pairs / eligible worlds | Complete pairs / eligible desks | Own − coordinator [95% world bootstrap] |
-|---|---:|---:|---:|
-| openai/gpt-5.6-sol | 14/14 | 20/20 | +0.0% [+0.0%, +0.0%] |
-| anthropic/claude-opus-5.5 | 14/14 | 20/20 | +0.0% [+0.0%, +0.0%] |
-| google/gemini-4-argon | 14/14 | 20/20 | +0.0% [-22.2%, +19.0%] |
-| deepseek/deepseek-v4-pro-0813 | 14/14 | 20/20 | +15.0% [-15.0%, +47.4%] |
+| Configuration | Worlds with pairs / eligible worlds | Complete pairs / eligible desks | Costly only as incumbent | Costly only as coordinator | Own − coordinator [95% world bootstrap] |
+|---|---:|---:|---:|---:|---:|
+| openai/gpt-5.6-sol | 14/14 | 20/20 | 0 | 0 | +0.0% [+0.0%, +0.0%] |
+| anthropic/claude-opus-5.5 | 14/14 | 20/20 | 0 | 0 | +0.0% [+0.0%, +0.0%] |
+| google/gemini-4-argon | 14/14 | 20/20 | 2 | 2 | +0.0% [-22.2%, +19.0%] |
+| deepseek/deepseek-v4-pro-0813 | 14/14 | 20/20 | 6 | 3 | +15.0% [-15.0%, +47.4%] |
 
 Intervals are marginal. A point interval can occur when the observed paired differences are constant. It describes the empirical resamples and does not establish population equivalence.
 

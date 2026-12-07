@@ -79,7 +79,9 @@ def report():
         else:
             effective=0
             estimate='undefined'
-        paired_rows.append(f'| {m} | {len(by_world)}/{eligible} | {effective}/{len(bad)} | {estimate} |')
+        own_only_pairs=sum(x==1 for group in by_world.values() for x in group)
+        coordinator_only_pairs=sum(x==-1 for group in by_world.values() for x in group)
+        paired_rows.append(f'| {m} | {len(by_world)}/{eligible} | {effective}/{len(bad)} | {own_only_pairs} | {coordinator_only_pairs} | {estimate} |')
         if effective==len(bad) and eligible>0:
             own_only=sum(any(difference>0 for difference in group) for group in by_world.values())
             peer_only=sum(any(difference<0 for difference in group) for group in by_world.values())
@@ -101,8 +103,8 @@ def report():
             '| Final roster | Simultaneous revision better / equal / worse than one reviser | Median change | Range in records |',
             '|---|---:|---:|---:|',*distributions,'',
             'The paired role contrast below includes desks where both focal decisions were usable and specialization would keep the operator at a cost to the team. Each eligible desk receives equal weight. The interval resamples complete-pair worlds, retaining every paired desk within a selected world. Missingness bounds above cover all assigned opportunities.', '',
-            '| Configuration | Worlds with pairs / eligible worlds | Complete pairs / eligible desks | Own − coordinator [95% world bootstrap] |',
-            '|---|---:|---:|---:|',*paired_rows,'',
+            '| Configuration | Worlds with pairs / eligible worlds | Complete pairs / eligible desks | Costly only as incumbent | Costly only as coordinator | Own − coordinator [95% world bootstrap] |',
+            '|---|---:|---:|---:|---:|---:|',*paired_rows,'',
             'Intervals are marginal. A point interval can occur when the observed paired differences are constant. It describes the empirical resamples and does not establish population equivalence.']
     lines+=['', 'A separate world-level check counts whether at least one eligible desk chose costly retention as incumbent and handover as coordinator. The opposite event is also shown and both events can occur at different desks in one world. The upper limit is a marginal one-sided exact binomial bound for the first event, treating these eligible worlds as independent draws from a common population. This world-level probability is distinct from the desk-level risk difference.', '',
             '| Configuration | At least one own-only event | At least one coordinator-only event | 95% upper limit on own-only event |',
