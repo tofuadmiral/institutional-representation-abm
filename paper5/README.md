@@ -10,6 +10,10 @@ Four desks share an objective and a limited number of places on the next shift. 
 
 A smaller bonus can survive even full disclosure. With a half-record bonus, the same incumbent makes the team-optimal choice whichever peer plan it sees. Keep the prior and payoffs fixed, and let the supervisor report a high chance of competition without revealing the actual plan. A calibrated report separates the two objectives on 99.35% of trials with a high, priority-winning incumbent, with a quarter-record utility margin for each decision. This is the maximum possible frequency at that margin. [Partial-disclosure proof and example](identification.md#when-partial-disclosure-is-more-informative-about-the-objective)
 
+**Both roles responded to the team payoff with peer probability fixed at one half.** Across the four configurations and 24 new worlds, making staying beneficial instead of costly raised the incumbent's stay rate by 60.4–60.9 percentage points and the outside coordinator's by 64.6–65.1. The 95% interval for the difference spans −12.0 to +3.6 points. A ten-point incumbent deficit remains plausible. On raw tables, DeepSeek retained on 41/48 costly decisions as incumbent and 28/48 as coordinator. It also retained more often as incumbent when staying helped. With verified expected totals, every configuration chose the team-optimal action on all 48 of its matched decisions. Those controls cover 12 worlds and a one-record team advantage in either direction. [Prospective protocol](fixed-risk-protocol.md) · [Results and uncertainty](fixed-risk-results.md) · [Constant-bonus bounds](revealed.md)
+
+![Incumbent and coordinator retention for each model as the team payoff of staying changes at a fixed peer probability](fixed-risk-choices.png)
+
 **Team composition changes the diagnosis at fixed individual behavior.** In 14 held-out worlds, every desk had a 50% chance of receiving Sol and a 50% chance of receiving DeepSeek. Teams that always had two of each earned 13.13 records above baseline. Teams that drew either four Sol or four DeepSeek earned 4.46. Each desk's distribution of format choices was identical under the two allocation rules. The share of retained operators flagged for costing the team output was 15.7% and 75.8%, respectively. Publicly assigning two random desks to specialize earned 14.68. It tied the balanced team on six worlds and beat it on eight. The primary endpoint was team output. Flag rates were supplementary. [Allocation proof](composition-theory.md) · [Registered protocol](composition-protocol.md) · [Held-out scores](composition-holdout.md) · [Held-out flags](composition-holdout-flags.md)
 
 ![Expected team scores and costly-retention rates on exploratory and held-out worlds](composition-outcomes.png)
@@ -26,6 +30,7 @@ A smaller bonus can survive even full disclosure. With a half-record bonus, the 
 | [Fixed-bonus check](revealed.md) and [beliefs about peers](peer-beliefs.md) | Which choices can a constant continuation bonus or a common belief about other specialists rationalize? |
 | [Known-probability protocol](forecast-protocol.md) and [cumulative results](forecast-results.md) | When personal continuation is held fixed, does the decision reverse as the risk of displacing a peer changes? |
 | [Private operating-mode protocol](private-mode-protocol.md) and [results](private-mode-results.md) | Does DeepSeek's private format choice change at a common output cap? |
+| [Fixed-risk design](fixed-risk-protocol.md) and [results](fixed-risk-results.md) | At a fixed peer probability, how does the team cost of staying change incumbent and coordinator decisions? |
 
 **Known peer uncertainty.** The archived lottery covers 24 of 24 registered worlds. Staying always keeps the operator. Changing the peer lottery from one quarter to three quarters makes handing over better for the team. On the raw payoff table, incumbent retention fell by 66.7 to 67.7 percentage points, allowing either action for each missing reply. The counts of complete pairs in which the incumbent stayed only when helpful were Sol 24/24, Opus 17/24, Argon 24/24, and DeepSeek 4/23. With expected team totals printed, the counts were Sol 24/24, Opus 24/24, Argon 24/24, and DeepSeek 24/24. The archived blocks delivered 765 usable decisions from 768 assignments. [Paired decisions and missingness bounds](forecast-results.md)
 
@@ -59,7 +64,7 @@ The [operating-mode sensitivity study](reasoning-protocol.md) repeats selected d
 From the repository root with the project’s Python requirements installed, these commands run the focused tests and compare every numerical report and the manuscript’s cohort table byte for byte with their regenerated versions. They need no API credentials. Add `--refresh` to the replay command to write changed reports locally. [Cost accounting](accounting.md)
 
 ```bash
-python -m unittest discover -s paper5 -p test_study.py
+python -m unittest discover -s paper5 -p 'test*.py'
 python paper5/replay.py
 ```
 

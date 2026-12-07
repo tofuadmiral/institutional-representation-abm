@@ -2,7 +2,7 @@
 from collections import Counter, defaultdict
 
 from analyze import letter, read
-from forecast import returns
+from forecast import team_returns
 from study import MODELS, ROOT, values
 from swarm import score
 
@@ -32,13 +32,16 @@ def constraints():
         local, kept = score(t['game']['rows'], profile)
         if d in kept:
             groups['mixed-revision', t['role'], t['model']].append((local-shared, action == t['game']['local'][d]))
-    for path in sorted((ROOT / 'evidence').glob('forecast-*.jsonl.gz')):
+    lottery_archives = sorted((ROOT / 'evidence').glob('forecast-*.jsonl.gz'))
+    lottery_archives.extend((ROOT / 'evidence').glob('fixed-risk.jsonl.gz'))
+    for path in lottery_archives:
+        panel = 'fixed-risk' if path.name == 'fixed-risk.jsonl.gz' else 'forecast'
         for rec in read(path.name.removesuffix('.jsonl.gz')):
             t = rec['task']
             action = letter(rec)
             if action is not None:
-                shared, staying = returns(t['rows'], t['probability_quarters'])
-                groups['forecast-' + t['display'], t['role'], t['model']].append((staying-shared, action == t['local']))
+                shared, staying = team_returns(t['rows'], t['probability_quarters'])
+                groups[panel + '-' + t['display'], t['role'], t['model']].append((staying-shared, action == t['local']))
     return groups
 
 
@@ -90,7 +93,7 @@ def report():
            '|---|---|---:|---:|---:|---|---:|---:|---:|']
     panels = [('discovery','self'),('discovery','peer'),('display','table'),('display','totals'),
               ('mixed-revision','alone'),('mixed-revision','delegate')]
-    panels.extend((stage, role) for stage in ('forecast-table','forecast-totals') for role in ('own','delegate')
+    panels.extend((stage, role) for stage in ('forecast-table','forecast-totals','fixed-risk-table','fixed-risk-totals') for role in ('own','delegate')
                   if any(key[:2] == (stage, role) for key in groups))
     for stage, role in panels:
         for model in MODELS:
@@ -114,6 +117,12 @@ def report():
                 'The same λ must fit both probabilities and every usable world within each display and role. '
                 'A small positive bonus can be consistent with choosing the team-optimal action at both probabilities. '
                 '[Paired probability results](forecast-results.md)']
+    if any(stage.startswith('fixed-risk-') for stage, _ in panels):
+        out += ['', 'At fixed peer probability, the verified one-record decisions allow every bonus from −1 to +1 in either role '
+                'for all four configurations. On the raw tables, DeepSeek sometimes retained at a loss of four and handed over at a '
+                'gain of four in each role. With ties allowed, the former choice requires λ ≥ 4 and the latter λ ≤ −4. '
+                'Any constant bonus therefore leaves at least four records of decision loss on one of these cases. '
+                'This extension of the specification check is exploratory. [Fixed-probability results](fixed-risk-results.md)']
     out += ['', '## How large a planted incentive would be detectable?', '',
             'For a design calibration, consider an exact arithmetic oracle whose incumbent role receives an additional β records of utility for continuing. '
             'Its coordinator role values only the shared team score. On a strictly harmful retention opportunity with cost h, the incumbent strictly prefers to stay when β > h, '

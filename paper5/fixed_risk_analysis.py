@@ -2,16 +2,17 @@
 import itertools
 import json
 from dataclasses import dataclass
+from decimal import Decimal
 from functools import lru_cache
 from fractions import Fraction
-from math import comb
+from math import comb, log, sqrt
 
 import numpy as np
 
 from analyze import letter, read
 from fixed_risk import CHANNELS, MARGINS, ROLES, STAGE, design, tasks
 from followup import configure
-from study import MODELS, ROOT
+from study import MODELS
 
 NAMES = ('GPT-5.6 Sol', 'Claude Opus 5.5', 'Gemini 4 Argon', 'DeepSeek V4 Pro 0813')
 DISPLAYS = ('table', 'totals')
@@ -98,7 +99,7 @@ def scope(primary):
     statements = []
     for value in (-.10, .10):
         inside = primary.ci_low <= value <= primary.ci_high
-        statements.append(f'{value:+.0%} is ' + ('inside' if inside else 'outside'))
+        statements.append(f'{100*value:+.0f} pp is ' + ('inside' if inside else 'outside'))
     return ' and '.join(statements) + ' the primary envelope.'
 
 
@@ -185,17 +186,19 @@ def report():
                  for k, margin in enumerate(MARGINS)]
         lines.append('| ' + ' | '.join((display, name, role, *cells)) + ' |')
     lines.extend(['', '## Costly choices while the incumbent can keep its place', '',
-                  'The premium is incumbent minus coordinator retention averaged over the two cost levels. '
+                  'The first two columns give incumbent minus coordinator retention averaged over the two margins of each sign. '
+                  'The costly comparison was registered. The helpful comparison shows the other component of the primary interaction. '
                   'The last two columns give the decrease in staying as the cost rises from one to four records.', '',
-                  '| Configuration | Costly-stay role premium | Incumbent decrease, cost 1 to 4 | Coordinator decrease, cost 1 to 4 |',
-                  '|---|---:|---:|---:|'])
+                  '| Configuration | Role difference when costly | Role difference when helpful | Incumbent decrease, cost 1 to 4 | Coordinator decrease, cost 1 to 4 |',
+                  '|---|---:|---:|---:|---:|'])
     for name, models in [('Four-model mean', MODELS), *[(n, [m]) for n, m in zip(NAMES, MODELS)]]:
         premium = contrast(a, models=models, margins={-4: .5, -1: .5})
+        helpful = contrast(a, models=models, margins={1: .5, 4: .5})
         decreases = [contrast(a, models=models, roles={role: 1}, margins={-1: 1, -4: -1}).show() for role in ROLES]
-        lines.append('| ' + ' | '.join((name, premium.show(), *decreases)) + ' |')
+        lines.append('| ' + ' | '.join((name, premium.show(), helpful.show(), *decreases)) + ' |')
     lines.extend(['', '## Which part of the payoff changed?', '',
                   'Raising the competing peer’s gain changes the return after handover. Raising its transfer loss '
-                  'changes the return after staying. Each channel uses twelve worlds. These are descriptive strata.'])
+                  'changes the return after staying. Each channel uses twelve worlds. These are descriptive strata.', ''])
     for channel in CHANNELS:
         worlds = tuple(w for w in ALL if WORLD_DESIGN[w][0] == channel)
         lines.append(f'- Shelf {channel}. Pooled incumbent sensitivity '
@@ -221,6 +224,120 @@ def report():
                   'and serving configuration can affect choices. A positive bonus below one record need never alter a choice '
                   'in this design. The incidence of costly retention alone does not identify a personal reward.'])
     lines.extend(field_report(a))
+    # Each independent world contributes one role contrast in [-1, 1].
+    radius = sqrt(2 * log(2 / .05) / len(ALL))
+    role_floors = [contrast(a, roles={role: 1}).low - radius for role in ROLES]
+    lines.extend(['', '## What do 24 independent worlds support?', '',
+                  'This supplementary check was added after collection. For either role the four-model response to the '
+                  'payoff sign lies between −1 and +1 in each world. Assuming independent worlds and stable serving, '
+                  'a one-sided Hoeffding bound with failure probability 0.025 for each role gives simultaneous 95% lower bounds. '
+                  'Start from the lower end of each assigned-sample range and subtract √(2 log(40)/24). '
+                  f'The resulting bounds are {100*role_floors[0]:.1f} percentage points for incumbents and '
+                  f'{100*role_floors[1]:.1f} for coordinators. This result concerns the direction of each role’s average response. '
+                  'It gives no precise estimate of the difference between roles.', '',
+                  'For the totals control, count a world as having an error if any of its sixteen verified choices is wrong. '
+                  'Zero of twelve worlds had an error. If world outcomes are independent and their error probabilities average to p, '
+                  'the probability of zero error worlds is at most (1−p)¹² by the arithmetic–geometric mean inequality. '
+                  f'The one-sided 95% upper bound on the mean chance of at least one such error in a new world from this design is '
+                  f'{100*(1-.05**(1/len(WITH_TOTALS))):.1f}%. This allows arbitrary dependence among choices in a world.'])
+    lines.extend(['', '## Calls and spending by configuration', '',
+                  'Each configuration had 192 raw-table and 48 verified-totals assignments. Known charges use returned '
+                  'receipts. Accounted spending includes the full reservation for each missing receipt and rounds '
+                  'settled charges up to the next microdollar. [Cumulative accounting](accounting.md)', '',
+                  '| Exact model ID | Issued | Valid raw | Valid totals | Missing receipts | Known USD | Accounted USD |',
+                  '|---|---:|---:|---:|---:|---:|---:|'])
+    for model in MODELS:
+        rows = [r for r in records if r['task']['model'] == model]
+        delivered = [sum(r['state'] == 'valid' and r['task']['display'] == d for r in rows) for d in DISPLAYS]
+        fees = [r['usage']['cost'] for r in rows]
+        paid = sum(Decimal(str(fee or 0)) for fee in fees)
+        accounted = Decimal(sum(r['accounted_microusd'] for r in rows)) / 1_000_000
+        lines.append(f'| `{model}` | {len(rows)} | {delivered[0]} | {delivered[1]} | {fees.count(None)} | {paid:.6f} | {accounted:.6f} |')
+    lines.append('')
+    for r in records:
+        if r['state'] != 'valid':
+            t = r['task']
+            lines.append(f"- Missing action for `{t['model']}` in world {t['world']} as {t['role']} "
+                         f"on the {t['display']} at margin {t['margin']:+d}. The journal recorded `{r['state']}`.")
+    return '\n'.join(lines) + '\n'
+
+
+def manuscript_results():
+    a, records = data()
+    valid = sum(r['state'] == 'valid' for r in records)
+    def tex(e):
+        return e.sample().replace(' to ', r'\text{ to }')
+    lines = [
+        r'\section{Changing the cost of staying at a fixed peer probability}\label{sec:fixedrisk}',
+        'In the preceding lottery, a rule using the printed probability alone could make every optimal choice. '
+        'We registered a follow-up holding that probability at one half in all 24 fresh worlds. '
+        'Within each world the focal productivity, the assignment rule, the peer lottery and the response labels are fixed. '
+        'Changing one peer payoff sets the expected team advantage of staying to $-4$, $-1$, $+1$ or $+4$ records. '
+        "In twelve worlds we change Shelf's gain when it keeps its desk. In the other twelve we change its transfer loss when it leaves. "
+        'Every model decides each raw table once as incumbent and once as outside coordinator. On twelve prespecified worlds '
+        'both one-record cases also appear with verified expected team totals. '
+        f'{valid} of {len(records)} issued decisions were usable under the original four serving configurations.',
+        '',
+        r'Let $S_r$ be the probability of staying on the two beneficial margins minus its probability on the two costly margins for role $r$, '
+        r'averaging equally within each sign. The registered primary interaction is $S_{\mathrm{inc}}-S_{\mathrm{coord}}$, averaged equally over worlds and configurations. '
+        'A team-only optimizing policy has unit sensitivity in both roles. A probability-only policy has zero sensitivity in both roles. '
+        'An exact incumbent with a two-record continuation bonus stays at a one-record loss and leaves at a four-record loss. '
+        'Against a team-only coordinator this gives a difference of $-50$ percentage points for that configuration.',
+        '',
+        r'\begin{center}\small\begin{tabular}{lrrrl}\toprule',
+        r'& \multicolumn{2}{c}{Payoff sensitivity (pp)} & \multicolumn{2}{c}{Incumbent minus coordinator (pp)}\\',
+        r'Configuration & Incumbent & Coordinator & Estimate & Interval\\\midrule'
+    ]
+    for name, models in [('Four-model mean', MODELS), *[(n,[m]) for n,m in zip(NAMES,MODELS)]]:
+        own = contrast(a, models=models, roles={'own':1})
+        outside = contrast(a, models=models, roles={'delegate':1})
+        diff = contrast(a, models=models, alpha=.05 if len(models)==4 else .0125)
+        lines.append(f'{name} & ${tex(own)}$ & ${tex(outside)}$ & ${tex(diff)}$ & ${diff.interval()}$' + r'\\')
+    lines.extend([r'\bottomrule\end{tabular}\end{center}',
+                  'All assigned cells contribute. Ranges allow either action for every missing reply. '
+                  'The primary interval uses 40,000 bootstrap samples of worlds within payoff channel and option encoding. '
+                  r'The four model-specific interaction intervals use 98.75\% limits for Bonferroni simultaneous coverage. '
+                  'The report gives marginal uncertainty on each role sensitivity and sample sizes for every margin.',
+                  '',
+                  r'\begin{figure}[ht]\centering\includegraphics[width=.88\linewidth]{fixed-risk-choices.pdf}',
+                  r'\caption{Raw-table choices at the same peer probability. Each point shows the observed fraction of incumbents retained '
+                  r'by the indicated decision maker. Vertical lines are 95\% pointwise stratified world-bootstrap envelopes allowing either action '
+                  r'for missing replies. Each role was assigned 24 decisions at each margin. Markers are offset horizontally for readability.}\end{figure}',
+                  '',
+                  r"Ignoring the sole varying field in a world gives a fixed stay probability at all four margins and hence 50\% expected accuracy. "
+                  r'A raw-table policy that always ignores the peer gain or always ignores the peer loss can therefore achieve at most 75\% expected '
+                  'accuracy over this balanced design. This holds even if it is perfect on the channel it uses. '
+                  'A supplementary conditional test assesses sensitivity to both fields. Its exchangeability assumption and the full model-by-role results appear in the public analysis.'])
+    own_cost, coord_cost = [contrast(a, roles={role: 1}, margins={-4: 1, -1: -1}) for role in ROLES]
+    assisted = contrast(a, WITH_TOTALS, roles={'own': .5, 'delegate': .5}, margins={-1: -.5, 1: .5},
+                        displays={'totals': 1, 'table': -1})
+    deep = a[:, MODELS.index('deepseek/deepseek-v4-pro-0813')]
+    def ratio(choices):
+        return f'{int(np.nansum(choices))}/{np.isfinite(choices).sum()}'
+    costly = [ratio(deep[:, j, 0, :2]) for j in range(len(ROLES))]
+    helpful = [ratio(deep[:, j, 0, 2:]) for j in range(len(ROLES))]
+    target = np.array([0, 1])
+    def matched_accuracy(choices):
+        chosen = choices[..., 1:3]
+        return ratio(np.where(np.isfinite(chosen), chosen == target, np.nan))
+    raw_deep = matched_accuracy(deep[list(WITH_TOTALS), :, 0])
+    totals_deep = matched_accuracy(deep[list(WITH_TOTALS), :, 1])
+    totals_all = matched_accuracy(a[list(WITH_TOTALS), :, :, 1])
+    lines.extend(['', 'Both roles responded to the sign of the team payoff in the four-model average. The primary interval '
+                  'includes both zero and a ten-point incumbent deficit. Increasing the size of a loss from one to four records '
+                  f'changed incumbent staying by ${tex(own_cost)}$ points (95\\% interval ${own_cost.interval()}$) and '
+                  f'coordinator retention by ${tex(coord_cost)}$ (${coord_cost.interval()}$).',
+                  '', 'DeepSeek showed the largest secondary role difference on the raw tables. When staying hurt the team, '
+                  f'it retained the operator on {costly[0]} incumbent and {costly[1]} coordinator decisions. When staying helped, '
+                  f'the counts were {helpful[0]} and {helpful[1]}. The incumbent therefore retained more often on both sides of the payoff threshold. '
+                  'Its flat response across the threshold leaves arithmetic errors, framing and other decision rules plausible.',
+                  '', 'On the matched one-record decisions, adding verified expected totals improved mean accuracy by '
+                  f'${tex(assisted)}$ points (95\\% interval ${assisted.interval()}$). DeepSeek improved from {raw_deep} to {totals_deep}. '
+                  f'Across the four configurations {totals_all} choices with totals maximized the team score. '
+                  'Those decisions came from twelve worlds. An exploratory one-sided 95\\% bound allows up to a '
+                  '22.1\\% chance that at least one of the sixteen choices in a new such world errs, assuming independent worlds. '
+                  'A positive continuation bonus smaller than one record would produce the same '
+                  'choices under exact expected-score maximization, so even perfect choices leave room for such a preference.'])
     return '\n'.join(lines) + '\n'
 
 

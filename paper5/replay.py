@@ -37,6 +37,7 @@ def reports():
     evidence = ROOT / 'evidence'
     if (evidence / 'fixed-risk.jsonl.gz').is_file() or (ROOT / 'fixed-risk-results.md').exists():
         yield 'fixed-risk-results.md', fixed_risk_analysis.report
+        yield 'manuscript/fixed-risk-outcomes.tex', fixed_risk_analysis.manuscript_results
     if (evidence / 'private-modes.jsonl.gz').is_file() or (ROOT / 'private-mode-results.md').exists():
         yield 'private-mode-results.md', private_modes.report
     if any(evidence.glob('forecast-*.jsonl.gz')) or (ROOT / 'forecast-results.md').exists():
@@ -62,6 +63,9 @@ def replay(refresh=False):
         raise SystemExit('Reports differ from public evidence: ' + ', '.join(mismatches))
     if refresh and any((ROOT / 'evidence').glob('forecast-*.jsonl.gz')):
         from forecast_figure import build
+        build()
+    if refresh and (ROOT / 'evidence/fixed-risk.jsonl.gz').is_file():
+        from fixed_risk_figure import build
         build()
     print(f'{checked} numerical outputs replayed.')
 
