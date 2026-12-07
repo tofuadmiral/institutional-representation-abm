@@ -1,6 +1,4 @@
 """Rebuild paired allocation and costly-retention outcomes from public decisions."""
-import itertools
-
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt

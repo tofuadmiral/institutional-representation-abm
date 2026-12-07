@@ -1,0 +1,64 @@
+"""Verify or refresh numerical reports from the public evidence, entirely offline."""
+import argparse
+from functools import partial
+
+import accounting
+import analyze
+import benchmark
+import composition
+import composition_flags
+import display_analysis
+import forecast
+import matched
+import peer_beliefs
+import private_modes
+import reasoning
+import revealed
+import swarm_analysis
+from study import ROOT
+
+
+def reports():
+    yield 'benchmark.md', benchmark.report
+    yield 'discovery.md', analyze.md
+    yield 'display-results.md', display_analysis.report
+    yield 'swarm-results.md', swarm_analysis.report
+    yield 'matched-results.md', matched.results
+    yield 'composition-exploration.md', composition.report
+    yield 'composition-flags.md', composition_flags.report
+    yield 'composition-holdout.md', partial(composition.report, 'composition')
+    yield 'composition-holdout-flags.md', partial(composition_flags.report, 'composition')
+    yield 'revealed.md', revealed.report
+    yield 'peer-beliefs.md', peer_beliefs.report
+    yield 'reasoning-results.md', reasoning.report
+    yield 'accounting.md', accounting.report
+    evidence = ROOT / 'evidence'
+    if (evidence / 'private-modes.jsonl.gz').is_file() or (ROOT / 'private-mode-results.md').exists():
+        yield 'private-mode-results.md', private_modes.report
+    if any(evidence.glob('forecast-*.jsonl.gz')) or (ROOT / 'forecast-results.md').exists():
+        yield 'forecast-results.md', forecast.report
+
+
+def replay(refresh=False):
+    mismatches = []
+    checked = 0
+    for filename, render in reports():
+        path = ROOT / filename
+        expected = render()
+        checked += 1
+        if path.is_file() and path.read_text() == expected:
+            continue
+        if refresh:
+            path.write_text(expected)
+            print('Updated', filename)
+        else:
+            mismatches.append(filename)
+    if mismatches:
+        raise SystemExit('Reports differ from public evidence: ' + ', '.join(mismatches))
+    print(f'{checked} numerical reports replayed.')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--refresh', action='store_true', help='write changed numerical reports to the checkout')
+    replay(parser.parse_args().refresh)

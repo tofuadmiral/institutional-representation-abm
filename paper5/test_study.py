@@ -83,6 +83,25 @@ class Economics(unittest.TestCase):
                 mixed,pure=roster_returns(rows,actions,roster)
                 self.assertGreaterEqual(mixed+1e-12,pure)
 
+    def test_handover_cutoff_prices_every_tied_optimal_allocation(self):
+        from composition_flags import gain_from_handover
+        rows=[(9,10),(6,13),(4,3),(9,13)]
+        for plans in itertools.product((False,True),repeat=4):
+            specialists=[d for d,chosen in enumerate(plans) if chosen]
+            value,_=score(rows,plans)
+            flags=[]
+            for kept in itertools.combinations(specialists,min(2,len(specialists))):
+                achieved=sum(rows[d][0] if d in kept else -rows[d][1] for d in specialists)
+                if achieved!=value:
+                    continue
+                margins=gain_from_handover(rows,plans,kept)
+                for d,margin in zip(kept,margins):
+                    alt=list(plans)
+                    alt[d]=False
+                    self.assertEqual(margin,score(rows,alt)[0]-value)
+                flags.append(sum(margin>0 for margin in margins))
+            self.assertEqual(len(set(flags)),1)
+
 class Accounting(unittest.TestCase):
     def test_unknown_charge_reserved_and_no_second_dispatch(self):
         task=manifest('discovery',1)[0]
