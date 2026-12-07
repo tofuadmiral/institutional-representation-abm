@@ -1,0 +1,2 @@
+optimal_sum 28128 ordered_deals 1680 policy_multisets 1
+172 172 172 172

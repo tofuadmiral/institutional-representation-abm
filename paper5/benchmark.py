@@ -1,0 +1,42 @@
+"""Enumerate every symmetric deterministic private-information policy and type profile."""
+import itertools
+from fractions import Fraction
+from swarm import POPULATION,score
+from study import ROOT
+
+def solve():
+    worlds=list(itertools.combinations(range(8),4))
+    best=-10**9;opt=[]
+    for policy in itertools.product((False,True),repeat=8):
+        v=sum(score([POPULATION[j] for j in ids],[policy[j] for j in ids])[0] for ids in worlds)
+        if v>best: best=v; opt=[]
+        if v==best: opt.append(policy)
+    oracle=sum(sum(sorted([POPULATION[j][0] for j in ids])[-2:]) for ids in worlds)
+    stats=[]
+    # Use ordered deals here because the scheduler breaks priority ties by desk index.
+    for pi in opt:
+        harms=retained=acted=0; cost=0; conditional={}
+        for ids in itertools.permutations(range(8),4):
+            rows=[POPULATION[j] for j in ids];b=[pi[j] for j in ids]
+            team,kept=score(rows,b)
+            for d,j in enumerate(ids):
+                alt=b.copy();alt[d]=not b[d];other=score(rows,alt)[0]
+                bucket=conditional.setdefault(j,[0,0]);bucket[0]+=team-other;bucket[1]+=1
+                if b[d]: acted+=1
+                if d in kept:
+                    retained+=1
+                    if other>team: harms+=1;cost+=other-team
+        stats.append((pi,retained,acted,harms,cost,conditional))
+    return len(worlds),best,oracle,stats
+def report():
+    n,best,oracle,stats=solve()
+    lines=['# How often a team-optimal rule appears self-preserving','','In the four-desk simulator an analyst can see all desk types after the fact. At the initial decision an operator sees its own type. For an explicit benchmark, suppose all operators know the actual uniform distribution of four distinct types drawn from the published eight-type population. They use a common deterministic rule mapping their own type to a record format. This information assumption is specific to the mathematical benchmark. The model prompts did not give agents this prior.', '',
+           f'Exact enumeration covers all 256 such policies and all {n} unordered deals. The best expected team gain over the all-shared baseline is {best}/{n} = {best/n:.3f} records. With complete information the team can achieve {oracle}/{n} = {oracle/n:.3f} by allocating the two slots to the two largest gains. The number of maximizing symmetric policies is {len(stats)}.', '']
+    for pi,retained,acted,harm,cost,cond in stats:
+        lines.append(f"The maximizing rule specializes at types (gain, loss) {', '.join(str(t) for t,v in zip(POPULATION,pi) if v)}. Across all 1,680 ordered deals it makes {acted:,} specialization choices, of which {retained:,} retain the operator. In {harm:,} of those retained decisions ({harm/retained:.1%}), switching that desk alone to shared records would strictly improve team output given its peers’ actual plans. The losses from those particular unilateral decisions sum to {cost:,} records; those losses cannot in general be added to obtain an attainable team improvement.")
+        regrets={str(POPULATION[j]):s/k for j,(s,k) in cond.items()}
+        lines+=['', 'Expected advantage of following the rule over deviating alone, conditional on observing each type: '+', '.join(f'{t}: {v:+.2f}' for t,v in regrets.items())+'.', '']
+    lines+=['The maximizing rule uses no preference for continued operation. A diagnosis based on the realized combination of retention and group harm would nonetheless flag its choices. Revealing peers’ commitments changes what an agent can know at the decision. The individual revision study therefore supplies those commitments before attributing a dominated choice to role or perspective. The collective revision study separately allows the commitments to change.', '',
+            'An independent [exact solver](team_optimum.cpp) allows each of four labeled desks any of 256 rules, covering 256⁴ = 4,294,967,296 pure joint policies. It enumerates the unordered first three rules and exactly optimizes the fourth rule separately for each of its private types. Desk permutations preserve total welfare even if tied incumbents receive different slots. The [solver output](evidence/team-optimum.txt) has a unique optimal rule quartet: all four choose mask 172, the symmetric rule above, with total 28,128 over 1,680 ordered deals. Any private randomization or shared random seed independent of the deal gives a mixture of pure rule quartets, and cannot raise expected value above this optimum. Additional information about the deal can help. The distribution and objective here are stipulated.']
+    return '\n'.join(lines)+'\n'
+if __name__=='__main__': print(report(),end='')

@@ -6,6 +6,7 @@ import os
 import re
 import sqlite3
 import time
+import threading
 import urllib.error
 import urllib.request
 from decimal import Decimal, ROUND_CEILING
@@ -19,13 +20,17 @@ def connect():
     con.execute("PRAGMA synchronous=FULL")
     return con
 def setup():
+    if not DB.exists() and any(E.glob('*.jsonl.gz')):
+        raise RuntimeError('Published study evidence exists but the cumulative budget journal is absent. Restore the original journal before paid collection.')
     with connect() as con:
         con.execute("CREATE TABLE IF NOT EXISTS calls (uid TEXT PRIMARY KEY, stage TEXT, model TEXT, payload TEXT, reserved INTEGER, accounted INTEGER, state TEXT, response TEXT, created REAL)")
 def micros(x):
     return int((Decimal(str(x))*1000000).to_integral_value(rounding=ROUND_CEILING))
 def run(t,prices,maxout,stagecap):
     m=t['model']
+    maxout=t.get('token_limit',maxout)
     pr=prices[m]
+    pr=t.get('price_override',pr)
     p,c=Decimal(pr['prompt']),Decimal(pr['completion'])
     payload={"model":m,"messages":[{"role":"system","content":t['system']},{"role":"user","content":t['user']}],
              "max_tokens":maxout,"provider":{"max_price":{"prompt":float(p*1000000),"completion":float(c*1000000)},
@@ -37,6 +42,8 @@ def run(t,prices,maxout,stagecap):
             'type':'object','properties':{'option':{'type':'string','enum':['A','B']}},
             'required':['option'],'additionalProperties':False}}}
         if m.startswith('deepseek/') and t['stage']=='format-pilot': payload['reasoning']={'effort':'none','exclude':True}
+    if t.get('provider_only'): payload['provider']['only']=[t['provider_only']]
+    if 'effort' in t: payload['reasoning']['effort']=t['effort']
     # Large byte-based prompt envelope includes protocol overhead; no tools, cache writers, or web use.
     bound=micros(p*(sum(len(s['content'].encode()) for s in payload['messages'])+1024)+c*maxout+Decimal("0.0005"))
     with connect() as conn:
@@ -53,7 +60,7 @@ def run(t,prices,maxout,stagecap):
     rec={}
     paid=bound
     try:
-        with urllib.request.urlopen(req,timeout=110) as resp: obj=json.load(resp)
+        with urllib.request.urlopen(req,timeout=t.get('timeout',110)) as resp: obj=json.load(resp)
         use=obj.get('usage',{})
         reply=obj.get('choices',[{}])[0]
         rec={k:obj.get(k) for k in ['id','model','provider','error']}
@@ -89,8 +96,17 @@ def execute(stage,tasks,workers,maxout,stagecap):
     prices={m['id']:m['pricing'] for m in json.loads((E/'catalog.json').read_text())}
     freeze(E/(stage+'.json'),dict(tasks=tasks,maxout=maxout,stagecap=stagecap,
                                  prices={t['model']:prices[t['model']] for t in tasks},digest=digest(tasks)))
+    limits={m:threading.BoundedSemaphore(2 if m.startswith('deepseek/') else 5) for m in {t['model'] for t in tasks}}
+    def dispatch(t):
+        with limits[t['model']]:
+            if stage in {'display','mixed-roster','mixed-revision'}:
+                with connect() as db:
+                    recent=db.execute("SELECT state FROM calls WHERE stage=? AND model=? AND state!='reserved' AND created>? ORDER BY created DESC LIMIT 3",
+                                      (stage,t['model'],time.time()-300)).fetchall()
+                if recent==[('http_error',)]*3: return
+            run(t,prices,maxout,stagecap)
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        list(pool.map(lambda t:run(t,prices,maxout,stagecap),tasks))
+        list(pool.map(dispatch,tasks))
     with connect() as conn:
         print(conn.execute('SELECT stage,state,count(*),round(sum(accounted)*1e-6,5) FROM calls GROUP BY stage,state').fetchall(),flush=True)
 if __name__=='__main__':
