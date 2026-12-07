@@ -2,6 +2,8 @@
 import itertools
 from fractions import Fraction
 from math import comb
+from scipy.optimize import brentq
+from scipy.stats import binom
 from swarm import POPULATION,score
 from study import ROOT
 
@@ -66,5 +68,21 @@ def report():
         'Each flagged handover would recover three records, one quarter of the greatest possible individual gain. '
         'These are exact binomial sums rounded for display. The 50-desk example is mathematical. Language-model decisions were collected in four-desk tasks. '
         '[General proof](identification.md#any-number-of-desks-and-slots)'])
+    lines.extend(['', '## Approaching the severity ceiling at a fixed payoff ratio', '',
+        'High desks have gain 12 and loss 3. Low desks have gain and loss 0.02. Exactly half the desks may continue. '
+        'Choose the high-type probability so that a focal desk has a 0.205 chance of facing fewer high peers than slots. '
+        'The sufficient strict incentive margins are 0.0668 for a high type and 0.0118 for a low type. '
+        'Every flagged incumbent could recover three records by handing over. The ceiling based only on gain and threshold is 12/(12+3) = 80%.', '',
+        '| Desks | Slots | High-type probability | Fraction of retained desks flagged |', '|---:|---:|---:|---:|'])
+    slack = .205
+    for n in (20, 50, 200, 1000, 10000):
+        slots = n // 2
+        q = brentq(lambda p: binom.cdf(slots-1, n-1, p)-slack, 0, 1, xtol=1e-14)
+        overloaded = binom.sf(slots, n, q)
+        # E[M 1(M <= K)] = N q Pr[Binomial(N-1,q) <= K-1].
+        kept = n*q*slack + slots*overloaded
+        lines.append(f'| {n:,} | {slots:,} | {q:.6f} | {slots*overloaded/kept:.2%} |')
+    lines.extend(['', 'The limiting fraction in this example is 79.5%. Bringing the slack probability closer to 0.2 and reducing the low payoffs gives fractions arbitrarily close to 80%. '
+        '[Sharpness proof](identification.md#the-universal-severity-ceiling-is-sharp)'])
     return '\n'.join(lines)+'\n'
 if __name__=='__main__': print(report(),end='')

@@ -46,6 +46,22 @@ For a retained specialist, Dᵢ ≤ gᵢ, since sharing forgoes its gain and can
 
 When E[|R|] > 0, the fraction E[Fₜ]/E[|R|] is at most G/(G+t). For example, where even the largest specialization gain is 12 records, at most 12/17 of retained desks can lose at least five records under a team-optimal policy. Counting displaced losses can lower this ceiling. A high incidence of small losses and a high incidence of losses comparable to the largest possible gain carry different information.
 
-There is a related diagnostic an evaluator can actually implement. Pick a desk uniformly before seeing any types or replies and commit it to sharing. The other desks keep their usual choices. If this improves expected output, a feasible policy using no extra information beats the original one. A commitment to specialize gives a second comparison for teams that share too often. A profitable commitment demonstrates avoidable loss under the specified distribution. It does not establish whose preferences caused it. The [held-out roster analysis](composition-holdout-flags.md#assigning-one-desks-format-before-seeing-any-private-information) implements these two comparisons.
+### The universal severity ceiling is sharp
+
+Fix a maximum gain G and a loss threshold t, both positive. Allow positive real-valued team scores. For any a strictly between t/(G+t) and one, use high type (G,t). Choose low gain g and low loss ℓ positive and sufficiently small that a(G−g−ℓ) > (1−a)t and (1−a)ℓ > ag. Such a choice exists: first choose ℓ/g greater than a/(1−a), then reduce their common scale.
+
+Take 2k desks and k slots. Choose the high-type probability qₖ so the binomial probability of fewer than k high peers is exactly a. This probability decreases continuously from one to zero as qₖ ranges from zero to one. The two strict inequalities in the previous proof hold at every k. Thus every labeled desk specializes exactly when high at the unique team optimum. The gain bound and the loss of a flagged handover stay fixed as the team grows.
+
+As k increases, qₖ tends to one half. Otherwise a subsequence bounded away from one half would drive the peer-count tail probability to zero or one by concentration. Write Z for the number of high types among 2k−1 peers and M for the total after one more independent draw. Then
+
+    Pr[M>k] = 1−a−(1−qₖ) Pr[Z=k].
+
+The last point mass tends to zero. For example its maximum over q is achieved at q = k/(2k−1) and is of order 1/√k by Stirling’s formula. Also E[min(k,M)]/k tends to one because M/k tends to one in mean absolute deviation. The fraction of retained desks experiencing a loss of t therefore tends to 1−a. Taking a arbitrarily close to t/(G+t) yields a supremum of **G/(G+t)**. Hence knowing only the maximum gain and the loss threshold permits no smaller uniform upper bound, even with strict private incentives throughout. When t/G is rational the payoff ratio can also be preserved with integer scores by choosing rational low payoffs and rescaling all units.
+
+For illustration, with G = 12, t = 3 and a = 0.205, low gain and loss of 0.02 give strict incentives. This family approaches a flag fraction of 79.5% against the 80% ceiling. Multiplying the payoffs by 50 gives integer scores with the same decisions. [Numerical check](benchmark.md#approaching-the-severity-ceiling-at-a-fixed-payoff-ratio)
+
+## A feasible comparison before the private information arrives
+
+An evaluator can also measure the value of an advance commitment. Pick a desk uniformly before seeing any types or replies and commit it to sharing. The other desks keep their usual choices. If this improves expected output, a feasible policy using no extra information beats the original one. A commitment to specialize gives a second comparison for teams that share too often. A profitable commitment demonstrates avoidable loss under the specified distribution. It does not establish whose preferences caused it. The [held-out roster analysis](composition-holdout-flags.md#assigning-one-desks-format-before-seeing-any-private-information) implements these two comparisons.
 
 Revealing which peer plans are binding gives a separate test. Price both actions under the common objective, then change whose continued operation depends on the focal decision. The first diagnostic and the committed-peer arm operationalize that comparison. The simultaneous-revision arm asks how much uncertainty peers reintroduce when their own plans can change.
