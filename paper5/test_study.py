@@ -58,4 +58,7 @@ class Accounting(unittest.TestCase):
         with TemporaryDirectory() as tmp, patch.object(collect,'DB',Path(tmp)/'calls.sqlite'),patch.object(collect,'E',Path(tmp)):
             (Path(tmp)/'earlier.jsonl.gz').touch()
             with self.assertRaises(RuntimeError): collect.setup()
+            with collect.connect():
+                pass
+            with self.assertRaises(RuntimeError): collect.setup()
 if __name__=='__main__':unittest.main()

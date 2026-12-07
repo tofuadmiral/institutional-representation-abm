@@ -86,6 +86,10 @@ In 200-team depot simulations, each of the 50 teams allowed to move saw one surv
 
 [Paper PDF](paper4/manuscript/main.pdf) · [Companion blog draft](paper4/manuscript/blog.md) · [Animated swarm](paper4/manuscript/swarm-promo.gif) · [Held-out revision experiment](paper4/revision-confirmation-results.md)
 
+### Paper 5 working draft · When team-optimal agents look self-preserving
+
+When a team's next shift goes badly, what can we infer about an agent that chose a format only it could use efficiently? In an exactly solved four-desk game, 14.8% of retained operators could have improved the realized team outcome by stepping aside, even though every desk followed the unique team-optimal private policy. Experiments with one model each from OpenAI, Anthropic, Google and DeepSeek ask how decisions change when the agent knows what its peers have committed to and when it chooses on someone else’s behalf. [Working manuscript](paper5/manuscript/main.pdf) · [Protocols, evidence and results](paper5/README.md)
+
 ## Quick start
 
 Create the shared analysis environment and run the tests:
