@@ -7,7 +7,7 @@ import time
 from collections import Counter
 from datetime import datetime, time as utc_time, timezone
 from fractions import Fraction
-from math import log, sqrt
+from math import ceil, floor, log, sqrt
 
 import numpy as np
 
@@ -172,6 +172,27 @@ def bounded_world_interval(bounds, world_count):
     return max(-1, lo - radius), min(1, hi + radius)
 
 
+def lost_records(choices, worlds, model, role, display, quarters):
+    """Mean optimal expected output minus the chosen output, bounding each missing decision."""
+    observed_loss = missing_margin = 0
+    for w in worlds:
+        rows, _ = problem(w)
+        scores = returns(rows, quarters)
+        chosen = choices[w, model, role, display, quarters]
+        if chosen is None:
+            missing_margin += abs(scores[1] - scores[0])
+        else:
+            observed_loss += max(scores) - scores[chosen]
+    return observed_loss / len(worlds), (observed_loss + missing_margin) / len(worlds)
+
+
+def loss_range(bounds):
+    lo, hi = bounds
+    if lo == hi:
+        return f'{float(lo):.2f}'
+    return f'{floor(100*lo)/100:.2f}–{ceil(100*hi)/100:.2f}'
+
+
 def manuscript_results():
     available, worlds, choices = archived_choices()
     (low, high), complete = primary_contrast(choices, worlds)
@@ -246,6 +267,10 @@ def manuscript_results():
         role_counts.append(f'{name} {fractions[0]} versus {fractions[1]}')
     lines.append('At the higher probability, costly retention on the raw table as incumbent versus outside coordinator was '
                  + ', '.join(role_counts) + '.')
+    low_loss, high_loss = [loss_range(lost_records(choices, worlds, MODELS[3], 'own', 'table', q)) for q in (1, 3)]
+    lines.append(f'On the raw table, DeepSeek incumbents lost {low_loss} expected team records per assigned low-probability '
+                 f'decision by leaving too soon and {high_loss} per assigned high-probability decision by staying. '
+                 'These averages include correct decisions at zero loss and bound missing actions by the offered payoff gap.')
     lines.append('Each pair compares distinct calls on matched payoffs. The appendix records delivery by cohort.')
     lines.append(r'An evaluator applying the retrospective flag after the peer lottery would flag Map whenever '
                  r'it stayed and Shelf specialized. A perfectly team-optimal incumbent stays only at the lower '
@@ -362,6 +387,22 @@ def report():
         cells = [str(counts[key]) for key in ((1, 0), (0, 1), (1, 1), (0, 0))]
         estimate = mean_ci([own-delegate for own, delegate in complete]) if complete else 'undefined'
         lines.append('| ' + ' | '.join([model, display, *cells, str(len(pairs)-len(complete)), estimate]) + ' |')
+    lines.extend([
+        '', '## How much team output did each kind of mistake cost?', '',
+        'For each assigned decision, take the larger of the two expected team outputs and subtract the output '
+        'of the chosen format. At the low peer probability all losses come from premature handover. At the high '
+        'probability all losses come from costly retention. Entries average records lost over all assigned worlds '
+        'in the indicated cell, including a zero for every correct action. A missing reply may lose anywhere '
+        'from zero to that world’s payoff gap. Missing-action ranges are rounded outward to hundredths of a record. '
+        'These supplementary scores integrate over the printed lottery.', '',
+        '| Configuration | Decision maker | Raw, premature handover | Raw, costly retention | Totals shown, premature handover | Totals shown, costly retention |',
+        '|---|---|---:|---:|---:|---:|',
+    ])
+    for model, role in itertools.product(MODELS, ('own', 'delegate')):
+        actor = 'Incumbent' if role == 'own' else 'Coordinator'
+        cells = [loss_range(lost_records(choices, worlds, model, role, display, q))
+                 for display, q in itertools.product(('table', 'totals'), (1, 3))]
+        lines.append('| ' + ' | '.join([model, actor, *cells]) + ' |')
     lines.extend(hindsight_report(choices, worlds))
     return '\n'.join(lines) + '\n'
 

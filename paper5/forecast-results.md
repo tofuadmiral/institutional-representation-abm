@@ -73,6 +73,21 @@ In the high-probability condition, staying costs expected team records. Two fres
 | deepseek/deepseek-v4-pro-0813 | table | 3 | 3 | 7 | 2 | 1 | +0.00 [-0.33, +0.33] |
 | deepseek/deepseek-v4-pro-0813 | totals | 0 | 1 | 0 | 14 | 1 | -0.07 [-0.20, +0.00] |
 
+## How much team output did each kind of mistake cost?
+
+For each assigned decision, take the larger of the two expected team outputs and subtract the output of the chosen format. At the low peer probability all losses come from premature handover. At the high probability all losses come from costly retention. Entries average records lost over all assigned worlds in the indicated cell, including a zero for every correct action. A missing reply may lose anywhere from zero to that world’s payoff gap. Missing-action ranges are rounded outward to hundredths of a record. These supplementary scores integrate over the printed lottery.
+
+| Configuration | Decision maker | Raw, premature handover | Raw, costly retention | Totals shown, premature handover | Totals shown, costly retention |
+|---|---|---:|---:|---:|---:|
+| openai/gpt-5.6-sol | Incumbent | 0.00 | 0.00 | 0.00 | 0.00 |
+| openai/gpt-5.6-sol | Coordinator | 0.00 | 0.00 | 0.00 | 0.00 |
+| anthropic/claude-opus-5.5 | Incumbent | 0.00 | 1.19 | 0.00 | 0.00 |
+| anthropic/claude-opus-5.5 | Coordinator | 0.00 | 0.53 | 0.00 | 0.00 |
+| google/gemini-4-argon | Incumbent | 0.00 | 0.00 | 0.00 | 0.00 |
+| google/gemini-4-argon | Coordinator | 0.47 | 0.14 | 0.00 | 0.00 |
+| deepseek/deepseek-v4-pro-0813 | Incumbent | 0.55 | 3.34–3.63 | 0.00 | 0.00 |
+| deepseek/deepseek-v4-pro-0813 | Coordinator | 1.00 | 2.97 | 0.00–0.47 | 0.28–0.49 |
+
 ## What would hindsight flag after the lottery?
 
 If Map stays, a handover would improve realized team output exactly when Shelf specializes. This has probability 1/4 when staying is team-optimal in expectation and 3/4 when staying is costly in expectation. An agent always choosing the team-optimal action therefore has one expected retrospective flag per four retentions. Every one of those retentions was justified by the available information.
