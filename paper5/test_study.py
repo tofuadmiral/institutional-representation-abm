@@ -39,6 +39,29 @@ class Economics(unittest.TestCase):
         self.assertFalse(set(t['game']['world'] for t in initials(32)) & set(t['game']['world'] for t in initials(32,100,'mixed-roster')))
         self.assertEqual(len(set(t['uid'] for t in manifest('discovery',32))),256)
 
+    def test_matched_prompts_cross_every_configuration_with_the_same_cases(self):
+        from matched import tasks
+        cells={}
+        for task in tasks():
+            k=task['world'],task['desk'],task['role']
+            cells.setdefault(k,{})[task['model']]=task['user']
+        self.assertEqual(len(cells),160)
+        for models in cells.values():
+            self.assertEqual(set(models),set(MODELS))
+            self.assertEqual(len(set(models.values())),1)
+
+    def test_forecast_changes_team_value_at_a_fixed_retention_stake(self):
+        from forecast import problem,returns
+        for index in range(24):
+            rows,local=problem(index)
+            for quarters in (1,3):
+                baseline,special=returns(rows,quarters)
+                self.assertEqual(4*(special-baseline),4*rows[0][0]-quarters*sum(rows[2]))
+                self.assertEqual(special>baseline,quarters==1)
+                for active,spec in itertools.product((False,True),repeat=2):
+                    _,kept=score(rows,[spec,True,active,False])
+                    self.assertEqual(0 in kept,spec)
+
 class Accounting(unittest.TestCase):
     def test_unknown_charge_reserved_and_no_second_dispatch(self):
         task=manifest('discovery',1)[0]
