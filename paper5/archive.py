@@ -6,12 +6,13 @@ import tempfile
 from pathlib import Path
 from collect import E, connect
 
-def archive(stage):
+def archive(stage, *, final_partial=False):
     meta=json.loads((E/f'{stage}.json').read_text())
     tasks={t['uid']:t for t in meta['tasks']}
     with connect() as db:
         rows=db.execute('SELECT uid,state,payload,reserved,accounted,response FROM calls WHERE stage=? ORDER BY uid',(stage,)).fetchall()
-    if len(rows)!=len(tasks) or any(row[1]=='reserved' for row in rows):
+    incomplete = len(rows) != len(tasks) and not (final_partial and 0 < len(rows) < len(tasks))
+    if incomplete or any(row[1]=='reserved' for row in rows):
         raise ValueError(f'incomplete {stage}: {len(rows)}/{len(tasks)}')
     out=[]
     for uid,state,body,bound,paid,response in rows:
