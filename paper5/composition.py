@@ -146,11 +146,16 @@ def option_label_report(stage):
     return lines
 
 
+MODEL_NAMES = ('Sol', 'Opus', 'Argon', 'DeepSeek')
+
+
+def roster_groups():
+    for i, j in itertools.combinations(range(4), 2):
+        yield f'{MODEL_NAMES[i]} + {MODEL_NAMES[j]}', (MODELS[i],) * 2 + (MODELS[j],) * 2
+    yield 'One of each', tuple(MODELS)
+
+
 def report(stage='matched'):
-    names = ['Sol', 'Opus', 'Argon', 'DeepSeek']
-    rosters = [(f'{names[i]} + {names[j]}', (MODELS[i],)*2+(MODELS[j],)*2)
-               for i, j in itertools.combinations(range(4), 2)]
-    rosters.append(('One of each', tuple(MODELS)))
     lines = ['# Team composition at fixed model exposure', '',
              'Each desk saw only its own private numbers. The two-model teams use two instances of each model with uniformly assigned desks. '
              'The comparison lottery chooses a homogeneous team with the same expected number of assignments per model. '
@@ -163,18 +168,18 @@ def report(stage='matched'):
         lines += [f'## {"Incumbents" if role == "own" else "Outside coordinators"} in {len(boards)} worlds', '',
                   '| Team | Balanced team | Homogeneous lottery | Difference [95% paired world bootstrap] | Full missingness bounds on difference |',
                   '|---|---:|---:|---:|---:|']
-        for name, roster in rosters:
+        for name, roster in roster_groups():
             a, b, lo, hi = estimate(boards, choices, roster).T
             lines.append(f'| {name} | {a.mean():.2f} | {b.mean():.2f} | {mean_ci(a-b)} | [{lo.mean():+.2f}, {hi.mean():+.2f}] |')
         public = np.mean([sum(g for g, loss in rows)/2 for rows in boards.values()])
         informed = np.mean([sum(sorted(g for g, loss in rows)[-2:]) for rows in boards.values()])
         solo = []
-        for name, model in zip(names, MODELS):
+        for name, model in zip(MODEL_NAMES, MODELS):
             points = [value(rows, {k: bool(v) for k,v in choices[w].items()}, (model,)*4)
                       for w,rows in boards.items()]
             solo.append(f'{name} {np.mean(points):.2f}')
         coverage = [f'{name} {sum(v is not None for group in choices.values() for (desk,m),v in group.items() if m==model)}/{4*len(boards)}'
-                    for name,model in zip(names,MODELS)]
+                    for name,model in zip(MODEL_NAMES,MODELS)]
         lines += ['', f'A public lottery instructing exactly two uniformly drawn desks to specialize yields {public:.2f} records. '
                   f'An informed scheduler allowed to choose formats at every desk yields {informed:.2f} by specializing the two largest gains. '
                   f'The four homogeneous scores are {", ".join(solo)}.', '',
