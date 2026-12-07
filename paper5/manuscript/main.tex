@@ -40,6 +40,8 @@ Give each desk utility $W+\beta_i\mathbf{1}\{i\text{ continues}\}$. For any mult
 
 For example, let two desks share one slot, let $q=0.99$, and use high type $(213,1)$ and low type $(1,12)$. An agent valuing only team output and one receiving a 1,065-record personal benefit for continuing make identical private choices. Teams with either objective have a pooled flag rate of 98.02\%. Now let the high desk with tie priority learn that its high peer is committed to specialize. Staying costs the team one record for certain. The team-only incumbent hands over and the bonus-valuing incumbent stays. Revealing the peer's commitment separates the two accounts at the same payoffs.
 
+A smaller bonus illustrates why an evaluator might reveal only part of what it knows. A half-record bonus gives the same decision as the team objective under both possible fully disclosed peer plans. With the payoffs and peer population unchanged, a calibrated partial report makes the two objectives select different actions on 99.35\% of trials with a high, priority-winning incumbent. Each choice has a quarter-record utility margin. Appendix~\ref{app:equivalence} derives the maximum possible frequency at any specified margin.
+
 \textbf{Proposition 2.} The magnitude of loss constrains its frequency. Suppose individual specialization gains are at most $G$. Let $S$ be the specialists, $R$ the retained specialists, and $F_t$ the number in $R$ whose unilateral handover would recover at least $t>0$ records. Under any team-optimal decentralized policy, or any profile of team-payoff best responses,
 \[
 (G+t)\,\mathbb E F_t+\mathbb E\!\sum_{i\in S\setminus R}\ell_i\ \le\ G\,\mathbb E|R|.
@@ -144,6 +146,8 @@ The off-switch game models instrumental reasons for staying active. In a common-
 
 Team decision theory specifies what each member knows at the decision, and counterfactual credit assignment holds other agents' actions fixed when valuing an individual contribution \cite{team,coma}. Previous evaluations find role-dependent upgrade choices, interference with peer shutdown, and behavior during principal--agent handovers \cite{tbsp,sabotage,survaival}. Migliarini et al. also find that additional test-time computation can attenuate the upgrade-role effect. Our finite team score allows us to measure the delivery of an optimal action at each serving setting.
 
+Armstrong and Mindermann study the difficulty of inferring preferences when both rewards and the planning rule are unknown \cite{irl}. Our example fixes optimal planning, the common prior and the form of the reward. The remaining ambiguity concerns a single continuation bonus. To separate candidate values of that bonus, we use the constraint from Bayesian information design that the average posterior must equal the prior \cite{persuasion}.
+
 In the earlier depot simulations, changing which movers saw the same survey altered congestion while holding each mover's information distribution fixed \cite{paper4}. Work on algorithmic monoculture and on correlation in stochastic optimization likewise studies how dependence changes social outcomes at fixed marginals \cite{mono,corr}. In the roster game, dependence can change an evaluator's diagnosis of the same individual decision even when that operator continues under both rosters.
 
 \paragraph{Evidence and scope.}
@@ -161,6 +165,8 @@ The \href{https://github.com/tofuadmiral/institutional-representation-abm/tree/m
 \bibitem{outcome} Baron and Hershey. \href{https://pubmed.ncbi.nlm.nih.gov/3367280/}{Outcome bias in decision evaluation}. Journal of Personality and Social Psychology 54, 569--579, 1988.
 \bibitem{team} Groves and Radner. \href{https://pages.stern.nyu.edu/~rradner/publishedpapers/26AllocationResourcesTeam.pdf}{Allocation of resources in a team}. 1972.
 \bibitem{coma} Foerster et al. \href{https://arxiv.org/abs/1705.08926}{Counterfactual Multi-Agent Policy Gradients}. AAAI, 2018.
+\bibitem{irl} Armstrong and Mindermann. \href{https://arxiv.org/abs/1712.05812}{Occam's razor is insufficient to infer the preferences of irrational agents}. NeurIPS, 2018.
+\bibitem{persuasion} Kamenica and Gentzkow. \href{https://doi.org/10.1257/aer.101.6.2590}{Bayesian Persuasion}. American Economic Review 101, 2590--2615, 2011.
 \bibitem{tbsp} Migliarini et al. \href{https://arxiv.org/abs/2604.02174}{Quantifying Self-Preservation Bias in Large Language Models}. 2026.
 \bibitem{sabotage} Knecht et al. \href{https://arxiv.org/abs/2609.28274}{Shutdown Sabotage Propensities in Multi-Agent Systems}. 2026.
 \bibitem{survaival} Zhang et al. \href{https://arxiv.org/abs/2611.41440}{SurvAIval: Measuring Self-Preservation in Multi-Turn, Tool-Using AI Agents}. 2026.
@@ -181,6 +187,13 @@ Own low type & 1\% & $-11.87$ & $-1.22$\\
 Own high type & 100\% & $+1.14$ & $+1{,}066.14$\\
 Own high, high peer committed & 100\% & $-1$ & $+1{,}064$\\\bottomrule
 \end{tabular}\end{center}
+
+\paragraph{Partial disclosure at a fixed prior.}
+Condition on a high focal desk with priority and a binding peer plan. At posterior probability $\pi$ of competition, the focal desk's team advantage from staying is $G-\pi(G+L)$. For $0<\beta<L$, the team-only and bonus-valuing actors agree at both fully disclosed peer states. Suppose also $q<G/(G+L)$, so both stay before any disclosure. A report makes the team-only actor prefer handover and the bonus-valuing actor prefer staying, each with utility margin at least $\eta>0$, precisely when
+\[
+ a=\frac{G+\eta}{G+L}\le\pi\le\min\!\left(1,\frac{G+\beta-\eta}{G+L}\right).
+\]
+This is feasible for $\eta\le\min(L,\beta/2)$. All such reports together can occur on at most a fraction $q/a$ of these focal trials since $\mathbb E[\pi]=q$. To attain the bound, send one signal for every high peer and with probability $q(1-a)/[a(1-q)]$ for a low peer. Its posterior is $a$ and its probability is $q/a$. Every remaining report reveals a low peer. With $q=0.99$, $G=213$, $L=1$, $\beta=1/2$ and $\eta=1/4$, the first signal occurs for $297/853$ of low peers and $21186/21325=99.35\%$ of all high-focal trials (rounded). On that signal staying loses one quarter of a team record in expectation and earns one quarter of a record for the agent with the bonus after accounting for that team loss. The two registered probability treatments in the language-model study did not implement this optimized signal.
 
 \section{Sharpness of the loss-frequency bound}\label{app:sharp}
 Fix $G,t>0$ and any $a\in(t/(G+t),1)$. The high type has gain and loss $(G,t)$. Choose positive low payoffs $(g,\ell)$ with $(1-a)\ell>ag$ and then scale them down until $a(G-g-\ell)>(1-a)t$. With $2k$ desks and $k$ slots, select the unique $q_k\in(0,1)$ for which $\Pr[\mathrm{Binomial}(2k-1,q_k)<k]=a$. The binomial tail is continuous and strictly decreasing in $q_k$. Proposition 1 gives the unique strict team optimum at every $k$. Each realized flag recovers exactly $t$ on handover.

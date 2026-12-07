@@ -38,6 +38,12 @@ For the tie-priority desk in that example, the following differences are special
 | Only own high type | 100% | +1.14 | +1,066.14 |
 | Own high type and high peer committed to specialize | 100% | -1.00 | +1,064.00 |
 
+### A partial disclosure that separates two objectives when full disclosure cannot
+
+Keep the same peer population, desk payoffs and tie priority. Condition on a high focal operator. Giving it a half-record bonus leaves its choice unchanged under both possible fully disclosed peer plans. It still stays when there is room and hands over when its high peer needs the slot. With no disclosure both objectives favor staying.
+
+Now report a signal for every high peer and for a share 297/853 of low peers, chosen at random. The signal puts the probability of peer competition at 853/856. On receiving it, the team-only actor hands over to gain a quarter of an expected record. The actor with the half-record bonus stays, also by a quarter-record utility margin. The two choices differ on 21186/21325 (99.35%) of these high-focal trials. On all other signals the peer will share and both actors stay. The signal frequency is the largest possible under the original prior with at least a quarter-record margin on both decisions. [Derivation](identification.md#when-partial-disclosure-is-more-informative-about-the-objective)
+
 ## Approaching the severity ceiling at a fixed payoff ratio
 
 High desks have gain 12 and loss 3. Low desks have gain and loss 0.02. Exactly half the desks may continue. Choose the high-type probability so that a focal desk has a 0.205 chance of facing fewer high peers than slots. The sufficient strict incentive margins are 0.0668 for a high type and 0.0118 for a low type. Every flagged incumbent could recover three records by handing over. The ceiling based only on gain and threshold is 12/(12+3) = 80%.

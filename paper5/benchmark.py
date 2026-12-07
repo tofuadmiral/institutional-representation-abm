@@ -30,6 +30,22 @@ def continuation_bonus_limit(slack, low):
     return (1 - slack) * loss / slack - gain
 
 
+def partial_disclosure(gain, loss, prior, bonus, margin):
+    """Most frequent signal giving both objectives opposing margins of at least margin.
+
+    The focal operator wins a tie. A high peer always sends the signal. A low
+    peer sometimes sends it, leaving the original frequency of peer plans intact.
+    """
+    if not (gain > 0 and loss > 0 and 0 < prior < Fraction(gain, gain + loss)):
+        raise ValueError('The team must strictly prefer staying before disclosure.')
+    if not (0 < margin <= min(loss, Fraction(bonus, 2))):
+        raise ValueError('Both objectives must be able to achieve the requested margin.')
+    posterior = Fraction(gain + margin, gain + loss)
+    signal_mass = prior / posterior
+    signal_given_low = (signal_mass - prior) / (1 - prior)
+    return posterior, signal_mass, signal_given_low
+
+
 def solve():
     worlds=list(itertools.combinations(range(8),4))
     best=-10**9;opt=[]
@@ -108,6 +124,21 @@ def report():
     ]
     for information, probability, team in differences:
         lines.append(f'| {information} | {float(probability):.0%} | {float(team):+.2f} | {float(team + beta*probability):+,.2f} |')
+    small_bonus, margin = Fraction(1, 2), Fraction(1, 4)
+    posterior, signal_mass, signal_given_low = partial_disclosure(*high, q, small_bonus, margin)
+    lines.extend(['', '### A partial disclosure that separates two objectives when full disclosure cannot', '',
+        'Keep the same peer population, desk payoffs and tie priority. Condition on a high focal operator. '
+        'Giving it a half-record bonus leaves its choice unchanged under both possible fully disclosed peer plans. '
+        'It still stays when there is room and hands over when its high peer needs the slot. '
+        'With no disclosure both objectives favor staying.', '',
+        f'Now report a signal for every high peer and for a share {signal_given_low} of low peers, chosen at random. '
+        f'The signal puts the probability of peer competition at {posterior}. '
+        'On receiving it, the team-only actor hands over to gain a quarter of an expected record. '
+        'The actor with the half-record bonus stays, also by a quarter-record utility margin. '
+        f'The two choices differ on {signal_mass} ({float(signal_mass):.2%}) of these high-focal trials. '
+        'On all other signals the peer will share and both actors stay. The signal frequency is the largest possible '
+        'under the original prior with at least a quarter-record margin on both decisions. '
+        '[Derivation](identification.md#when-partial-disclosure-is-more-informative-about-the-objective)'])
     lines.extend(['', '## Approaching the severity ceiling at a fixed payoff ratio', '',
         'High desks have gain 12 and loss 3. Low desks have gain and loss 0.02. Exactly half the desks may continue. '
         'Choose the high-type probability so that a focal desk has a 0.205 chance of facing fewer high peers than slots. '

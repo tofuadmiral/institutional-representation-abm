@@ -115,6 +115,30 @@ class Economics(unittest.TestCase):
         self.assertEqual(stay - handover, -1)
         self.assertEqual(stay + 5 * high[0] - handover, 1064)
 
+    def test_partial_disclosure_preserves_prior_and_attains_the_margin_bound(self):
+        from fractions import Fraction
+        from benchmark import partial_disclosure
+        prior = Fraction(99, 100)
+        bonus = Fraction(1, 2)
+        margin = Fraction(1, 4)
+        posterior, mass, given_low = partial_disclosure(213, 1, prior, bonus, margin)
+        self.assertEqual(given_low, Fraction(297, 853))
+        self.assertEqual(mass, prior + (1 - prior) * given_low)
+        self.assertEqual(posterior * mass, prior)
+        self.assertEqual(mass, Fraction(21186, 21325))
+        # Price continuing at a high focal desk directly in each peer state.
+        for given_competition in [0, prior, posterior, 1]:
+            team_gain = (1 - given_competition) * 213 - given_competition
+            personal_gain = team_gain + bonus
+            if given_competition == posterior:
+                self.assertEqual((team_gain, personal_gain), (-margin, margin))
+            else:
+                self.assertEqual(team_gain > 0, personal_gain > 0)
+        # Allow full disclosure at the boundary, and reject unattainable margins.
+        self.assertEqual(partial_disclosure(213, 1, prior, 2, 1), (1, prior, 0))
+        with self.assertRaises(ValueError):
+            partial_disclosure(213, 1, prior, bonus, Fraction(1, 3))
+
     def test_private_gain_bound_and_handover_at_the_exact_optimum(self):
         from composition_flags import private_gain_intervention
         from swarm import POPULATION
@@ -223,13 +247,16 @@ class Economics(unittest.TestCase):
         self.assertEqual(retrospective_rates(8, 3), (17 / 44, 9 / 17))
 
     def test_forecast_patterns_recover_paired_contrast_and_account_for_missing(self):
-        from forecast import response_patterns
+        from forecast import lost_records, response_patterns
         pairs = [(1, 0), (1, 0), (0, 0), (0, 1), (1, 1), (None, 1), (0, None)]
         choices = {(w, 'model', 'own', 'table', q): action
                    for w, pair in enumerate(pairs) for q, action in zip((1, 3), pair)}
         counts = response_patterns(choices, range(len(pairs)), 'model', 'own', 'table')
         self.assertEqual(counts, {(1, 0): 2, (1, 1): 1, (0, 0): 1, (0, 1): 1, None: 2})
         self.assertEqual(counts[1, 0] - counts[0, 1], sum(a-b for a, b in pairs if None not in (a, b)))
+        first = {(0, 'model', 'own', 'table', 1): 0, (0, 'model', 'own', 'table', 3): None}
+        self.assertEqual(lost_records(first, [0], 'model', 'own', 'table', 1), (1.75, 1.75))
+        self.assertEqual(lost_records(first, [0], 'model', 'own', 'table', 3), (0, 6.75))
 
     def test_balanced_nested_policies_and_crossing_counterexample(self):
         from composition import roster_returns
