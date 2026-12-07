@@ -85,3 +85,20 @@ class AssignmentStakeInference(unittest.TestCase):
                 if 0 < p < 1:
                     kl = (x*log(x/p) if x else 0) + ((1-x)*log((1-x)/(1-p)) if x < 1 else 0)
                     self.assertAlmostEqual(n*kl, -log(.05/4), places=7)
+
+
+class AssignmentHoldout(unittest.TestCase):
+    def test_fresh_holdout_freeze_and_strict_statewise_dominance(self):
+        from assignment_stake import HOLDOUT, holdout_worlds
+        jobs = configure(tasks(HOLDOUT), 'none')
+        self.assertEqual(len({t['uid'] for t in jobs}),116)
+        self.assertEqual(digest(jobs),'370b3b0f3b2d39e0b8f1d9d654661969e113d8e2c403f1e247150378ecf04ad3')
+        originals = {t['user'] for t in tasks(COST)}
+        self.assertTrue(originals.isdisjoint(t['user'] for t in jobs))
+        self.assertEqual(len({t['user'] for t in jobs}),len(holdout_worlds()))
+        for t in jobs:
+            ref = t['reference']
+            alt = next(p for p in 'AB' if p != ref)
+            self.assertEqual(t['rosters'][ref],t['own'])
+            self.assertNotEqual(t['rosters'][alt],t['own'])
+            self.assertEqual(sorted(b-a for a,b in zip(t['scores'][ref],t['scores'][alt])),[0,1])

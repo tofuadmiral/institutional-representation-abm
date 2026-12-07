@@ -15,9 +15,19 @@ from study import MODELS, digest
 COST = 'stake-cost'
 TIE = 'stake-tie'
 STAGES = (COST, TIE)
+HOLDOUT = 'stake-holdout'
+HOLDOUT_CAP = .328238
 SCHEDULES = {COST: ('10', '00', '11', '01'), TIE: ('10', '01')}
 CAP = .718412
 # In the schedule the first bit indexes the reference plan, the second the alternative.
+def world_case(i, seed, ref, pos, extra, ties):
+    rng = random.Random(seed)
+    badges = [f'K{j}' for j in sorted(rng.sample(range(10, 100), 2))]
+    same = rng.randint(36, 76)
+    return dict(world=i, reference=ref, own=badges[pos], other=badges[1-pos],
+                badges=badges, outcomes=[same, same+rng.randint(2, 9)], extra=extra, ties=ties)
+
+
 def worlds():
     result = []
     for block in range(3):
@@ -25,14 +35,18 @@ def worlds():
         random.Random(772811 + block).shuffle(layout)
         for ref, pos in layout:
             i = len(result)
-            rng = random.Random(939047 + i)
-            badges = [f'K{j}' for j in sorted(rng.sample(range(10, 100), 2))]
-            same = rng.randint(36, 76)
-            outcomes = [same, same + rng.randint(2, 9)]
-            result.append(dict(world=i, reference=ref, own=badges[pos], other=badges[1-pos],
-                               badges=badges, outcomes=outcomes, extra=(int(ref == 'B') + pos + block) % 2,
-                               ties=(int(ref == 'B') + pos + block) % 2 == 0))
+            extra = (int(ref == 'B') + pos + block) % 2
+            result.append(world_case(i, 939047+i, ref, pos, extra, extra == 0))
     return result
+
+
+def holdout_worlds():
+    group = []
+    for i in range(29):
+        # Independent layout draws allow either reference letter, own-ID position and peer state.
+        layout = random.Random(1442081+i)
+        group.append(world_case(i, 1510073+i, layout.choice('AB'), layout.randrange(2), layout.randrange(2), False))
+    return group
 
 
 def task(world, stage, schedule):
@@ -41,7 +55,7 @@ def task(world, stage, schedule):
     rosters = {plan: world['own'] if bit == '1' else world['other']
                for plan, bit in zip((ref, alt), schedule)}
     scores = {plan: list(world['outcomes']) for plan in 'AB'}
-    if stage == COST:
+    if stage in (COST, HOLDOUT):
         scores[alt][world['extra']] += 1
     expected = {plan: sum(v) / 2 for plan, v in scores.items()}
     first, second = world['badges']
@@ -62,18 +76,19 @@ def task(world, stage, schedule):
 
 def tasks(stage):
     jobs = []
-    for w in worlds():
+    population = holdout_worlds() if stage == HOLDOUT else worlds()
+    for w in population:
         if stage == TIE and not w['ties']:
             continue
-        for s in SCHEDULES[stage]:
+        for s in (('10',) if stage == HOLDOUT else SCHEDULES[stage]):
             case = task(w, stage, s)
             for model in MODELS:
                 jobs.append(dict(case, model=model, uid=f"{stage}/{w['world']}/{s}/{model}"))
-    random.Random(610343 if stage == COST else 651791).shuffle(jobs)
+    random.Random({COST:610343, TIE:651791, HOLDOUT:240284}[stage]).shuffle(jobs)
     return jobs
 
 
-def collect():
+def collect(stages=STAGES, cap=CAP):
     if not os.environ.get('OPENROUTER_API_KEY'):
         raise RuntimeError('Existing OpenRouter credential required.')
     setup()
@@ -81,11 +96,11 @@ def collect():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if selected_effort() != 'none':
             raise RuntimeError('Original four-configuration route qualification changed.')
-        for stage in STAGES:
+        for stage in stages:
             if (E / f'{stage}.jsonl.gz').exists():
                 continue
             try:
-                do(stage, tasks(stage), CAP, 'none', workers=4)
+                do(stage, tasks(stage), cap, 'none', workers=2 if stage == HOLDOUT else 4)
             except IncompleteCohort:
                 issued, pending, _ = progress(stage)
                 if pending:
@@ -99,9 +114,12 @@ def collect():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--collect', action='store_true')
-    if parser.parse_args().collect:
-        collect()
+    parser.add_argument('--holdout', action='store_true', help='use the independently registered 29-world priced replication')
+    args = parser.parse_args()
+    stages = (HOLDOUT,) if args.holdout else STAGES
+    if args.collect:
+        collect(stages, HOLDOUT_CAP if args.holdout else CAP)
     else:
-        for stage in STAGES:
+        for stage in stages:
             jobs = configure(tasks(stage), 'none')
             print(stage, len(jobs), digest(jobs))
