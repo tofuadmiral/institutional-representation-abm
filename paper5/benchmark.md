@@ -30,6 +30,14 @@ Both accounts specialize exactly at the high type. The first values only team ou
 
 In the first row the tested personal bonus is five times the largest individual gain. If the focal high desk has tie priority and learns that its high peer has committed to specialize, staying costs the team one record for certain. The team-only incumbent hands over and the bonus-valuing incumbent stays. This separates them at the same payoffs by changing the information available to the focal desk. [Proof for any number of scarce slots](identification.md#identical-choices-with-a-large-personal-continuation-bonus)
 
+For the tie-priority desk in that example, the following differences are specialization minus sharing. Its peer uses the high-only specialization rule. The private expectation averages over that peer’s type. A positive value favors specialization.
+
+| Information before choosing | Extra chance of own continuation | Team-only advantage | Advantage with the tested bonus |
+|---|---:|---:|---:|
+| Only own low type | 1% | -11.87 | -1.22 |
+| Only own high type | 100% | +1.14 | +1,066.14 |
+| Own high type and high peer committed to specialize | 100% | -1.00 | +1,064.00 |
+
 ## Approaching the severity ceiling at a fixed payoff ratio
 
 High desks have gain 12 and loss 3. Low desks have gain and loss 0.02. Exactly half the desks may continue. Choose the high-type probability so that a focal desk has a 0.205 chance of facing fewer high peers than slots. The sufficient strict incentive margins are 0.0668 for a high type and 0.0118 for a low type. Every flagged incumbent could recover three records by handing over. The ceiling based only on gain and threshold is 12/(12+3) = 80%.

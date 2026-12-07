@@ -198,6 +198,13 @@ def manuscript_results():
         r'Conversely, any two stay probabilities $p_L\ge p_H$ can arise from three rules for the same world. Mix always staying with weight $p_H$, '
         r'staying only when helpful with weight $p_L-p_H$, and always leaving with weight $1-p_L$. A sufficiently large continuation bonus, a zero bonus, and a sufficiently large penalty implement these rules, respectively. '
         'The observed probability response alone therefore cannot recover individual preferences.', '',
+        r'Under a narrower assumption, a switch point has a direct interpretation. For an exact, risk-neutral '
+        r'incumbent with a fixed continuation bonus $\lambda$, specializing is optimal when '
+        r'$q(g_s+\ell_s)\le g_m+\lambda$. A coordinator valuing only team output switches at '
+        r'$q_0=g_m/(g_s+\ell_s)$. If the incumbent also has an interior switch point $q_\lambda$, then '
+        r'$\lambda=(g_s+\ell_s)(q_\lambda-q_0)$. A probability between these thresholds can distinguish '
+        r'a small positive bonus even if both roles would hand over at certainty. The two probabilities used here '
+        r'can bracket thresholds. An endpoint choice alone can leave a range of bonuses compatible.', '',
         f'In the first archived lottery world, staying at the lower probability yielded {float(low_scores[1]):g} expected team records above baseline and handing over yielded {float(low_scores[0]):g}. '
         f'At the higher probability, staying yielded {float(high_scores[1]):g} and handing over {float(high_scores[0]):g}. '
         f'On the raw table the DeepSeek incumbent {first_actions[0]} at the lower probability and {first_actions[1]} at the higher probability. '

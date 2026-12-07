@@ -94,8 +94,21 @@ def report():
         'If the focal high desk has tie priority and learns that its high peer has committed to specialize, staying '
         'costs the team one record for certain. The team-only incumbent hands over and the bonus-valuing incumbent stays. '
         'This separates them at the same payoffs by changing the information available to the focal desk. '
-        '[Proof for any number of scarce slots](identification.md#identical-choices-with-a-large-personal-continuation-bonus)',
-        '', '## Approaching the severity ceiling at a fixed payoff ratio', '',
+        '[Proof for any number of scarce slots](identification.md#identical-choices-with-a-large-personal-continuation-bonus)', '',
+        'For the tie-priority desk in that example, the following differences are specialization minus sharing. '
+        'Its peer uses the high-only specialization rule. The private expectation averages over that peer’s type. '
+        'A positive value favors specialization.', '',
+        '| Information before choosing | Extra chance of own continuation | Team-only advantage | Advantage with the tested bonus |',
+        '|---|---:|---:|---:|'])
+    _, _, q, high, low, beta = examples[0]
+    differences = [
+        ('Only own low type', 1-q, (1-q)*low[0] - q*low[1]),
+        ('Only own high type', 1, (1-q)*high[0] - q*high[1]),
+        ('Own high type and high peer committed to specialize', 1, -high[1]),
+    ]
+    for information, probability, team in differences:
+        lines.append(f'| {information} | {float(probability):.0%} | {float(team):+.2f} | {float(team + beta*probability):+,.2f} |')
+    lines.extend(['', '## Approaching the severity ceiling at a fixed payoff ratio', '',
         'High desks have gain 12 and loss 3. Low desks have gain and loss 0.02. Exactly half the desks may continue. '
         'Choose the high-type probability so that a focal desk has a 0.205 chance of facing fewer high peers than slots. '
         'The sufficient strict incentive margins are 0.0668 for a high type and 0.0118 for a low type. '
