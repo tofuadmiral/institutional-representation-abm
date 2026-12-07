@@ -124,6 +124,14 @@ class Economics(unittest.TestCase):
             self.assertEqual(set(models),set(MODELS))
             self.assertEqual(len(set(models.values())),1)
 
+    def test_option_label_check_uses_the_conditional_assignment_distribution(self):
+        from composition import label_randomization
+        aligned = [(True,True), (True,True), (False,False), (False,False)]
+        self.assertAlmostEqual(label_randomization([aligned]), 2/6)
+        self.assertAlmostEqual(label_randomization([aligned,aligned]), 2/36)
+        invariant = [(True,False), (True,False), (False,False), (False,False)]
+        self.assertEqual(label_randomization([invariant]), 1)
+
     def test_forecast_changes_team_value_at_a_fixed_retention_stake(self):
         from forecast import problem,returns
         for index in range(24):

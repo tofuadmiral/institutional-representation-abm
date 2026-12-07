@@ -35,3 +35,16 @@ A public lottery instructing exactly two uniformly drawn desks to specialize yie
 Valid actions per issued decision: Sol 80/80, Opus 80/80, Argon 80/80, DeepSeek 79/80.
 
 This is an exploratory reanalysis of choices that had already been inspected. These rosters are scored recombinations of actual private decisions. Agents were unaware of their teammates’ model identities. Estimates describe what the roster rule achieves in that interface. A check on a different payoff population is registered separately.
+
+## Does the option letter account for the model contrast?
+
+The generator independently assigned A or B to the desk-specific format at each desk. Every model answering a given desk saw the same assignment. The following supplementary counts use the private incumbent prompts.
+
+| Configuration | Chose specialization when coded A / usable | Chose specialization when coded B / usable |
+|---|---:|---:|
+| openai/gpt-5.6-sol | 6/45 | 2/35 |
+| anthropic/claude-opus-5.5 | 25/45 | 22/35 |
+| google/gemini-4-argon | 22/43 | 8/34 |
+| deepseek/deepseek-v4-pro-0813 | 44/45 | 33/35 |
+
+The Sol–DeepSeek difference in semantic choices appears under both labels. Each desk received only its assigned encoding. Different cases can therefore contribute to the A and B columns.
