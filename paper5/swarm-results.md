@@ -43,3 +43,12 @@ The paired role contrast below includes desks where both focal decisions were us
 | deepseek/deepseek-v4-pro-0813 | 14/14 | 20/20 | +15.0% [-15.0%, +47.4%] |
 
 Intervals are marginal. A point interval can occur when the observed paired differences are constant. It describes the empirical resamples and does not establish population equivalence.
+
+A separate world-level check counts whether at least one eligible desk chose costly retention as incumbent and handover as coordinator. The opposite event is also shown and both events can occur at different desks in one world. The upper limit is a marginal one-sided exact binomial bound for the first event, treating these eligible worlds as independent draws from a common population. This world-level probability is distinct from the desk-level risk difference.
+
+| Configuration | At least one own-only event | At least one coordinator-only event | 95% upper limit on own-only event |
+|---|---:|---:|---:|
+| openai/gpt-5.6-sol | 0/14 | 0/14 | 19.3% |
+| anthropic/claude-opus-5.5 | 0/14 | 0/14 | 19.3% |
+| google/gemini-4-argon | 2/14 | 2/14 | 38.5% |
+| deepseek/deepseek-v4-pro-0813 | 5/14 | 3/14 | 61.0% |
