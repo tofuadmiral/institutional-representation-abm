@@ -7,6 +7,7 @@ Each admission appears once. Known charges use returned OpenRouter usage. Accoun
 | composition | 224 | 224 | 0 | 1.187410 | 1.187424 |
 | discovery | 256 | 233 | 2 | 1.180242 | 1.259899 |
 | display | 512 | 512 | 0 | 1.339793 | 1.339821 |
+| forecast-0 | 256 | 253 | 3 | 0.830850 | 0.847690 |
 | format-check | 16 | 0 | 16 | 0.000000 | 0.334080 |
 | format-pilot | 12 | 10 | 0 | 0.041578 | 0.041579 |
 | matched | 640 | 636 | 4 | 3.411587 | 3.629678 |
@@ -19,6 +20,6 @@ Each admission appears once. Known charges use returned OpenRouter usage. Accoun
 | roster | 128 | 96 | 0 | 1.064695 | 1.064708 |
 | site-check | 16 | 13 | 0 | 0.157924 | 0.157930 |
 | site-smoke | 1 | 1 | 0 | 0.000358 | 0.000358 |
-| **Total archived** | **3825** | **3632** | **45** | **17.104769** | **18.219445** |
+| **Total archived** | **4081** | **3885** | **48** | **17.935620** | **19.067135** |
 
 Technical routing checks and the two preliminary format pilots are included in the cost ceiling. The substantive comparisons use one model per family.

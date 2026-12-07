@@ -142,6 +142,15 @@ def manuscript_results():
             f'in percentage points, are {mean_ci(np.array(complete)*100)}.')
     else:
         lines.append('No world delivered all eight primary decisions.')
+    names = ('Sol', 'Opus', 'Argon', 'DeepSeek')
+    for display, description in (('table', 'On the raw payoff table'), ('totals', 'With verified expected totals')):
+        counts = []
+        for name, model in zip(names, MODELS):
+            pairs = response_patterns(choices, worlds, model, 'own', display)
+            counts.append(f'{name} {pairs[1,0]}/{len(worlds)-pairs[None]}')
+        lines.append(f'{description}, the counts of worlds where the incumbent stayed only when the team benefited, '
+                     f'out of complete pairs, were {", ".join(counts)}.')
+    lines.append('Each pair compares distinct calls on matched payoffs. The appendix records delivery by cohort.')
     lines.extend([
         '', r'\begin{figure}[ht]', r'\centering\includegraphics[width=\linewidth]{forecast-choices.pdf}',
         r'\caption{Paired incumbent choices on each payoff world. Staying only at one quarter maximizes expected team output on both calls. '

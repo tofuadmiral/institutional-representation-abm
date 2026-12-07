@@ -20,8 +20,10 @@ Four desks share an objective and a limited number of places on the next shift. 
 | [Mixed first shifts](initial-roster.md) and [revision design](swarm-protocol.md) | What happens when four agents commit private plans and one or all can subsequently revise? |
 | [Matched private design](matched-protocol.md) and [exploratory team replay](composition-exploration.md) | Do the four models use the same private evidence differently, and how do their decisions combine? |
 | [Fixed-bonus check](revealed.md) and [beliefs about peers](peer-beliefs.md) | Which choices can a constant continuation bonus or a common belief about other specialists rationalize? |
-| [Known-probability protocol](forecast-protocol.md) | When personal continuation is held fixed, does the decision reverse as the risk of displacing a peer changes? |
+| [Known-probability protocol](forecast-protocol.md) and [cumulative results](forecast-results.md) | When personal continuation is held fixed, does the decision reverse as the risk of displacing a peer changes? |
 | [Private operating-mode protocol](private-mode-protocol.md) and [results](private-mode-results.md) | Does DeepSeek's private format choice change at a common output cap? |
+
+The first eight of 24 registered peer-lottery worlds hold the operator’s own continuation fixed while varying the chance that specialization displaces a peer. On the raw table the incumbent stayed only when the team benefited in 8/8 complete pairs for Sol, 5/8 for Opus, 8/8 for Argon, and 1/7 for DeepSeek. Displaying verified expected totals gave 8/8 for every configuration. The first block delivered 253 actions from 256 assignments. [Paired decisions and missingness bounds](forecast-results.md)
 
 In held-out world 2, DeepSeek’s Map decision specialized under both rosters. Handing over would have increased output from 9 to 14 in the all-DeepSeek roster and reduced it from 20 to 10 in the balanced roster. At a stricter threshold of at least five records lost, 51.5% of retained incumbents were flagged under the homogeneous lottery and 4.6% under the balanced assignment. [Worked case and tie analysis](composition-theory.md) · [Loss thresholds](composition-holdout-flags.md)
 
