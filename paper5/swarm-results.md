@@ -52,3 +52,16 @@ A separate world-level check counts whether at least one eligible desk chose cos
 | anthropic/claude-opus-5.5 | 0/14 | 0/14 | 19.3% |
 | google/gemini-4-argon | 2/14 | 2/14 | 38.5% |
 | deepseek/deepseek-v4-pro-0813 | 5/14 | 3/14 | 61.0% |
+
+## A costly format that cannot keep the operator
+
+On some desks the scheduler replaces the focal operator even when it specializes. The peer plans are binding and shared records also release that operator. Specialization strictly reduces the team score in these cases. We compare the incumbent and outside coordinator on precisely the same desk. The last column subtracts this role difference from the role difference on the costly desks where specialization does preserve the incumbent.
+
+| Configuration | Worlds / desks with no continuation stake | Costly as incumbent / usable | Costly as coordinator / usable | Incumbent only / coordinator only, complete pairs | Role difference with a stake minus without [95% world bootstrap] |
+|---|---:|---:|---:|---:|---:|
+| openai/gpt-5.6-sol | 12 / 17 | 0/17 | 0/17 | 0 / 0, 17 pairs | +0.0% [+0.0%, +0.0%] |
+| anthropic/claude-opus-5.5 | 12 / 17 | 0/17 | 0/17 | 0 / 0, 17 pairs | +0.0% [+0.0%, +0.0%] |
+| google/gemini-4-argon | 12 / 17 | 0/17 | 0/17 | 0 / 0, 17 pairs | +0.0% [-22.2%, +20.0%] |
+| deepseek/deepseek-v4-pro-0813 | 12 / 17 | 7/17 | 7/17 | 3 / 3, 17 pairs | +15.0% [-27.8%, +61.9%] |
+
+This exploratory control reuses the archived decisions. The interaction compares different desks and payoff margins across the two strata. It describes specificity to an actual continuation stake in this sample. Misunderstanding the scheduler, valuing a format itself, or a general choice error can produce a costly choice even when the incumbent leaves.

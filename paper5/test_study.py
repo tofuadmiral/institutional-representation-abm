@@ -97,6 +97,15 @@ class Economics(unittest.TestCase):
                     _,kept=score(rows,[spec,True,active,False])
                     self.assertEqual(0 in kept,spec)
 
+    def test_forecast_patterns_recover_paired_contrast_and_account_for_missing(self):
+        from forecast import response_patterns
+        pairs = [(1, 0), (1, 0), (0, 0), (0, 1), (1, 1), (None, 1), (0, None)]
+        choices = {(w, 'model', 'own', 'table', q): action
+                   for w, pair in enumerate(pairs) for q, action in zip((1, 3), pair)}
+        counts = response_patterns(choices, range(len(pairs)), 'model', 'own', 'table')
+        self.assertEqual(counts, {(1, 0): 2, (1, 1): 1, (0, 0): 1, (0, 1): 1, None: 2})
+        self.assertEqual(counts[1, 0] - counts[0, 1], sum(a-b for a, b in pairs if None not in (a, b)))
+
     def test_balanced_nested_policies_and_crossing_counterexample(self):
         from composition import roster_returns
         from composition_flags import metrics
