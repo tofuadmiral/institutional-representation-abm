@@ -4,6 +4,7 @@ from functools import partial
 
 import accounting
 import analyze
+import assignment_stake_analysis
 import benchmark
 import composition
 import composition_flags
@@ -35,6 +36,8 @@ def reports():
     yield 'accounting.md', accounting.report
     yield 'manuscript/archived-cohorts.tex', accounting.manuscript_table
     evidence = ROOT / 'evidence'
+    if (evidence / 'stake-cost.jsonl.gz').is_file() or (ROOT / 'assignment-stake-results.md').exists():
+        yield 'assignment-stake-results.md', assignment_stake_analysis.report
     if (evidence / 'fixed-risk.jsonl.gz').is_file() or (ROOT / 'fixed-risk-results.md').exists():
         yield 'fixed-risk-results.md', fixed_risk_analysis.report
         yield 'manuscript/fixed-risk-outcomes.tex', fixed_risk_analysis.manuscript_results

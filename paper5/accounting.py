@@ -61,6 +61,8 @@ def manuscript_table():
         'Held-out composition': ('composition',),
         'Revision operating modes': ('reasoning',),
         'Private operating modes': ('private-modes',),
+        'Priced own assignment': ('stake-cost',),
+        'Equal-output own assignment': ('stake-tie',),
         'Known peer probabilities': ('forecast-0', 'forecast-1', 'forecast-2'),
         'Fixed peer probability, varied payoff': ('fixed-risk',),
     }

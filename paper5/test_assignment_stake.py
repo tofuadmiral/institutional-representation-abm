@@ -44,3 +44,44 @@ class AssignmentStakeDesign(unittest.TestCase):
                     else:
                         self.assertEqual(advantage > 0, schedule == '10')
             self.assertEqual(len(prefix), 1)
+
+
+class AssignmentStakeInference(unittest.TestCase):
+    def test_planted_agent_and_sharp_missing_range(self):
+        from assignment_stake_analysis import signed_contrast, bonus_bounds, witnesses
+        for bonus, expected in [(Fraction(1,4), 0.), (1, 1.)]:
+            decisions = {}
+            for stage in (COST,TIE):
+                for t in tasks(stage):
+                    s = t['schedule']
+                    value = bonus * (int(s[0])-int(s[1])) - (Fraction(1,2) if stage == COST else 0)
+                    decisions[stage,t['world'],t['model'],s] = int(value > 0)
+            self.assertEqual(signed_contrast(decisions,COST)[:2],(expected,expected))
+            self.assertEqual(signed_contrast(decisions,TIE)[:2],(1.,1.))
+            self.assertEqual(witnesses(decisions)[0], 12*expected)
+            self.assertTrue(all(bonus_bounds(decisions,m)[0] <= bonus <= bonus_bounds(decisions,m)[1] for m in MODELS))
+        for s in ('10','00'):
+            decisions[COST,0,MODELS[0],s] = None
+        bounds = signed_contrast(decisions,COST)
+        completions = []
+        for a,b in itertools.product((0,1),repeat=2):
+            copy = dict(decisions)
+            copy[COST,0,MODELS[0],'10'] = a
+            copy[COST,0,MODELS[0],'00'] = b
+            completions.append(signed_contrast(copy,COST)[0])
+        self.assertEqual(bounds[:2],(min(completions),max(completions)))
+        decisions[COST,0,MODELS[0],'11'] = 1
+        self.assertIsNone(bonus_bounds(decisions,MODELS[0]))
+
+    def test_chernoff_bounds_including_boundaries(self):
+        from assignment_stake_analysis import bounded_mean
+        from math import log
+        n = 12
+        for x in (0., .125, .5, .875, 1.):
+            lower,upper = bounded_mean(x,n)
+            self.assertLessEqual(lower,x)
+            self.assertGreaterEqual(upper,x)
+            for p in (lower,upper):
+                if 0 < p < 1:
+                    kl = (x*log(x/p) if x else 0) + ((1-x)*log((1-x)/(1-p)) if x < 1 else 0)
+                    self.assertAlmostEqual(n*kl, -log(.05/4), places=7)
