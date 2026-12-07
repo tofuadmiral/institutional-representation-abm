@@ -20,7 +20,7 @@ The [fresh payoff-display comparison](display-results.md) covers 512 decisions w
 
 The [known-probability follow-up](forecast-protocol.md) holds the personal continuation consequence fixed while changing the probability of displacing a peer’s work. Its three collection blocks use the same four configurations. The [archived catalog descriptions](evidence/catalog.json) identify the capability tier used for model selection. The study makes no assumption of equal numerical ability.
 
-The [team-composition argument](composition-theory.md) shows why reassigning unchanged private policies across desks can change the rate of apparent costly retention. The [exploratory replay](composition-exploration.md) reports team output and a public two-specialist baseline. The [flag analysis](composition-flags.md) reports both the number of flags and the fraction among retained operators. A [held-out comparison](composition-protocol.md) uses a disjoint population of private payoffs.
+The [team-composition argument](composition-theory.md) shows why reassigning unchanged private policies across desks can change the rate of apparent costly retention. The [exploratory replay](composition-exploration.md) reports team output and a public two-specialist baseline. The [flag analysis](composition-flags.md) reports both the number of flags and the fraction among retained operators. A [held-out comparison](composition-protocol.md) uses a disjoint population of private payoffs. All 224 decisions were delivered. [Held-out team scores](composition-holdout.md) · [Held-out retrospective flags](composition-holdout-flags.md) · [Fixed-bonus specification check](revealed.md)
 
 ## Four primary model configurations
 
@@ -46,6 +46,9 @@ python paper5/analyze.py
 python paper5/display_analysis.py
 python paper5/swarm_analysis.py
 python paper5/matched.py
+python paper5/composition.py --stage composition
+python paper5/composition_flags.py --stage composition
+python paper5/revealed.py
 python paper5/accounting.py
 ```
 

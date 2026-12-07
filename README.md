@@ -88,7 +88,7 @@ In 200-team depot simulations, each of the 50 teams allowed to move saw one surv
 
 ### Paper 5 working draft · When team-optimal agents look self-preserving
 
-When a team's next shift goes badly, what can we infer about an agent that chose a format only it could use efficiently? In an exactly solved four-desk game, 14.8% of retained operators could have improved the realized team outcome by stepping aside, even though every desk followed the unique team-optimal private policy. Experiments with one model each from OpenAI, Anthropic, Google and DeepSeek ask how decisions change when the agent knows what its peers have committed to and when it chooses on someone else’s behalf. [Working manuscript](paper5/manuscript/main.pdf) · [Protocols, evidence and results](paper5/README.md)
+Can a team’s roster make agents look self-preserving? In an exactly solved four-desk game, 14.8% of retained operators could have improved realized team output by stepping aside, even though every desk followed the unique team-optimal private policy. In a held-out comparison across 14 worlds, changing how Sol and DeepSeek were allocated among desks preserved every desk’s marginal choices yet moved the share of apparently costly retentions from 75.8% to 15.7%. Assigning two desks to specialize by public lottery earned more than either model arrangement. The study also compares Claude and Gemini and asks each model to choose for itself and as an outside coordinator. [Working manuscript](paper5/manuscript/main.pdf) · [Study overview](paper5/README.md) · [Held-out team scores](paper5/composition-holdout.md)
 
 ## Quick start
 
