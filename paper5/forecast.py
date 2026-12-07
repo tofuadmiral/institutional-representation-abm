@@ -170,6 +170,10 @@ def manuscript_results():
             counts.append(f'{name} {pairs[1,0]}/{len(worlds)-pairs[None]}')
         lines.append(f'{description}, the counts of worlds where the incumbent stayed only when the team benefited, '
                      f'out of complete pairs, were {", ".join(counts)}.')
+    upper = 100 * (1 - 0.05 ** (1 / len(worlds)))
+    lines.append(f'For a specified configuration and display with both decisions correct in all {len(worlds)} worlds, '
+                 f'the one-sided 95\\% upper limit on the mean probability of at least one error per world is {upper:.1f}\\%, '
+                 'assuming independent worlds at this fixed sample size.')
     role_counts = []
     for name, model in zip(names, MODELS):
         fractions = []
@@ -242,6 +246,15 @@ def report():
         patterns = response_patterns(choices, worlds, model, role, display)
         cells = [str(patterns[key]) for key in ((1, 0), (1, 1), (0, 0), (0, 1), None)]
         lines.append('| ' + ' | '.join([model, role, display, *cells]) + ' |')
+    upper = 1 - 0.05 ** (1 / len(worlds))
+    lines.extend([
+        '', f'For a specified model, role and display with the team-optimal pair in all {len(worlds)} assigned '
+        f'worlds, a one-sided 95% upper confidence limit on the mean probability of at least one error per '
+        f'world is {upper:.1%}. If independent worlds have error probabilities pᵢ, the probability of zero pair '
+        'errors is the product of (1−pᵢ), at most (1−mean(pᵢ)) raised to the number of worlds. This limit '
+        'counts worlds with both decisions observed, requires no missing worlds in that cell, and applies '
+        'pointwise at a fixed block count.',
+    ])
     lines.extend(['', '## Whose position depends on the costly choice?', '',
                   'In the high-probability condition, staying costs expected team records. Two fresh calls per world assign the same binding decision to the incumbent and the outside coordinator. '
                   'The role difference is the incumbent-only minus coordinator-only share. It conditions on complete pairs in this table. All-assigned missingness bounds appear above.', '',
