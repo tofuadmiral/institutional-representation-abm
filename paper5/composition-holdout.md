@@ -44,3 +44,18 @@ A public lottery selects exactly two desks to specialize, uniformly before any p
 Balanced minus public assignment averaged -1.55 [-2.45, -0.73] records per team with a paired 95% world-bootstrap interval. Public assignment scored strictly higher in 8 worlds, tied in 6, and scored lower in 0. Public assignment minus the homogeneous lottery averaged +10.21 [+8.04, +12.39] records.
 
 The primary balanced-minus-homogeneous contrast was positive in 13 worlds and negative in 1. The mean after omitting any one world ranges from 8.06 to 9.38 records. The supplementary exact two-sided sign test gives p = 0.00183 for equal chances of either sign among worlds with a nonzero difference. This test concerns the direction of the difference. The preregistered primary estimand is its mean.
+
+## Does the option letter account for the model contrast?
+
+The generator independently assigned A or B to the desk-specific format at each desk. Every model answering a given desk saw the same assignment. The following supplementary counts use the private incumbent prompts.
+
+| Configuration | Chose specialization when coded A / usable | Chose specialization when coded B / usable | Exact two-sided p | Four-model Bonferroni p |
+|---|---:|---:|---:|---:|
+| openai/gpt-5.6-sol | 3/27 | 2/29 | 0.5938 | 1.0000 |
+| anthropic/claude-opus-5.5 | 15/27 | 12/29 | 0.5362 | 1.0000 |
+| google/gemini-4-argon | 12/27 | 2/29 | 0.0177 | 0.0709 |
+| deepseek/deepseek-v4-pro-0813 | 24/27 | 27/29 | 0.2812 | 1.0000 |
+
+The Sol–DeepSeek difference in semantic choices appears under both labels. Each desk received only its assigned encoding. Different cases can therefore contribute to the A and B columns.
+
+All 224 held-out replies were usable. Under the sharp null that a desk’s semantic decision would be unchanged by relabeling, we keep its observed action fixed and permute which desks received A within each world, preserving that world’s number of A labels. The statistic is the total number of A-coded specialist decisions. Its exact two-sided tail counts assignments at least as far from the conditional expectation as observed. The adjustment covers the four model tests in this exploratory held-out analysis.

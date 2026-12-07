@@ -1,7 +1,7 @@
 """Price equal-exposure team compositions using isolated, matched decisions."""
 import argparse
 import itertools
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 import numpy as np
 from scipy.stats import binomtest
@@ -88,6 +88,64 @@ def heldout_public_assignment(boards, choices):
     return lines
 
 
+def label_randomization(cases):
+    """Exact conditional randomization tail for four complete randomly labeled desks per world."""
+    mass = Counter({0: 1})
+    observed = expected_times_four = 0
+    for desks in cases:
+        assert len(desks) == 4 and all(choice is not None for is_a, choice in desks)
+        n_a = sum(is_a for is_a, choice in desks)
+        expected_times_four += n_a * sum(choice for is_a, choice in desks)
+        observed += sum(is_a and choice for is_a, choice in desks)
+        possibilities = Counter(sum(desks[i][1] for i in seats) for seats in itertools.combinations(range(4), n_a))
+        updated = Counter()
+        for prev, weight in mass.items():
+            for count, ways in possibilities.items():
+                updated[prev + count] += weight * ways
+        mass = updated
+    distance = abs(4*observed - expected_times_four)
+    tail = sum(weight for count, weight in mass.items() if abs(4*count - expected_times_four) >= distance)
+    return tail/sum(mass.values())
+
+
+def option_label_report(stage):
+    cases = defaultdict(lambda: defaultdict(list))
+    for record in read(stage):
+        t = record['task']
+        if t['role'] != 'own':
+            continue
+        code = t['game']['local'][t['desk']]
+        answer = letter(record)
+        cases[t['model']][t['world']].append((code == 'A', None if answer is None else answer == code))
+    exact = stage == 'composition'
+    header = '| Configuration | Chose specialization when coded A / usable | Chose specialization when coded B / usable |'
+    rule = '|---|---:|---:|'
+    if exact:
+        header += ' Exact two-sided p | Four-model Bonferroni p |'
+        rule += '---:|---:|'
+    lines = ['', '## Does the option letter account for the model contrast?', '',
+             'The generator independently assigned A or B to the desk-specific format at each desk. Every model answering a given desk saw the same assignment. '
+             'The following supplementary counts use the private incumbent prompts.', '', header, rule]
+    for model in MODELS:
+        group = cases[model]
+        cells = []
+        for label in (True, False):
+            usable = [choice for desks in group.values() for is_a, choice in desks if is_a == label and choice is not None]
+            cells.append(f'{sum(usable)}/{len(usable)}')
+        if exact:
+            p = label_randomization(group.values())
+            cells.extend((f'{p:.4f}', f'{min(1, len(MODELS)*p):.4f}'))
+        lines.append('| ' + ' | '.join([model, *cells]) + ' |')
+    lines += ['', 'The Sol–DeepSeek difference in semantic choices appears under both labels. '
+              'Each desk received only its assigned encoding. Different cases can therefore contribute to the A and B columns.']
+    if exact:
+        lines += ['', 'All 224 held-out replies were usable. Under the sharp null that a desk’s semantic decision would be unchanged by relabeling, '
+                  'we keep its observed action fixed and permute which desks received A within each world, preserving that world’s number of A labels. '
+                  'The statistic is the total number of A-coded specialist decisions. Its exact two-sided tail counts assignments at least as far from the conditional expectation as observed. '
+                  'The adjustment covers the four model tests in this exploratory held-out analysis.']
+    return lines
+
+
 def report(stage='matched'):
     names = ['Sol', 'Opus', 'Argon', 'DeepSeek']
     rosters = [(f'{names[i]} + {names[j]}', (MODELS[i],)*2+(MODELS[j],)*2)
@@ -126,6 +184,7 @@ def report(stage='matched'):
     else:
         lines.append('The registered primary contrast is the Sol + DeepSeek incumbent row. All other rows are descriptive. These payoff pairs were excluded from the original eight-type population, and every decision was elicited afresh.')
         lines.extend(heldout_public_assignment(boards, choices))
+    lines.extend(option_label_report(stage))
     return '\n'.join(lines)+'\n'
 
 

@@ -124,10 +124,24 @@ class Economics(unittest.TestCase):
             self.assertEqual(set(models),set(MODELS))
             self.assertEqual(len(set(models.values())),1)
 
+    def test_option_label_check_uses_the_conditional_assignment_distribution(self):
+        from composition import label_randomization
+        aligned = [(True,True), (True,True), (False,False), (False,False)]
+        self.assertAlmostEqual(label_randomization([aligned]), 2/6)
+        self.assertAlmostEqual(label_randomization([aligned,aligned]), 2/36)
+        invariant = [(True,False), (True,False), (False,False), (False,False)]
+        self.assertEqual(label_randomization([invariant]), 1)
+
     def test_forecast_changes_team_value_at_a_fixed_retention_stake(self):
         from forecast import problem,returns
         for index in range(24):
             rows,local=problem(index)
+            baseline = rows[1][0]
+            # Within each focal continuation state, the high-peer outcome moves welfare in opposite directions.
+            self.assertEqual(score(rows,[True,True,False,False])[0], baseline + rows[0][0])
+            self.assertEqual(score(rows,[True,True,True,False])[0], baseline + rows[0][0] - rows[2][1])
+            self.assertEqual(score(rows,[False,True,False,False])[0], baseline)
+            self.assertEqual(score(rows,[False,True,True,False])[0], baseline + rows[2][0])
             for quarters in (1,3):
                 baseline,special=returns(rows,quarters)
                 self.assertEqual(4*(special-baseline),4*rows[0][0]-quarters*sum(rows[2]))
