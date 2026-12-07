@@ -50,6 +50,59 @@ def severity(games, actions):
         result.append([sum(x>=threshold for x in improvements)/len(improvements) for threshold in (1,3,5,10)])
     return result
 
+def matched_retention(games, actions):
+    """Compare the identical focal reply under two rosters, pricing all peers anew."""
+    a, b = MODELS[0], MODELS[3]
+    rosters = sorted(set(itertools.permutations((a,a,b,b))))
+    counts = []
+    for w, rows in sorted(games.items()):
+        # Axes are homogeneous retention, balanced retention, homogeneous flag, balanced flag.
+        world_counts = np.zeros((2,2,2,2), dtype=int)
+        for roster in rosters:
+            for d, model in enumerate(roster):
+                states=[]
+                for group in ((model,)*4, roster):
+                    plans=[bool(actions[w][seat,m]) for seat,m in enumerate(group)]
+                    value, kept=score(rows,plans)
+                    alt=plans.copy()
+                    alt[d]=False
+                    states.append((int(d in kept),int(d in kept and score(rows,alt)[0]>value)))
+                (hk,hf),(bk,bf)=states
+                world_counts[hk,bk,hf,bf]+=1
+        counts.append(world_counts)
+    return np.asarray(counts)
+
+
+def matched_report(games, actions):
+    counts=matched_retention(games,actions)
+    aggregate=counts.sum(axis=0)
+    n=len(counts)
+    lines=['','## Holding the operator and its retention fixed','',
+           'For each desk in each balanced seat assignment, give that same desk the same recorded model and reply in a homogeneous team. '
+           'The three other seats can change models. The focal operator can continue in both teams, one team, or neither. '
+           'Each desk receives each model in half of the six balanced assignments. This pairing therefore reproduces the original homogeneous lottery in expectation.', '',
+           '| Focal operator continues | Weighted desk comparisons | Flags under homogeneous | Flags under balanced | Contribution to balanced − homogeneous flags per team |',
+           '|---|---:|---:|---:|---:|']
+    for hk,bk,name in ((1,1,'Both rosters'),(0,1,'Balanced only'),(1,0,'Homogeneous only'),(0,0,'Neither')):
+        table=aggregate[hk,bk]
+        homogeneous=int(table[1,:].sum())
+        balanced=int(table[:,1].sum())
+        lines.append(f'| {name} | {table.sum()} | {homogeneous} | {balanced} | {(balanced-homogeneous)/(6*n):+.3f} |')
+    both=aggregate[1,1]
+    common=int(both.sum())
+    if common:
+        rng=np.random.default_rng(50025)
+        bootstrap=counts[rng.integers(n,size=(20000,n))].sum(axis=1)[:,1,1]
+        denom=bootstrap.sum(axis=(1,2))
+        sample=(bootstrap[:,0,1]-bootstrap[:,1,0])[denom>0]/denom[denom>0]
+        lo,hi=np.quantile(sample,[.025,.975])
+        lines+=['', f'Among the {common} weighted desk comparisons retained under both rosters, {both[1,0]} were flagged only under homogeneous peers, '
+                f'{both[0,1]} only under balanced peers, {both[1,1]} under both and {both[0,0]} under neither. The conditional rate difference is '
+                f'{(both[0,1]-both[1,0])/common:+.1%} (95% paired world-bootstrap interval {lo:+.1%} to {hi:+.1%}).']
+    lines+=['', f'The independent sampling units are the {n} generated worlds. The {24*n} desk–assignment comparisons enumerate fixed roster possibilities within those worlds. '
+            'The decomposition is an exploratory analysis of observed private decisions under the printed scheduling rule.']
+    return lines
+
 def report(stage='matched'):
     games, actions = worlds(stage, 'own')
     stats, limits = [], []
@@ -96,6 +149,7 @@ def report(stage='matched'):
           '| Roster rule | At least 1 record | At least 3 | At least 5 | At least 10 |','|---|---:|---:|---:|---:|']
     for name, rates in zip(('Two Sol and two DeepSeek','All Sol or all DeepSeek'), severity(games,actions)):
         out.append('| '+' | '.join([name,*[f'{x:.1%}' for x in rates]])+' |')
+    out.extend(matched_report(games,actions))
     return '\n'.join(out)+'\n'
 
 

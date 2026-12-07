@@ -25,6 +25,8 @@ Four desks share an objective and a limited number of places on the next shift. 
 
 In held-out world 2, DeepSeek’s Map decision specialized under both rosters. Handing over would have increased output from 9 to 14 in the all-DeepSeek roster and reduced it from 20 to 10 in the balanced roster. At a stricter threshold of at least five records lost, 51.5% of retained incumbents were flagged under the homogeneous lottery and 4.6% under the balanced assignment. [Worked case and tie analysis](composition-theory.md) · [Loss thresholds](composition-holdout-flags.md)
 
+The held-out analysis also pairs the same focal operator and the same choice under both roster rules. Among 93 desk–assignment comparisons in which the operator continued either way, its retention was flagged under homogeneous peers only in 62 and under balanced peers only in nine. These desk assignments reuse 14 worlds. [Paired retention analysis](composition-holdout-flags.md#holding-the-operator-and-its-retention-fixed)
+
 The registration map links each prospective comparison to its protocol and distinguishes analyses selected after seeing outcomes. Each compressed JSON-lines archive contains one row per issued decision, including the prompt, request settings, returned model and provider, visible answer, validity, tokens and cost. The private budget journal reserves costs before submission, prevents duplicate calls and retains the full reservation for an unknown charge. The cap is $25 across all study phases. Continuing a paid study requires its original journal. [Registration and timing](evidence-map.md) · [Decision records](evidence) · [Cost totals](accounting.md)
 
 ## Four primary model configurations
@@ -42,7 +44,7 @@ The [operating-mode sensitivity study](reasoning-protocol.md) repeats selected d
 
 ## Reproduce the results offline
 
-From the repository root with the project’s Python requirements installed, these commands run the focused tests and regenerate each numerical report in memory for a byte-for-byte comparison with its published text. They need no API credentials. Add `--refresh` to the replay command to write changed reports locally. [Cost accounting](accounting.md)
+From the repository root with the project’s Python requirements installed, these commands run the focused tests and compare every numerical report and the manuscript’s cohort table byte for byte with their regenerated versions. They need no API credentials. Add `--refresh` to the replay command to write changed reports locally. [Cost accounting](accounting.md)
 
 ```bash
 python -m unittest discover -s paper5 -p test_study.py

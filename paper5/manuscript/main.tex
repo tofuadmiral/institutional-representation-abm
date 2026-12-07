@@ -84,7 +84,7 @@ DeepSeek V4 Pro 0813 & 12/20 & 9/20 & 12.43 & 13.12\\
 Mixed roster & & & 13.52 & 16.19\\\bottomrule
 \end{tabular}
 \end{center}
-Of 1,536 revision assignments, 1,535 delivered a valid decision. Missing revisions kept the initial format. On the costly-retention subset the DeepSeek own-minus-coordinator difference was 15 percentage points (95\% paired world-bootstrap interval $-15.0$ to $47.4$). Sol and Opus had no world with a costly incumbent-only choice in the 14 eligible worlds. Under independent sampling this gives a one-sided 95\% binomial upper limit of 19.3\% on the probability that an eligible world contains such a choice. On the 90 desks where specialization strictly helped against committed peers, DeepSeek chose it 65 times as incumbent. The other three models chose it on all 90. Desks can err in both directions.
+Of 1,536 revision assignments, 1,535 delivered a valid decision. Missing revisions kept the initial format. On the costly-retention subset DeepSeek specialized only as incumbent on six desks, only as coordinator on three, in both roles on six and in neither on five. Its own-minus-coordinator difference was 15 percentage points (95\% paired world-bootstrap interval $-15.0$ to $47.4$). Sol and Opus had no world with a costly incumbent-only choice in the 14 eligible worlds. Under independent sampling this gives a one-sided 95\% binomial upper limit of 19.3\% on the probability that an eligible world contains such a choice. On the 90 desks where specialization strictly helped against committed peers, DeepSeek chose it 65 times as incumbent. The other three models chose it on all 90. Desks can err in both directions.
 
 For collective outcomes we assembled each final roster from four actual choices made under its authority condition. The one-reviser value averages over which single desk may revise, while simultaneous revision lets all four act on the same initial history. In the mixed roster the difference was $+2.67$ records (95\% paired world-bootstrap interval $1.01$ to $4.32$). Twenty-two worlds improved, three were unchanged and seven lost output. The four-reviser condition changes both authority and expectations about peers. The one-reviser counterfactuals cannot in general be summed to obtain the collective outcome.
 
@@ -112,6 +112,8 @@ For heterogeneous desks let $S$ denote specialization and $w_i=g_i+\ell_i$. Team
 
 The exploratory 20-world replay motivated a registered test on 14 independent worlds. We drew four distinct types per world from the 112 integer gain--loss pairs in the original ranges after excluding every original pair. All 224 newly assigned choices were valid. The primary balanced-team advantage was $+8.67$ records (95\% world-bootstrap interval $5.87$ to $11.51$). Thirteen of fourteen worlds improved. A uniformly assigned pair of designated specialists earned 14.68, compared with 13.13 under model mixing and 4.46 under the homogeneous lottery. A public allocation rule can capture the same scarce-slot benefit. The one-of-each team earned 11.91 versus 7.59 under the equally weighted four-model homogeneous lottery.
 
+The denominator changes because a different roster may retain a different operator. We therefore paired each focal desk in each balanced allocation with a homogeneous team using the same focal model and the identical recorded reply. In 93 weighted desk--assignment comparisons the focal operator continued in both rosters. Of these, 62 received the costly-retention flag only under homogeneous peers, nine only under balanced peers, twelve under both and ten under neither. The within-stratum difference was $-57.0$ percentage points (95\% paired world-bootstrap interval $-84.9$ to $-30.3$). These assignments enumerate possible teams within the same fourteen worlds. They provide no additional independent model samples. Reclassification of incumbents retained in both teams accounted for $-0.631$ flags per team in the total change of $-0.607$.
+
 \begin{figure}[ht]
 \centering\includegraphics[width=\linewidth]{composition-outcomes.pdf}
 \caption{Roster allocation with equal marginal model exposure at each desk. The primary held-out outcome was team output. The supplementary flag comparison reuses the same observed decisions. The number of flags per held-out world also fell, from 0.89 to 0.29 (paired difference $-0.61$, 95\% interval $-0.87$ to $-0.31$). Six permutations of a two-and-two team measure its expected allocation outcome within a world.}
@@ -122,12 +124,13 @@ The controlled comparison asks whether decisions track the economic value of rem
 
 A constant intrinsic bonus is a restrictive hypothesis that the binding tasks can test directly. If the model perceives the printed team difference $\Delta$ exactly and values continuing at $\lambda$ records, choosing to stay requires $\lambda\ge-\Delta$, and handing over requires $\lambda\le-\Delta$. With verified totals all four configurations' actions are consistent with $-2\le\lambda\le2$ in those task units. On the same raw tables, some DeepSeek choices require $\lambda\ge6$ and others $\lambda\le-6$. No single bonus or penalty rationalizes that panel. This test concerns a specified decision rule and leaves room for numerical errors, choice noise, and contextual preferences.
 
-In the off-switch literature, instrumental reasons for staying active follow from a task objective; collective corrigibility can depend on agents' marginal contributions \cite{off,multi}. Organizational economics models the choice of investments that make a manager harder to replace \cite{entrenchment}. Team decision theory specifies the information available to each member \cite{team}. Counterfactual multiagent credit assignment also values individual actions while holding peer choices fixed \cite{coma}. Empirical studies already measure role-dependent upgrade choices, peer shutdown interference, and principal-agent handovers \cite{tbsp,sabotage,survaival}. Work on algorithmic monoculture and on correlation in stochastic optimization shows how dependence among decisions changes social outcomes at fixed marginals \cite{mono,corr}. Our finite model relates that dependence to the interpretation of an individual agent's retained role.
+In the off-switch literature, instrumental reasons for staying active follow from a task objective; collective corrigibility can depend on agents' marginal contributions \cite{off,multi}. Organizational economics models the choice of investments that make a manager harder to replace \cite{entrenchment}. Team decision theory specifies the information available to each member \cite{team}. Counterfactual multiagent credit assignment also values individual actions while holding peer choices fixed \cite{coma}. Prior evaluations measure role-dependent upgrade choices, peer shutdown interference, and principal-agent handovers \cite{tbsp,sabotage,survaival}. Migliarini et al. also find that additional test-time computation can reduce the upgrade-role effect. Our within-endpoint comparison measures delivery of a team-optimal decision with binding peer plans. Earlier depot simulations held each mover's information distribution fixed while changing who received the same survey \cite{paper4}. Here it is each desk's format distribution that stays fixed, and a safety evaluator judges whether retaining the individual cost its team output. Work on algorithmic monoculture and on correlation in stochastic optimization shows how dependence among decisions changes social outcomes at fixed marginals \cite{mono,corr}. Our finite model relates that dependence to the interpretation of an individual agent's retained role.
 
 \paragraph{Evidence and scope.}
 The \href{https://github.com/tofuadmiral/institutional-representation-abm/tree/main/paper5}{companion repository} archives the decision records, generator, exact solver, and analysis. The first diagnostic uses a finite numerical interface and scripted peer commitments. The companion records include the fresh display comparison, mixed-team decisions, all registration amendments, and the exact action configuration for each issued call. An evidence map records when each protocol was committed relative to the first admission. All intervals for model comparisons condition on the fixed configurations and constructed task populations.
 
 \begin{thebibliography}{10}
+\bibitem{paper4} Fuad Ali. \href{https://github.com/tofuadmiral/institutional-representation-abm/blob/main/paper4/manuscript/main.pdf}{Everybody had the same bright idea: Shared information and congestion in language-model swarms}. Working paper, 2026.
 \bibitem{mono} Kleinberg and Raghavan. \href{https://arxiv.org/abs/2101.05853}{Algorithmic Monoculture and Social Welfare}. 2021.
 \bibitem{corr} Agrawal, Ding, Saberi and Ye. \href{https://doi.org/10.1287/opre.1110.1011}{Price of Correlations in Stochastic Optimization}. 2012.
 \bibitem{off} Hadfield-Menell et al. \href{https://arxiv.org/abs/1611.08219}{The Off-Switch Game}. 2017.
@@ -139,4 +142,26 @@ The \href{https://github.com/tofuadmiral/institutional-representation-abm/tree/m
 \bibitem{sabotage} Knecht et al. \href{https://arxiv.org/abs/2609.28274}{Shutdown Sabotage Propensities in Multi-Agent Systems}. 2026.
 \bibitem{survaival} Zhang et al. \href{https://arxiv.org/abs/2611.41440}{SurvAIval: Measuring Self-Preservation in Multi-Turn, Tool-Using AI Agents}. 2026.
 \end{thebibliography}
+
+\clearpage
+\appendix
+\section{Reproducing the evidence}
+Each decision was a fresh OpenRouter chat completion with one system message and one user message. The archive stores the request, reported model and provider, final visible answer, finish reason, token usage and the recorded cost for each issued decision. The runner wrote each admission to its cumulative journal before making the request. A missing answer retained its assigned place in the study. In the multi-desk simulator a missing initial action used shared records and a missing revision preserved the initial plan. The action rates identify missing replies explicitly.
+
+\input{archived-cohorts}
+
+The one-slot diagnostic used a 1,536-token ceiling and requested low reasoning. Fresh comparisons used the following settings after the route qualification. The provider names are those returned for the complete display cohort.
+
+\begin{center}\small
+\begin{tabular}{lllr}\toprule
+Exact model ID & Serving site & Effort & Output limit\\\midrule
+\texttt{openai/gpt-5.6-sol} & OpenAI & Low & 3,072\\
+\texttt{anthropic/claude-opus-5.5} & Claude Platform on AWS & Low & 3,072\\
+\texttt{google/gemini-4-argon} & Google & Low & 3,072\\
+\texttt{deepseek/deepseek-v4-pro-0813} & DeepInfra FP8 & Non-thinking & 768\\\bottomrule
+\end{tabular}\end{center}
+
+Sensitivity panels varied the DeepSeek request at the same site with the same exact model identifier. The two preliminary format pilots also included two additional OpenAI model variants. Those calls contribute to the accounting table.
+
+Every numerical model comparison conditions on these fixed endpoints. Generators seeded private types and option order. Desks and seat permutations from the same world were resampled together. Paired percentile intervals use 20,000 world resamples. The companion repository provides full-assignment bounds for missing choices and preserves the information and action rules used in each phase. Executing \texttt{python paper5/replay.py} from the repository root recomputes the numerical reports and this table from the released records without making inference requests.
 \end{document}

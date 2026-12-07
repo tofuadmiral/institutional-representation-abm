@@ -32,6 +32,7 @@ def reports():
     yield 'peer-beliefs.md', peer_beliefs.report
     yield 'reasoning-results.md', reasoning.report
     yield 'accounting.md', accounting.report
+    yield 'manuscript/archived-cohorts.tex', accounting.manuscript_table
     evidence = ROOT / 'evidence'
     if (evidence / 'private-modes.jsonl.gz').is_file() or (ROOT / 'private-mode-results.md').exists():
         yield 'private-mode-results.md', private_modes.report
@@ -55,7 +56,7 @@ def replay(refresh=False):
             mismatches.append(filename)
     if mismatches:
         raise SystemExit('Reports differ from public evidence: ' + ', '.join(mismatches))
-    print(f'{checked} numerical reports replayed.')
+    print(f'{checked} numerical outputs replayed.')
 
 
 if __name__ == '__main__':

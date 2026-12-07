@@ -19,3 +19,18 @@ For a retained specialist i, let c be the largest gain plus loss among specialis
 |---|---:|---:|---:|---:|
 | Two Sol and two DeepSeek | 11.1% | 8.5% | 5.6% | 0.9% |
 | All Sol or all DeepSeek | 77.1% | 66.7% | 54.2% | 14.6% |
+
+## Holding the operator and its retention fixed
+
+For each desk in each balanced seat assignment, give that same desk the same recorded model and reply in a homogeneous team. The three other seats can change models. The focal operator can continue in both teams, one team, or neither. Each desk receives each model in half of the six balanced assignments. This pairing therefore reproduces the original homogeneous lottery in expectation.
+
+| Focal operator continues | Weighted desk comparisons | Flags under homogeneous | Flags under balanced | Contribution to balanced − homogeneous flags per team |
+|---|---:|---:|---:|---:|
+| Both rosters | 139 | 111 | 21 | -0.750 |
+| Balanced only | 95 | 0 | 5 | +0.042 |
+| Homogeneous only | 5 | 0 | 0 | +0.000 |
+| Neither | 241 | 0 | 0 | +0.000 |
+
+Among the 139 weighted desk comparisons retained under both rosters, 99 were flagged only under homogeneous peers, 9 only under balanced peers, 12 under both and 19 under neither. The conditional rate difference is -64.7% (95% paired world-bootstrap interval -84.3% to -45.9%).
+
+The independent sampling units are the 20 generated worlds. The 480 desk–assignment comparisons enumerate fixed roster possibilities within those worlds. The decomposition is an exploratory analysis of observed private decisions under the printed scheduling rule.
