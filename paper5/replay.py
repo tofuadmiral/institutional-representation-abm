@@ -38,6 +38,7 @@ def reports():
         yield 'private-mode-results.md', private_modes.report
     if any(evidence.glob('forecast-*.jsonl.gz')) or (ROOT / 'forecast-results.md').exists():
         yield 'forecast-results.md', forecast.report
+        yield 'manuscript/forecast-outcomes.tex', forecast.manuscript_results
 
 
 def replay(refresh=False):
@@ -56,6 +57,9 @@ def replay(refresh=False):
             mismatches.append(filename)
     if mismatches:
         raise SystemExit('Reports differ from public evidence: ' + ', '.join(mismatches))
+    if refresh and any((ROOT / 'evidence').glob('forecast-*.jsonl.gz')):
+        from forecast_figure import build
+        build()
     print(f'{checked} numerical outputs replayed.')
 
 
