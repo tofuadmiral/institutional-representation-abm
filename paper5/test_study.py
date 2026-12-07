@@ -193,7 +193,7 @@ class Economics(unittest.TestCase):
         self.assertEqual(counts[1,1,1,0].sum(),6)
 
     def test_handover_cutoff_prices_every_tied_optimal_allocation(self):
-        from composition_flags import gain_from_handover
+        from composition_flags import forced_format_changes, gain_from_handover, minimum_sharing_gain
         rows=[(9,10),(6,13),(4,3),(9,13)]
         for plans in itertools.product((False,True),repeat=4):
             specialists=[d for d,chosen in enumerate(plans) if chosen]
@@ -210,6 +210,9 @@ class Economics(unittest.TestCase):
                     self.assertEqual(margin,score(rows,alt)[0]-value)
                 flags.append(sum(margin>0 for margin in margins))
             self.assertEqual(len(set(flags)),1)
+            for threshold in (1, 3, 5, 10):
+                lower = minimum_sharing_gain(rows, plans, maximum_gain=9, threshold=threshold)
+                self.assertLessEqual(lower, forced_format_changes(rows, list(plans))[0])
 
 class Accounting(unittest.TestCase):
     def test_unknown_charge_reserved_and_no_second_dispatch(self):
