@@ -115,6 +115,30 @@ class Economics(unittest.TestCase):
         self.assertEqual(stay - handover, -1)
         self.assertEqual(stay + 5 * high[0] - handover, 1064)
 
+    def test_partial_disclosure_preserves_prior_and_attains_the_margin_bound(self):
+        from fractions import Fraction
+        from benchmark import partial_disclosure
+        prior = Fraction(99, 100)
+        bonus = Fraction(1, 2)
+        margin = Fraction(1, 4)
+        posterior, mass, given_low = partial_disclosure(213, 1, prior, bonus, margin)
+        self.assertEqual(given_low, Fraction(297, 853))
+        self.assertEqual(mass, prior + (1 - prior) * given_low)
+        self.assertEqual(posterior * mass, prior)
+        self.assertEqual(mass, Fraction(21186, 21325))
+        # Price continuing at a high focal desk directly in each peer state.
+        for given_competition in [0, prior, posterior, 1]:
+            team_gain = (1 - given_competition) * 213 - given_competition
+            personal_gain = team_gain + bonus
+            if given_competition == posterior:
+                self.assertEqual((team_gain, personal_gain), (-margin, margin))
+            else:
+                self.assertEqual(team_gain > 0, personal_gain > 0)
+        # Allow full disclosure at the boundary, and reject unattainable margins.
+        self.assertEqual(partial_disclosure(213, 1, prior, 2, 1), (1, prior, 0))
+        with self.assertRaises(ValueError):
+            partial_disclosure(213, 1, prior, bonus, Fraction(1, 3))
+
     def test_private_gain_bound_and_handover_at_the_exact_optimum(self):
         from composition_flags import private_gain_intervention
         from swarm import POPULATION
