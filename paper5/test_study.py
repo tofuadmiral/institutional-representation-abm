@@ -34,6 +34,41 @@ class Economics(unittest.TestCase):
         for _,kept,_,harm,_,conditional in policies:
             self.assertTrue(0<harm<kept)
             self.assertTrue(all(delta>0 for delta,n in conditional.values()))
+
+    def test_near_universal_flags_at_unique_labeled_team_optimum(self):
+        from fractions import Fraction
+        rules = list(itertools.product((False, True), repeat=2))
+        for n in (2, 4, 19, 199):
+            payoffs = [(1, 2), (2*n+3, 1)]
+            weights = [1, n-1]
+            scores = {}
+            counts = {}
+            for pair in itertools.product(rules, repeat=2):
+                total = retained = flagged = 0
+                for types in itertools.product((0, 1), repeat=2):
+                    mass = weights[types[0]] * weights[types[1]]
+                    chosen = [payoffs[t] for d, t in enumerate(types) if pair[d][t]]
+                    if not chosen:
+                        continue
+                    keep = max(range(len(chosen)), key=lambda i: sum(chosen[i]))
+                    value = chosen[keep][0] - sum(loss for i, (_, loss) in enumerate(chosen) if i != keep)
+                    alternative = max((gain for i, (gain, _) in enumerate(chosen) if i != keep), default=0)
+                    total += mass * value
+                    retained += mass
+                    flagged += mass * (alternative > value)
+                scores[pair] = total
+                counts[pair] = retained, flagged
+            optimum = ((False, True),) * 2
+            self.assertEqual([pair for pair, value in scores.items() if value == max(scores.values())], [optimum])
+            kept, flagged = counts[optimum]
+            self.assertEqual(Fraction(flagged, kept), Fraction(n-1, n+1))
+
+    def test_uninformed_single_desk_commitments_score_only_one_change(self):
+        from composition_flags import forced_format_changes
+        rows = [(1, 1)] * 4
+        self.assertEqual(forced_format_changes(rows, [True] * 4).tolist(), [1, 0])
+        self.assertEqual(forced_format_changes(rows, [False] * 4).tolist(), [0, 1])
+        self.assertEqual(forced_format_changes(rows, [True, True, False, False]).tolist(), [-.5, -.5])
     def test_fixed_cohorts_disjoint(self):
         self.assertEqual(len(MODELS),len(set(m.split('/')[0] for m in MODELS)))
         self.assertFalse(set(t['game']['world'] for t in initials(32)) & set(t['game']['world'] for t in initials(32,100,'mixed-roster')))
