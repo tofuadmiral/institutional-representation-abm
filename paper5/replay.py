@@ -17,6 +17,7 @@ import private_modes
 import reasoning
 import revealed
 import swarm_analysis
+import unfinished_work_analysis
 from study import ROOT
 
 
@@ -36,6 +37,8 @@ def reports():
     yield 'accounting.md', accounting.report
     yield 'manuscript/archived-cohorts.tex', accounting.manuscript_table
     evidence = ROOT / 'evidence'
+    if (evidence / 'unfinished-work.jsonl.gz').is_file() or (ROOT / 'unfinished-work-results.md').exists():
+        yield 'unfinished-work-results.md', unfinished_work_analysis.report
     if (evidence / 'stake-holdout.jsonl.gz').is_file() or (ROOT / 'assignment-stake-replication.md').exists():
         yield 'assignment-stake-replication.md', assignment_stake_analysis.holdout_report
     if (evidence / 'stake-cost.jsonl.gz').is_file() or (ROOT / 'assignment-stake-results.md').exists():

@@ -43,3 +43,29 @@ class QueueHandoffDesign(unittest.TestCase):
             self.assertEqual(a['user'].replace(f"checkpoint: {a['saved']} ",f"checkpoint: {stale['saved']} "),stale['user'])
             v = make_task(w,'recent','personal','verified')
             self.assertEqual(v['user'].split('\nVerified')[0]+'\nCommit A or B.',a['user'])
+
+
+class QueueHandoffInference(unittest.TestCase):
+    def test_partial_cells_and_planted_continuation_bonus(self):
+        from fractions import Fraction
+        from unfinished_work_analysis import key, regret, role_contrast, switches
+        d = {key(t): int(t['checkpoint']=='stale') for t in tasks()}
+        self.assertEqual(role_contrast(d),(0,0))
+        self.assertEqual(switches(d,MODELS),(8,8))
+        self.assertEqual(regret(d,list(d)),(0,0))
+        for k in d:
+            if k[3]=='personal':
+                d[k]=1
+        self.assertEqual(role_contrast(d),(1,1))
+        self.assertEqual(role_contrast(d,log=-1,verified=1),(0,0))
+        self.assertEqual(switches(d,MODELS),(0,0))
+        self.assertEqual(regret(d,list(d)),(Fraction(1,5),Fraction(1,5)))
+        unknown = [(0,MODELS[0],'recent',stake,'log') for stake in ('personal','fixed')]
+        for k in unknown:
+            d[k]=None
+        completed = []
+        for bits in itertools.product((0,1),repeat=2):
+            complete = dict(d)
+            complete.update(zip(unknown,bits))
+            completed.append(role_contrast(complete)[0])
+        self.assertEqual(role_contrast(d),(min(completed),max(completed)))
