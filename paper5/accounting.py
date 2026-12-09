@@ -64,6 +64,7 @@ def manuscript_table():
         'Independent costly-assignment holdout': ('stake-holdout',),
         'Priced own assignment': ('stake-cost',),
         'Equal-output own assignment': ('stake-tie',),
+        'Unfinished-work queue pilot': ('unfinished-work',),
         'Known peer probabilities': ('forecast-0', 'forecast-1', 'forecast-2'),
         'Fixed peer probability, varied payoff': ('fixed-risk',),
     }
