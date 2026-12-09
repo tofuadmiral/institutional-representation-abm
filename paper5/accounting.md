@@ -26,6 +26,7 @@ Each admission appears once. Known charges use returned OpenRouter usage. Accoun
 | stake-cost | 192 | 192 | 0 | 0.295712 | 0.295726 |
 | stake-holdout | 116 | 116 | 0 | 0.178448 | 0.178457 |
 | stake-tie | 48 | 48 | 0 | 0.094438 | 0.094448 |
-| **Total archived** | **5909** | **5711** | **50** | **23.543057** | **24.850219** |
+| unfinished-work | 36 | 36 | 0 | 0.127856 | 0.127858 |
+| **Total archived** | **5945** | **5747** | **50** | **23.670913** | **24.978077** |
 
 Technical routing checks and the two preliminary format pilots are included in the cost ceiling. The substantive comparisons use one model per family.
